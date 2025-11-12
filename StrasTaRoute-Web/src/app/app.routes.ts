@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 import {Home} from './pages/home/home';
+import {DemonstrationTab} from './components/Home/demonstration-tab/demonstration-tab';
+import {UserTab} from './components/Home/user-tab/user-tab';
 
 export const routes: Routes = [
   {

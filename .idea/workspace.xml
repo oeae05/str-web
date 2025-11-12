@@ -6,10 +6,9 @@
   <component name="ChangeListManager">
     <list default="true" id="9cd3fb77-8ba8-4468-8682-370c0541dbc5" name="Changes" comment="init(project): add project folder">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -27,9 +26,9 @@
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 0
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0
+}</component>
   <component name="ProjectId" id="35NbyFZe9k6J7ewWQ2rnyKzpqma" />
   <component name="ProjectViewState">
     <option name="autoscrollFromSource" value="true" />
@@ -42,7 +41,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "release",
+    "git-widget-placeholder": "feat/init",
     "last_opened_file_path": "/Users/max/Documents/UNISTRA/BUT_Info/A3/S5/StrasTaRoute/str-web",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -53,6 +52,11 @@
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
