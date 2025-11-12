@@ -4,14 +4,16 @@ import {DemonstrationTab} from './components/Home/demonstration-tab/demonstratio
 import {UserTab} from './components/Home/user-tab/user-tab';
 
 export const routes: Routes = [
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
-    path: "",
+    path: 'home',
     component: Home,
-    title: "StrasTaRoute"
+    title: 'StrasTaRoute',
+    children: [
+      { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
+      { path: 'demonstration', component: DemonstrationTab, title: 'Manifestation - StrasTaRoute' },
+      { path: 'user', component: UserTab, title: 'Utilisateur - StrasTaRoute' }
+    ]
   },
-  {
-    path: "home",
-    component: Home,
-    title: "StrasTaRoute"
-  }
+  { path: '**', redirectTo: 'home' }
 ];
