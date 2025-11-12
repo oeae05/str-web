@@ -4,14 +4,28 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9cd3fb77-8ba8-4468-8682-370c0541dbc5" name="Changes" comment="init(project): edit .gitignore" />
+    <list default="true" id="9cd3fb77-8ba8-4468-8682-370c0541dbc5" name="Changes" comment="init(project): add project folder">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="Git.Settings">
+    <option name="RECENT_BRANCH_BY_REPOSITORY">
+      <map>
+        <entry key="$PROJECT_DIR$" value="master" />
+      </map>
+    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo"><![CDATA[{
   "associatedIndex": 0
@@ -28,13 +42,14 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
+    "git-widget-placeholder": "release",
     "last_opened_file_path": "/Users/max/Documents/UNISTRA/BUT_Info/A3/S5/StrasTaRoute/str-web",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
     "node.js.selected.package.eslint": "(autodetect)",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
+    "ts.external.directory.path": "/Users/max/Documents/UNISTRA/BUT_Info/A3/S5/StrasTaRoute/str-web/StrasTaRoute-Web/node_modules/typescript/lib",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -52,7 +67,7 @@
       <option name="number" value="Default" />
       <option name="presentableId" value="Default" />
       <updated>1762953728235</updated>
-      <workItem from="1762953729371" duration="422000" />
+      <workItem from="1762953729371" duration="7135000" />
     </task>
     <task id="LOCAL-00001" summary="init(project): add .gitignore">
       <option name="closed" value="true" />
@@ -70,15 +85,53 @@
       <option name="project" value="LOCAL" />
       <updated>1762953984761</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="init(project): add gitignore">
+      <option name="closed" value="true" />
+      <created>1762954350702</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1762954350702</updated>
+    </task>
+    <task id="LOCAL-00004" summary="init(project): edit gitignore">
+      <option name="closed" value="true" />
+      <created>1762954382841</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1762954382841</updated>
+    </task>
+    <task id="LOCAL-00005" summary="init(project): add project folder">
+      <option name="closed" value="true" />
+      <created>1762954427119</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1762954427119</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="init(project): add .gitignore" />
     <MESSAGE value="init(project): edit .gitignore" />
-    <option name="LAST_COMMIT_MESSAGE" value="init(project): edit .gitignore" />
+    <MESSAGE value="init(project): add gitignore" />
+    <MESSAGE value="init(project): edit gitignore" />
+    <MESSAGE value="init(project): add project folder" />
+    <option name="LAST_COMMIT_MESSAGE" value="init(project): add project folder" />
   </component>
 </project>
