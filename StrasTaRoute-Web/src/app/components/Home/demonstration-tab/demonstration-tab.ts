@@ -1,8 +1,11 @@
-import { Component } from '@angular/core'
+import { Component } from '@angular/core';
+import {LocalMap} from '../../local-map/local-map';
 
 @Component({
   selector: 'app-demonstration-tab',
-  imports: [],
+  imports: [
+    LocalMap
+  ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
