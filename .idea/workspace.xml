@@ -4,11 +4,31 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="9cd3fb77-8ba8-4468-8682-370c0541dbc5" name="Changes" comment="init(project): add project folder">
+    <list default="true" id="9cd3fb77-8ba8-4468-8682-370c0541dbc5" name="Changes" comment="feat(authentication): implement authentication component and service with form handling">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/angular.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/eslint.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/eslint.config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/package-lock.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.config.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.spec.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.spec.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.app.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.app.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.spec.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.spec.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,7 +38,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="master" />
+        <entry key="$PROJECT_DIR$" value="prod" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -41,7 +61,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "feat/init",
+    "git-widget-placeholder": "release",
     "last_opened_file_path": "/Users/max/Documents/UNISTRA/BUT_Info/A3/S5/StrasTaRoute/str-web",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
@@ -54,6 +74,7 @@
 }]]></component>
   <component name="RecentsManager">
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/StrasTaRoute-Web/src/app/services/Authentication" />
       <recent name="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home" />
     </key>
   </component>
@@ -113,13 +134,60 @@
       <option name="project" value="LOCAL" />
       <updated>1762954427119</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="feat(home): add navigation bar and tabs for demonstration and user">
+      <option name="closed" value="true" />
+      <created>1762964275389</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1762964275389</updated>
+    </task>
+    <task id="LOCAL-00007" summary="feat(routes): add redirection and nested routes for home component">
+      <option name="closed" value="true" />
+      <created>1762975140912</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1762975140912</updated>
+    </task>
+    <task id="LOCAL-00008" summary="feat(lint): configure ESLint for TypeScript and Angular files">
+      <option name="closed" value="true" />
+      <created>1763025106432</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1763025106432</updated>
+    </task>
+    <task id="LOCAL-00009" summary="feat(authentication): implement authentication component and service with form handling">
+      <option name="closed" value="true" />
+      <created>1763029635642</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1763029635642</updated>
+    </task>
+    <option name="localTasksCounter" value="10" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
+    <option name="RECENT_FILTERS">
+      <map>
+        <entry key="Branch">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="release" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+      </map>
+    </option>
     <option name="TAB_STATES">
       <map>
         <entry key="MAIN">
@@ -136,6 +204,10 @@
     <MESSAGE value="init(project): add gitignore" />
     <MESSAGE value="init(project): edit gitignore" />
     <MESSAGE value="init(project): add project folder" />
-    <option name="LAST_COMMIT_MESSAGE" value="init(project): add project folder" />
+    <MESSAGE value="feat(home): add navigation bar and tabs for demonstration and user" />
+    <MESSAGE value="feat(routes): add redirection and nested routes for home component" />
+    <MESSAGE value="feat(lint): configure ESLint for TypeScript and Angular files" />
+    <MESSAGE value="feat(authentication): implement authentication component and service with form handling" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(authentication): implement authentication component and service with form handling" />
   </component>
 </project>
