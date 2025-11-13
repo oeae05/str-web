@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component } from '@angular/core'
 
 @Component({
   selector: 'app-user-tab',
@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './user-tab.html',
   styleUrl: './user-tab.scss',
 })
-export class UserTab {
-
-}
+export class UserTab {}
