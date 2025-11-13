@@ -116,6 +116,9 @@
    
   },
   "cli": {
-    "schematicCollections": ["angular-eslint"]
+    "schematicCollections": [
+      "angular-eslint"
+    ],
+    "analytics": "e4e7cace-ff14-46b6-b6e4-d3a05a2f39ec"
   }
 }
