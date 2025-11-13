@@ -9,6 +9,4 @@ import {LocalMap} from '../../local-map/local-map';
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
-export class DemonstrationTab {
-
-}
+export class DemonstrationTab {}

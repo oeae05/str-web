@@ -1,7 +1,7 @@
-import { Routes } from '@angular/router';
-import {Home} from './pages/home/home';
-import {DemonstrationTab} from './components/Home/demonstration-tab/demonstration-tab';
-import {UserTab} from './components/Home/user-tab/user-tab';
+import { Routes } from '@angular/router'
+import { Home } from './pages/home/home'
+import { DemonstrationTab } from './components/Home/demonstration-tab/demonstration-tab'
+import { UserTab } from './components/Home/user-tab/user-tab'
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -12,8 +12,8 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
       { path: 'demonstration', component: DemonstrationTab, title: 'Manifestation - StrasTaRoute' },
-      { path: 'user', component: UserTab, title: 'Utilisateur - StrasTaRoute' }
-    ]
+      { path: 'user', component: UserTab, title: 'Utilisateur - StrasTaRoute' },
+    ],
   },
-  { path: '**', redirectTo: 'home' }
-];
+  { path: '**', redirectTo: 'home' },
+]
