@@ -14,8 +14,8 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
       { path: 'demonstration', component: DemonstrationTab, title: 'Manifestation - StrasTaRoute' },
-      { path: 'user', component: UserTab, title: 'Utilisateur - StrasTaRoute' }
-    ]
+      { path: 'user', component: UserTab, title: 'Utilisateur - StrasTaRoute' },
+    ],
   },
-  { path: '**', redirectTo: 'home' }
-];
+  { path: '**', redirectTo: 'home' },
+]
