@@ -6,29 +6,18 @@
   <component name="ChangeListManager">
     <list default="true" id="9cd3fb77-8ba8-4468-8682-370c0541dbc5" name="Changes" comment="feat(authentication): implement authentication component and service with form handling">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/angular.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/eslint.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/eslint.config.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/demonstration-tab/demonstration-tab.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/user-tab/user-tab.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/app.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/Home/home-nav-bar/home-nav-bar.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/components/header/header.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.spec.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.spec.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/main.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/main.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/authentication/authentication.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/authentication/authentication.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/authentication/authentication.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/authentication/authentication.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/authentication/authentication.ts" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/authentication/authentication.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.html" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/app/pages/home/home.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/src/styles.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.app.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.app.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.spec.json" beforeDir="false" afterPath="$PROJECT_DIR$/StrasTaRoute-Web/tsconfig.spec.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -61,7 +50,7 @@
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
     "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "release",
+    "git-widget-placeholder": "feat/STR-19",
     "last_opened_file_path": "/Users/max/Documents/UNISTRA/BUT_Info/A3/S5/StrasTaRoute/str-web",
     "node.js.detected.package.eslint": "true",
     "node.js.detected.package.tslint": "true",
