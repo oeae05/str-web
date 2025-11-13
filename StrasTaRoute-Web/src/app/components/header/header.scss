@@ -1,8 +1,20 @@
 header {
   border-radius: 30px;
   background-color: #31455D;
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  justify-content: space-between;
+
   .logo {
 
+  }
+
+  .app_name {
+    color: white;
+    font-size: 24px;
+    font-weight: bold;
+    margin-left: 10px;
   }
 }
 
