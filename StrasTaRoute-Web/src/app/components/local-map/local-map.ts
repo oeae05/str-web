@@ -22,13 +22,16 @@ export class LocalMap {
       center: [48.58, 7.75],
       zoom: 13,
       attributionControl: false,
-      zoomControl: true
+      zoomControl: true,
+      minZoom: 13,
+      maxZoom: 16
     });
 
-    // Fond neutre local (aucune tuile)
-    L.rectangle([[-90, -180], [90, 180]], {
-      color: 'white',
-      fillOpacity: 1
+    // Fond de carte local
+    L.tileLayer('assets/tiles_strasbourg/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.strasbourg.eu/">Eurométropole de Strasbourg</a>',
+      minZoom: 13,
+      maxZoom: 16
     }).addTo(this.map);
   }
 
