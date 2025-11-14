@@ -1,0 +1,8 @@
+<nav>
+  <button routerLink="demonstration">Manifestation</button>
+  <button routerLink="user">Utilisateur</button>
+  <button (click)="openModal()">Synchroniser</button>
+</nav>
+
+<app-sync-modal [isOpen]="isModalOpen" ></app-sync-modal>
+
