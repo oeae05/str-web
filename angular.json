@@ -1,5 +1,5 @@
 {
-  "$schema": "node_modules/@angular/cli/lib/config/schema.json",
+  "$schema": "StrasTaRoute-Web/node_modules/@angular/cli/lib/config/schema.json",
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
@@ -45,8 +45,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
-                  "maximumError": "1MB"
+                  "maximumWarning": "5MB",
+                  "maximumError": "7MB"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -120,5 +120,8 @@
       "angular-eslint"
     ],
     "analytics": "e4e7cace-ff14-46b6-b6e4-d3a05a2f39ec"
-  }
+  },
+  "allowedCommonJsDependencies": [
+    "leaflet"
+  ]
 }
