@@ -7,7 +7,7 @@
     "build": "StrasTaRoute-Web/node_modules/.bin/ng build",
     "watch": "StrasTaRoute-Web/node_modules/.bin/ng build --watch --configuration development",
     "test": "StrasTaRoute-Web/node_modules/.bin/ng test",
-    "lint": "StrasTaRoute-Web/node_modules/.bin/ng lint",
+    "lint:check": "StrasTaRoute-Web/node_modules/.bin/ng lint",
     "format": "StrasTaRoute-Web/node_modules/.bin/f -w",
     "format:check": "StrasTaRoute-Web/node_modules/.bin/f"
   },
