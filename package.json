@@ -2,14 +2,14 @@
   "name": "stras-ta-route-web",
   "version": "0.0.0",
   "scripts": {
-    "ng": "StrasTaRoute-Web/node_modules/.bin/ng",
-    "start": "StrasTaRoute-Web/node_modules/.bin/ng serve",
-    "build": "StrasTaRoute-Web/node_modules/.bin/ng build",
-    "watch": "StrasTaRoute-Web/node_modules/.bin/ng build --watch --configuration development",
-    "test": "StrasTaRoute-Web/node_modules/.bin/ng test",
-    "lint": "StrasTaRoute-Web/node_modules/.bin/ng lint",
-    "format": "StrasTaRoute-Web/node_modules/.bin/f -w",
-    "format:check": "StrasTaRoute-Web/node_modules/.bin/f"
+    "ng": "node_modules/.bin/ng",
+    "start": "node_modules/.bin/ng serve",
+    "build": "node_modules/.bin/ng build",
+    "watch": "node_modules/.bin/ng build --watch --configuration development",
+    "test": "node_modules/.bin/ng test",
+    "lint:check": "node_modules/.bin/ng lint",
+    "format": "node_modules/.bin/f -w",
+    "format:check": "node_modules/.bin/f"
   },
   "prettier": {
     "printWidth": 100,

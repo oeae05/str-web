@@ -1,8 +1,11 @@
 import { Component } from '@angular/core'
+import {HomeNavBar} from "../Home/home-nav-bar/home-nav-bar";
 
 @Component({
   selector: 'app-header',
-  imports: [],
+    imports: [
+        HomeNavBar
+    ],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
