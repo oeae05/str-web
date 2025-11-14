@@ -14,7 +14,7 @@ export class LocalMap {
 
   ngOnInit(): void {
     this.initMap();
-    this.drawStreets();
+    //this.drawStreets();
   }
 
   private initMap(): void {
@@ -26,8 +26,7 @@ export class LocalMap {
       minZoom: 13,
       maxZoom: 16
     });
-
-    // Fond de carte local
+    
     L.tileLayer('assets/tiles_strasbourg/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.strasbourg.eu/">Eurométropole de Strasbourg</a>',
       minZoom: 13,
