@@ -5,7 +5,6 @@ import {UserTab} from './components/Home/user-tab/user-tab';
 import {Authentication} from './pages/authentication/authentication';
 
 export const routes: Routes = [
-  { path: 'authentication', component: Authentication, title: 'Authentication - StrasTaRoute' },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'home',
@@ -14,7 +13,6 @@ export const routes: Routes = [
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
       { path: 'demonstration', component: DemonstrationTab, title: 'Manifestation - StrasTaRoute' },
-      { path: 'user', component: UserTab, title: 'Utilisateur - StrasTaRoute' },
     ],
   },
   { path: '**', redirectTo: 'home' },
