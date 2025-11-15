@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import {Component, OnInit} from '@angular/core';
 import * as L from 'leaflet';
 import streetsData from '../../Data/streets_converted.json'
 
@@ -9,10 +9,10 @@ import streetsData from '../../Data/streets_converted.json'
   templateUrl: './local-map.html',
   styleUrl: './local-map.scss',
 })
-export class LocalMap {
+export class LocalMap implements OnInit {
   private map!: L.Map;
 
-  ngOnInit(): void {
+  ngOnInit(){
     this.initMap();
     //this.drawStreets();
   }

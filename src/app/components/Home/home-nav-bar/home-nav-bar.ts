@@ -16,6 +16,6 @@ export class HomeNavBar {
   }
 
   exportContent() {
-
+    return
   }
 }

@@ -8,7 +8,7 @@ import {Component, Input} from '@angular/core';
 })
 export class SyncModal {
 
-  @Input() isOpen: boolean = false;
+  @Input() isOpen = false;
 
   closeModal() {
     this.isOpen = false;
