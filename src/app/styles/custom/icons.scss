@@ -1,0 +1,49 @@
+@use "../../../globalVariables.scss" as *;
+
+.XIcon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+}
+
+.QrCodeIcon, .MapIcon {
+  width: 1.5em;
+  height: 1.5em;
+  display: inline-block;
+  margin-right: $small-spacing;
+}
+
+.SearchIcon {
+  width: 1.2em;
+  height: 1.2em;
+  color: #8a8a8a;
+  transition: fill 0.2s ease;
+}
+
+.search-bar:focus-within .SearchIcon {
+  color: #00ff99;
+}
+
+.RefreshIcon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+}
+
+.PlusCircleIcon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+}
+
+.FileTextIcon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+}
+
+.Table2Icon {
+  width: 1.2em;
+  height: 1.2em;
+  display: inline-block;
+}
