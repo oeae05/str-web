@@ -1,18 +1,28 @@
+@use "../../../globalVariables.scss" as *;
+
 header {
-  border-radius: 30px;
-  background-color: #31455D;
+  border-radius: $border-radius;
+  border-bottom: #f9f9f9 3px solid;
+  background-color: $secondary-color;
   display: flex;
   align-items: center;
-  padding: 10px 20px;
   justify-content: space-between;
 
   .logo {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+
+    svg {
+      width: 50%;
+      height: 50%;
+    }
   }
 
   .app_name {
+    font-family: $font-family-title;
     color: white;
-    font-size: 24px;
+    font-size: 0.7rem;
     font-weight: bold;
-    margin-left: 10px;
   }
 }

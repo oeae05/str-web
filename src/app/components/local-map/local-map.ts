@@ -26,9 +26,9 @@ export class LocalMap {
       minZoom: 13,
       maxZoom: 16
     });
-    
+
     L.tileLayer('assets/tiles_strasbourg/{z}/{x}/{y}.png', {
-      attribution: '&copy; <a href="https://www.strasbourg.eu/">Eurométropole de Strasbourg</a>',
+      attribution: '&copy; <a class="map-display" href="https://www.strasbourg.eu/">Eurométropole de Strasbourg</a>',
       minZoom: 13,
       maxZoom: 16
     }).addTo(this.map);
