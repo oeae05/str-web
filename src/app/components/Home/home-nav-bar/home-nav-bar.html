@@ -1,6 +1,12 @@
 <nav>
-  <button (click)="exportContent()">Exporter</button>
-  <button (click)="openModal()">Synchroniser</button>
+  <button class="btn-nav" routerLink="/home/demonstration" routerLinkActive="nav-active">
+    <lucide-icon [img]="Map" class="MapIcon"></lucide-icon>
+    Carte
+  </button>
+  <button class="btn-nav" (click)="openModal()" routerLinkActive="nav-active">
+    <lucide-icon [img]="QrCodeIcon" class="QrCodeIcon"></lucide-icon>
+    QR Code
+  </button>
 </nav>
 
 <app-sync-modal [isOpen]="isModalOpen" ></app-sync-modal>

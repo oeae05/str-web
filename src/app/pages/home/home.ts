@@ -1,5 +1,4 @@
 import { Component } from '@angular/core'
-import { HomeNavBar } from '../../components/Home/home-nav-bar/home-nav-bar'
 import { RouterOutlet } from '@angular/router'
 
 @Component({

@@ -7,7 +7,10 @@
         alt="QR Code"
         width="300"
       />
-      <button (click)="closeModal()">Fermer</button>
+      <button class="btn" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+        Fermer
+      </button>
     </div>
   </div>
 }

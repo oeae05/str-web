@@ -1,0 +1,97 @@
+@use "../../../../globalVariables.scss" as *;
+@use "sass:color";
+
+.drawer-content {
+  font-family: $font-family;
+
+  .map-search-box {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    background-color: $secondary-color;
+    padding: 10px;
+    border-radius: $border-radius;
+    box-shadow: $box-shadow;
+    color: $text-color-light;
+    margin-bottom: $small-spacing;
+
+    :before {
+      content: '🔍';
+      margin-right: $small-spacing;
+    }
+  }
+
+  .filters-section {
+    display: flex;
+    flex-direction: column;
+
+    .filters-header {
+      display: flex;
+      flex-direction: row;
+      font-size: 1.2em;
+      align-items: center;
+      }
+
+    .filter-option {
+      margin-bottom: $small-spacing;
+    }
+
+    .filter-option.equipments {
+      display: flex;
+      flex-direction: column;
+      gap: $small-spacing;
+
+      .equipment-item {
+        display: flex;
+        flex-direction: row;
+      }
+    }
+
+    .filter-option.dates {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: $medium-spacing;
+
+      .date-fields {
+        display: flex;
+        flex-direction: column;
+        gap: $small-spacing;
+        margin-top: $medium-spacing;
+
+        input[type="date"] {
+          padding: 5px;
+          border-radius: $border-radius;
+          border: 1px solid #ccc;
+          font-family: $font-family;
+          font-size: 1em;
+        }
+      }
+    }
+  }
+
+  .btn-accent {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: $small-spacing;
+    height: 30px;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    margin-left: auto;
+    border: none;
+    color: $primary-color;
+    background-color: $accent-color;
+    cursor: pointer;
+    font-size: 0.9em;
+    padding: 5px 10px;
+    border-radius: $border-radius;
+    box-shadow: $box-shadow;
+
+    &:hover {
+      background-color: color.adjust($accent-color, $lightness: -10%);
+    }
+  }
+
+}
+
+
