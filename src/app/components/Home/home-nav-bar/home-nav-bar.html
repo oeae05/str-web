@@ -3,11 +3,8 @@
     <lucide-icon [img]="Map" class="MapIcon"></lucide-icon>
     Carte
   </button>
-  <button class="btn-nav" (click)="openModal()" routerLinkActive="nav-active">
-    <lucide-icon [img]="QrCodeIcon" class="QrCodeIcon"></lucide-icon>
-    QR Code
-  </button>
+  <app-sync-modal></app-sync-modal>
 </nav>
 
-<app-sync-modal [isOpen]="isModalOpen" ></app-sync-modal>
+
 
