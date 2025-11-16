@@ -1,7 +1,7 @@
 import { Component } from '@angular/core'
-import {SyncModal} from '../../sync-modal/sync-modal';
+import {SyncModal} from '@components/sync-modal/sync-modal';
 import {RouterLink, RouterLinkActive} from '@angular/router';
-import {QrCodeIcon, Map, LucideAngularModule} from 'lucide-angular';
+import {Map, LucideAngularModule} from 'lucide-angular';
 
 @Component({
   selector: 'app-home-nav-bar',
@@ -12,15 +12,5 @@ import {QrCodeIcon, Map, LucideAngularModule} from 'lucide-angular';
 export class HomeNavBar {
 
   readonly Map = Map;
-  readonly QrCodeIcon = QrCodeIcon;
 
-  isModalOpen = false;
-
-  openModal() {
-    this.isModalOpen = true;
-  }
-
-  exportContent() {
-    return
-  }
 }

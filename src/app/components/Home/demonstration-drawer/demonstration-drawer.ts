@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import {LucideAngularModule, Search, RefreshCw, PlusCircle, CirclePlus} from 'lucide-angular';
+import {LucideAngularModule, Search, RefreshCw, CirclePlus} from 'lucide-angular';
 
 
 @Component({

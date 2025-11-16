@@ -1,7 +1,7 @@
 import {Component, inject} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {Router} from '@angular/router';
-import {AuthService} from '../../services/Authentication/auth-service';
+import {AuthService} from '@services/Authentication/auth-service';
 
 @Component({
   selector: 'app-authentication',
@@ -12,8 +12,8 @@ import {AuthService} from '../../services/Authentication/auth-service';
   styleUrl: './authentication.scss',
 })
 export class Authentication {
-  username: any;
-  password: any;
+  username = '';
+  password = '';
 
   router = inject(Router);
   authService = inject(AuthService);

@@ -1,4 +1,4 @@
-@use "globalVariables";
+@use "globalVariables" as *;
 
 @use "app/styles/custom/icons";
 @use "app/styles/custom/checkbox";
@@ -19,4 +19,28 @@ body {
   background-image: linear-gradient(#2c2c2c 2px, transparent 2px), linear-gradient(to right, #2c2c2c 2px, transparent 2px);
   background-size: 100px 100px;
   background-color: #171c22;
+}
+
+.btn-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 9rem;
+  height: 4.6rem;
+  margin: 0 0.5rem;
+  border: none;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  background-color: $secondary-color;
+  color: $text-color-light;
+  padding: 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color 0.3s, color 0.3s, border-bottom 0.3s;
+  border-bottom: 2px solid transparent;
+
+  &:hover {
+    background-color: $accent-color;
+    color: $text-color-dark;
+  }
 }
