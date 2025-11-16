@@ -1,12 +1,17 @@
 @use "../../../../globalVariables.scss" as *;
 @use "sass:color";
 
-.drawer-content {
+.drawers-section {
+  display: flex;
+  flex-direction: row;
+  margin-top: $large-spacing;
+
+.main-drawer-content {
+  z-index: 10;
   color: $text-color-light;
   background-color: $secondary-color;
   border-radius: $border-radius;
   box-shadow: $box-shadow;
-  width: 80%;
   height: fit-content;
   margin-left: $medium-spacing;
   display: flex;
@@ -103,5 +108,5 @@
   }
 
 }
-
+}
 

@@ -1,18 +1,35 @@
 
 
-    <div class="equipment-content">
+    <div class="equipment-content scale-in-left">
       <h2>Ajouter des éléments de sécurité</h2>
 
-      <p>Choisir le point d'intérêt où placer les éléments de sécurité sélectionnés.</p>
+      <p>Choisir le point d'intérêt : </p>
       <select class="poi-select" [(ngModel)]="selectedPOIId">
         @for (poi of PointsOfInterest; track poi) {
-          <option value="{{poi.id}}">{{poi.comment}}</option>
+          <option class="poi-item" value="{{poi.id}}">{{poi.comment}}</option>
         }
       </select>
 
+      <p> Choisissez les équipements à placer : </p>
+      <div class="equipment-list">
+        @for (equipment of EquipmentList; track equipment) {
+          <div class="equipment-item">
+            <label class="container">
+              <input
+                type="checkbox"
+                [value]="equipment.id"
+                (change)="onEquipmentCheckboxChange($event)"
+              />
+              <div class="checkmark"></div>
+            </label>
+            <label for="{{equipment.id}}">{{equipment.name}}</label>
+          </div>
+        }
+      </div>
+
       <button class="btn" (click)="saveSelection()">
         <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
-        Fermer
+        Valider
       </button>
     </div>
 
