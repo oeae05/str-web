@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import * as L from 'leaflet';
-import streetsData from '../../Data/streets_converted.json'
+import streetsData from '@data/streets_converted.json'
 
 
 @Component({

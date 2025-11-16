@@ -7,6 +7,9 @@
 /out-tsc
 /bazel-out
 
+src/environments/*.ts
+
+
 # Node
 /node_modules
 npm-debug.log
@@ -42,3 +45,4 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+/src/environments/
