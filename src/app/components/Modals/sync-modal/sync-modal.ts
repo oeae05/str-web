@@ -22,7 +22,13 @@ export class SyncModal {
     this.isModalOpen = true;
     if (!this.qrCodeUrl) {
       this.qrCodeService.GetQRCodeUrl().subscribe(url => {
-        this.qrCodeUrl = url.qr;
+        try {
+          if (url.data) {
+            this.qrCodeUrl = url.data?.qr;
+          }
+        } catch (error) {
+          console.error('Error fetching QR Code URL:', error);
+        }
       });
     }
   }

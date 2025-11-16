@@ -1,7 +1,7 @@
 import {inject, Injectable} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {environment} from '@env/environment';
-import {IPResponse} from '@interfaces/response-types';
+import {APIResponse, IQrCode} from '@interfaces/response-types';
 import { buildUrl } from 'build-url-ts';
 
 @Injectable({
@@ -20,7 +20,7 @@ export class QrCode {
   http = inject(HttpClient);
 
   GetQRCodeUrl() {
-    return this.http.get<IPResponse>(this.url);
+    return this.http.get<APIResponse<IQrCode>>(this.url);
   }
 
 }

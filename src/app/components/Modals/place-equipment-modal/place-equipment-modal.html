@@ -1,19 +1,18 @@
-<div class="modal-overlay">
-  <div class="modal-content">
-    <h2>Ajouter des éléments de sécurité</h2>
-
-    <p>Choisir le point d'intérêt où placer les éléments de sécurité sélectionnés.</p>
-    <select>
-      @for (poi of PointsOfInterest; track poi) {
-        <option value="{{poi.id}}">{{poi.name}}</option>
-      }
-    </select>
 
 
+    <div class="equipment-content">
+      <h2>Ajouter des éléments de sécurité</h2>
 
-    <button class="btn" (click)="saveSelection()">
-      <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
-      Fermer
-    </button>
-  </div>
-</div>
+      <p>Choisir le point d'intérêt où placer les éléments de sécurité sélectionnés.</p>
+      <select class="poi-select" [(ngModel)]="selectedPOIId">
+        @for (poi of PointsOfInterest; track poi) {
+          <option value="{{poi.id}}">{{poi.comment}}</option>
+        }
+      </select>
+
+      <button class="btn" (click)="saveSelection()">
+        <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
+        Fermer
+      </button>
+    </div>
+

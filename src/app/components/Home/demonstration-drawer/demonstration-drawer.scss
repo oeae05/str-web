@@ -2,6 +2,16 @@
 @use "sass:color";
 
 .drawer-content {
+  color: $text-color-light;
+  background-color: $secondary-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  width: 80%;
+  height: fit-content;
+  margin-left: $medium-spacing;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
   font-family: $font-family;
 
   .map-search-box {
