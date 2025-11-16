@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
-import {LocalMap} from '../../local-map/local-map';
-import {DemonstrationDrawer} from '../demonstration-drawer/demonstration-drawer';
-import {ExportButtons} from '../export-buttons/export-buttons';
+import {LocalMap} from '@components/local-map/local-map';
+import {DemonstrationDrawer} from '@components/Home/demonstration-drawer/demonstration-drawer';
+import {ExportButtons} from '@components/Home/export-buttons/export-buttons';
 
 @Component({
   selector: 'app-demonstration-tab',
