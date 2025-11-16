@@ -30,11 +30,17 @@
                 "glob": "**/*",
                 "input": "src/app/Data/tiles_strasbourg",
                 "output": "/assets/tiles_strasbourg"
+              },
+              {
+                "glob": "**/*",
+                "input": "src/app/Data/tiles_strasbourg_fond",
+                "output": "/assets/tiles_strasbourg_fond"
               }
             ],
             "styles": [
               "src/styles.scss",
-              "node_modules/leaflet/dist/leaflet.css"
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/maplibre-gl/dist/maplibre-gl.css"
             ],
             "scripts": [
               "node_modules/leaflet/dist/leaflet.js"
@@ -104,7 +110,8 @@
             ],
             "styles": [
               "src/styles.scss",
-              "node_modules/leaflet/dist/leaflet.css"
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/maplibre-gl/dist/maplibre-gl.css"
             ],
             "scripts": [
               "node_modules/leaflet/dist/leaflet.js"
