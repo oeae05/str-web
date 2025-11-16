@@ -1,4 +1,5 @@
-<div class="drawer-content">
+<div class="drawers-section">
+<div class="main-drawer-content">
   <h2>Rechercher une adresse</h2>
 
     <div class="search-bar">
@@ -55,10 +56,14 @@
   </div>
 
   <div class="action-buttons">
-    <button class="btn-accent">
+    <button (click)="placeNewEquipment()" class="btn-accent">
       <lucide-icon [img]="CirclePlus" class="PlusCircleIcon"></lucide-icon>
       Placer un équipement
     </button>
   </div>
-
 </div>
+  @if (showEquipmentModal) {
+    <app-place-equipment-modal></app-place-equipment-modal>
+  }
+</div>
+
