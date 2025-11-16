@@ -1,5 +1,5 @@
 import { Component } from '@angular/core'
-import {SyncModal} from '../../sync-modal/sync-modal';
+import {SyncModal} from '../../Modals/sync-modal/sync-modal';
 import {RouterLink, RouterLinkActive} from '@angular/router';
 import {QrCodeIcon, Map, LucideAngularModule} from 'lucide-angular';
 
