@@ -1,5 +1,5 @@
 import { Component } from '@angular/core'
-import {SyncModal} from '../../sync-modal/sync-modal';
+import {SyncModal} from '@components/sync-modal/sync-modal';
 import {RouterLink, RouterLinkActive} from '@angular/router';
 import {Map, LucideAngularModule} from 'lucide-angular';
 

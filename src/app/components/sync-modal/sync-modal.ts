@@ -1,6 +1,6 @@
 import {Component, inject} from '@angular/core';
 import {LucideAngularModule, QrCodeIcon, XIcon} from 'lucide-angular';
-import {QrCode} from '../../services/API/QRCode/qr-code';
+import {QrCode} from '@services/API/QRCode/qr-code';
 import {RouterLinkActive} from '@angular/router';
 
 @Component({
