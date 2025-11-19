@@ -26,17 +26,17 @@
 
     <div>
       <h3>Équipements</h3>
-      <div class="filter-option equipments">
-        @for (equipment of EquipmentList; track equipment) {
-          <div class="equipment-item">
-            <label class="container">
-              <input type="checkbox" />
-              <div class="checkmark"></div>
-            </label>
-            <label for="{{equipment.id}}">{{equipment.name}}</label>
-          </div>
-        }
-      </div>
+        <div class="filter-option equipments">
+          @for (equipment of ListOfEquipments; track equipment) {
+            <div class="equipment-item">
+              <label class="container">
+                <input type="checkbox" />
+                <div class="checkmark"></div>
+              </label>
+              <label for="{{equipment.id}}">{{equipment.name}}</label>
+            </div>
+          }
+        </div>
     </div>
 
     <div>

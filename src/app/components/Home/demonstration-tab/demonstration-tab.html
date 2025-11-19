@@ -1,11 +1,11 @@
 <app-export-buttons></app-export-buttons>
 <section class="demonstration-tab">
   <div class="demonstration-drawer">
-    <app-demonstration-drawer (showModal)="displayModal($event)" ></app-demonstration-drawer>
+    <app-demonstration-drawer [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" ></app-demonstration-drawer>
   </div>
   <div class="equipment-modal">
     @if (displayModalFlag) {
-      <app-place-equipment-modal></app-place-equipment-modal>
+      <app-place-equipment-modal [ListOfEquipments]="safetyEquipments()"></app-place-equipment-modal>
     }
   </div>
   <div class="map-display">

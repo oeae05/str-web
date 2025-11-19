@@ -1,6 +1,5 @@
-@use "../../../../globalVariables.scss" as *;
-@use "sass:color";
-
+@use '../../../../globalVariables.scss' as *;
+@use 'sass:color';
 
 .main-drawer-content {
   z-index: 10;
@@ -41,7 +40,7 @@
       flex-direction: row;
       font-size: 1.2em;
       align-items: center;
-      }
+    }
 
     .filter-option {
       margin-bottom: $small-spacing;
@@ -69,7 +68,7 @@
         gap: $small-spacing;
         margin-top: $medium-spacing;
 
-        input[type="date"] {
+        input[type='date'] {
           padding: 5px;
           border-radius: $border-radius;
           border: 1px solid #ccc;
@@ -102,9 +101,7 @@
       background-color: color.adjust($accent-color, $lightness: -10%);
     }
   }
-
 }
-
 
 /*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
 
@@ -130,4 +127,3 @@
     }
   }
 }
-

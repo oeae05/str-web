@@ -1,5 +1,5 @@
-@use "../../../../globalVariables.scss" as *;
-@use "sass:color";
+@use '../../../../globalVariables.scss' as *;
+@use 'sass:color';
 
 .export-buttons {
   display: flex;
@@ -58,6 +58,3 @@
     }
   }
 }
-
-
-
