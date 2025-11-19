@@ -18,7 +18,7 @@ export class LocalMap implements OnInit {
 
   private initMap(): void {
     this.map = L.map('map', {
-      center: [48.58, 7.75],
+      center: [48.58143769039409, 7.734083823246713],
       zoom: 13,
       attributionControl: false,
       zoomControl: true,
