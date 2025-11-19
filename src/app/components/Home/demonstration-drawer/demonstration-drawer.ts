@@ -2,10 +2,13 @@ import { Component, EventEmitter } from '@angular/core'
 import { LucideAngularModule, Search, RefreshCw, CirclePlus } from 'lucide-angular'
 import { Output, Input } from '@angular/core'
 import { IEquipment } from '@interfaces/response-types'
+import { FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {MatSelectModule} from '@angular/material/select';
+import {MatFormFieldModule} from '@angular/material/form-field';
 
 @Component({
   selector: 'app-demonstration-drawer',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, MatSelectModule, MatFormFieldModule, MatSelectModule, FormsModule, ReactiveFormsModule],
   templateUrl: './demonstration-drawer.html',
   styleUrl: './demonstration-drawer.scss',
 })
@@ -14,6 +17,8 @@ export class DemonstrationDrawer {
   readonly RefreshIcon = RefreshCw
 
   showEquipmentModal = false
+  dropdownOpen = false;
+  selectedEquipments: number[] = [];
 
   @Input() ListOfEquipments: IEquipment[] = []
   @Output() showModal = new EventEmitter<boolean>()
@@ -25,4 +30,17 @@ export class DemonstrationDrawer {
     this.showModal.emit(this.showEquipmentModal)
     return
   }
+
+  toggleDropdown() {
+    this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  toggleEquipment(id: number) {
+    if (this.selectedEquipments.includes(id)) {
+      this.selectedEquipments = this.selectedEquipments.filter(e => e !== id);
+    } else {
+      this.selectedEquipments.push(id);
+    }
+  }
+
 }

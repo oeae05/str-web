@@ -1,17 +1,17 @@
 <div class="main-drawer-content">
   <h2>Rechercher une adresse</h2>
 
-    <div class="search-bar">
-      <div class="InputContainer">
-        <lucide-icon [img]="SearchIcon" class="SearchIcon"></lucide-icon>
-        <input
-          class="input"
-          id="search-input"
-          placeholder="Search..."
-          type="text"
-        />
-      </div>
+  <div class="search-bar">
+    <div class="InputContainer">
+      <lucide-icon [img]="SearchIcon" class="SearchIcon"></lucide-icon>
+      <input
+        class="input"
+        id="search-input"
+        placeholder="Search..."
+        type="text"
+      />
     </div>
+  </div>
 
 
 
@@ -26,17 +26,35 @@
 
     <div>
       <h3>Équipements</h3>
-        <div class="filter-option equipments">
-          @for (equipment of ListOfEquipments; track equipment) {
-            <div class="equipment-item">
-              <label class="container">
-                <input type="checkbox" />
-                <div class="checkmark"></div>
-              </label>
-              <label for="{{equipment.id}}">{{equipment.name}}</label>
-            </div>
+      <div class="filter-option equipments">
+        <div class="dropdown" (click)="toggleDropdown()">
+          <span class="dropdown-label">
+            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+          </span>
+          @if (dropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
           }
         </div>
+        @if (dropdownOpen) {
+          <div class="dropdown-panel">
+            @for (equipment of ListOfEquipments; track equipment) {
+              <div class="dropdown-item">
+                <label>
+                  <input
+                    type="checkbox"
+                    [value]="equipment.id"
+                    [checked]="selectedEquipments.includes(equipment.id)"
+                    (change)="toggleEquipment(equipment.id)"
+                  />
+                  {{ equipment.name }}
+                </label>
+              </div>
+            }
+          </div>
+        }
+      </div>
     </div>
 
     <div>

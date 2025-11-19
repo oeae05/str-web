@@ -22,7 +22,8 @@ export interface IEquipmentPlacement {
 
 export interface IPointOfInterest {
   id: number
-  coordinates: string[]
+  latitude: number
+  longitude: number
   comment: string
   images: string[]
   createdAt: string
