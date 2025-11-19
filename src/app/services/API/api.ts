@@ -36,26 +36,25 @@ export class ApiService {
 
   getFile(url: string) {
     return this.http.get(this.BASE_URL + url, {
-      responseType: 'blob',
+      responseType: 'blob' as 'json',
       observe: 'response'
     }).pipe(
-      map((res) => {
-        return {
-          success: true,
-          status: res.status,
-          data: res
-        };
-      }),
-      catchError((err) => {
-        return of({
+      map((res: any) => ({
+        success: true,
+        status: res.status,
+        data: res
+      })),
+      catchError((err) =>
+        of({
           success: false,
           status: err.status ?? 500,
           data: null,
           error: err
-        });
-      })
+        })
+      )
     );
   }
+
 
 
 
