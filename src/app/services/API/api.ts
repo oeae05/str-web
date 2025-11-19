@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core'
 import { HttpClient, HttpParams, HttpHeaders, HttpErrorResponse } from '@angular/common/http'
 import { environment } from '@env/environment'
-import { catchError, of } from 'rxjs'
+import {catchError, map, of} from 'rxjs'
 
 export interface ApiRequestOptions {
   params?: Record<string, any>
@@ -33,6 +33,31 @@ export class ApiService {
   private formatError(err: any) {
     return err?.error ?? err
   }
+
+  getFile(url: string) {
+    return this.http.get(this.BASE_URL + url, {
+      responseType: 'blob',
+      observe: 'response'
+    }).pipe(
+      map((res) => {
+        return {
+          success: true,
+          status: res.status,
+          data: res
+        };
+      }),
+      catchError((err) => {
+        return of({
+          success: false,
+          status: err.status ?? 500,
+          data: null,
+          error: err
+        });
+      })
+    );
+  }
+
+
 
   get<T>(url: string, options?: ApiRequestOptions) {
     return this.http.get<ApiResponse<T>>(this.BASE_URL + url, this.buildOptions(options)).pipe(

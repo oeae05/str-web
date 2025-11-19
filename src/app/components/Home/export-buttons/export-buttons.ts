@@ -1,8 +1,6 @@
-import { Component } from '@angular/core'
-import { FileText, LucideAngularModule, Table2 } from 'lucide-angular'
-// import {inject} from '@angular/core/primitives/di';
-// import {HttpClient} from '@angular/common/http';
-// import {ApiService} from '@services/API/api';
+import { Component, inject } from '@angular/core';
+import { FileText, LucideAngularModule, Table2 } from 'lucide-angular';
+import { ApiService } from '@services/API/api';
 
 @Component({
   selector: 'app-export-buttons',
@@ -11,26 +9,45 @@ import { FileText, LucideAngularModule, Table2 } from 'lucide-angular'
   styleUrl: './export-buttons.scss',
 })
 export class ExportButtons {
-  // private http = inject(HttpClient);
-  // apiService = inject(ApiService);
+
+  private api = inject(ApiService);
 
   exportAsPDF() {
-    // this.apiService.get()
-    //   .subscribe((blob: Blob) => {
-    //     const url = window.URL.createObjectURL(blob);
-    //     const link = document.createElement('a');
-    //     link.href = url;
-    //     link.download = 'mon-document.pdf';
-    //     link.click();
-    //     window.URL.revokeObjectURL(url); // libérer la mémoire
-    //   });
-    return
+    this.downloadFile('export/pdf');
   }
 
-  protected exportAsCSV() {
-    return
+  exportAsCSV() {
+    this.downloadFile('export/excel');
   }
 
-  readonly FileTextIcon = FileText
-  readonly Table2Icon = Table2
+  private downloadFile(endpoint: string) {
+    this.api.getFile(endpoint).subscribe((res: any) => {
+
+      if (!res.success || !res.data) {
+        console.error("Erreur export :", res.error);
+        return;
+      }
+
+      const httpResponse = res.data;
+
+      const blob = httpResponse.body!;
+      const disposition = httpResponse.headers.get("Content-Disposition") || "";
+
+      const match = /filename\*?=(?:UTF-8''|")?([^;"']+)/i.exec(disposition);
+      const fileName = match ? decodeURIComponent(match[1]) : "export";
+
+      const url = window.URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+
+      // Libération mémoire
+      window.URL.revokeObjectURL(url);
+    });
+  }
+
+  readonly FileTextIcon = FileText;
+  readonly Table2Icon = Table2;
 }
