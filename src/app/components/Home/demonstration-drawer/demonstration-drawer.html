@@ -27,7 +27,16 @@
     <div>
       <h3>Équipements</h3>
       <div class="filter-option equipments">
-        <div class="dropdown" (click)="toggleDropdown()">
+        <div
+          class="dropdown"
+          tabindex="0"
+          role="button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="dropdownOpen"
+          (click)="toggleDropdown()"
+          (keydown.enter)="toggleDropdown()"
+          (keydown.space)="$event.preventDefault(); toggleDropdown()"
+        >
           <span class="dropdown-label">
             {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
           </span>
