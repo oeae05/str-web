@@ -2,6 +2,7 @@
 @use 'sass:color';
 
 .equipment-content {
+  width: 70%;
   z-index: 5;
   color: $text-color-light;
   background-color: $secondary-color;
@@ -40,6 +41,46 @@
       &:hover {
         background-color: color.adjust($accent-color, $lightness: -20%);
       }
+    }
+  }
+
+  .dropdown {
+    background: $secondary-color;
+    color: $text-color-light;
+    padding: 10px;
+    border-radius: $border-radius;
+    cursor: pointer;
+    box-shadow: $box-shadow;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    top: $large-spacing;
+  }
+
+  .arrow {
+    font-size: 0.8em;
+  }
+
+  .dropdown-panel {
+    z-index: 20;
+    background: $secondary-color;
+    box-shadow: $box-shadow;
+    width: 100%;
+    border-radius: $border-radius;
+    margin-top: 5px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 10px;
+  }
+
+  .dropdown-item {
+    padding: 5px 0;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
     }
   }
 

@@ -1,3 +1,4 @@
+@use '@angular/material' as mat;
 @use 'globalVariables' as *;
 
 @use 'app/styles/custom/icons';
@@ -48,3 +49,7 @@ body {
     color: $text-color-dark;
   }
 }
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+

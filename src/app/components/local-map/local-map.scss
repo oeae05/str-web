@@ -1,30 +1,33 @@
 @use '../../../globalVariables.scss' as *;
 
+
 .map-container {
-  height: 40rem;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: $large-spacing;
 
   #map {
     margin-left: 2rem;
-    width: 45rem;
-    height: 100%;
+    height: 40rem;
+    width: 50rem;
     background-color: #20272f;
-
-    .map-display {
-    }
+    border: #1a1b23 1px solid;
   }
 }
 
+
+
 @media screen and (max-width: 1440px) {
-  .map-container {
-    border: #1a1b23 1px solid;
-    border-radius: 8px;
-    width: 88%;
 
     #map {
+      border: #1a1b23 1px solid;
+      width: 88%;
       border-radius: $border-radius;
 
       .map-display {
       }
     }
   }
-}
+
