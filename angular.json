@@ -53,9 +53,7 @@
               "node_modules/leaflet/dist/leaflet.css",
               "node_modules/maplibre-gl/dist/maplibre-gl.css"
             ],
-            "scripts": [
-              "node_modules/leaflet/dist/leaflet.js"
-            ]
+            "scripts": ["node_modules/leaflet/dist/leaflet.js"]
           },
           "configurations": {
             "production": {
@@ -140,9 +138,7 @@
               "node_modules/leaflet/dist/leaflet.css",
               "node_modules/maplibre-gl/dist/maplibre-gl.css"
             ],
-            "scripts": [
-              "node_modules/leaflet/dist/leaflet.js"
-            ]
+            "scripts": ["node_modules/leaflet/dist/leaflet.js"]
           }
         },
         "lint": {

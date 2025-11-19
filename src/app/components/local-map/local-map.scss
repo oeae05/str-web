@@ -1,6 +1,5 @@
 @use '../../../globalVariables.scss' as *;
 
-
 .map-container {
   display: flex;
   flex-direction: row;
@@ -17,10 +16,7 @@
   }
 }
 
-
-
 @media screen and (max-width: 1440px) {
-
   .map-container {
     display: flex;
     flex-direction: row;
@@ -37,4 +33,3 @@
     }
   }
 }
-

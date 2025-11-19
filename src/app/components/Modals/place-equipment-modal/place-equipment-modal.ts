@@ -18,8 +18,8 @@ export class PlaceEquipmentModal {
   readonly CheckIcon = Check
   isModalOpen = false
   protected selectedPOIId = ''
-  dropdownOpen = false;
-  selectedEquipments: number[] = [];
+  dropdownOpen = false
+  selectedEquipments: number[] = []
 
   apiService = inject(ApiService)
 
@@ -46,16 +46,15 @@ export class PlaceEquipmentModal {
     }
   }
 
-
   toggleDropdown() {
-    this.dropdownOpen = !this.dropdownOpen;
+    this.dropdownOpen = !this.dropdownOpen
   }
 
   toggleEquipment(id: number) {
     if (this.selectedEquipments.includes(id)) {
-      this.selectedEquipments = this.selectedEquipments.filter(e => e !== id);
+      this.selectedEquipments = this.selectedEquipments.filter(e => e !== id)
     } else {
-      this.selectedEquipments.push(id);
+      this.selectedEquipments.push(id)
     }
   }
 }
