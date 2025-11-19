@@ -7,8 +7,6 @@
 /out-tsc
 /bazel-out
 
-src/environments/*.ts
-
 
 # Node
 /node_modules
