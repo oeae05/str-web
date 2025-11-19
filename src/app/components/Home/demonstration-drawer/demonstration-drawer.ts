@@ -1,13 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter } from '@angular/core';
 import {LucideAngularModule, Search, RefreshCw, CirclePlus} from 'lucide-angular';
-import {PlaceEquipmentModal} from '@components/Modals/place-equipment-modal/place-equipment-modal';
+import {Output} from '@angular/core';
 
 
 @Component({
   selector: 'app-demonstration-drawer',
   imports: [
     LucideAngularModule,
-    PlaceEquipmentModal,
   ],
   templateUrl: './demonstration-drawer.html',
   styleUrl: './demonstration-drawer.scss',
@@ -17,7 +16,9 @@ export class DemonstrationDrawer {
   readonly SearchIcon = Search;
   readonly RefreshIcon = RefreshCw;
 
-  showEquipmentModal = false;
+  showEquipmentModal: boolean = false;
+
+  @Output() showModal = new EventEmitter<boolean>();
 
   EquipmentList = [
     { id: 1, name: 'Glissières béton armé (GBA)', description: '60 cm de large – Longueur de 2 mètres ou 1 mètre' },
@@ -32,6 +33,7 @@ export class DemonstrationDrawer {
 
   placeNewEquipment() {
     this.showEquipmentModal = true;
+    this.showModal.emit(this.showEquipmentModal);
     return
   }
 }

@@ -1,7 +1,6 @@
 @use "../../../../globalVariables.scss" as *;
 @use "sass:color";
 
-
   .equipment-content {
     z-index: 5;
     color: $text-color-light;
@@ -98,4 +97,37 @@
   }
 }
 
+@media screen and (max-width: 1440px) {
+  .equipment-content {
+    margin: 0 0 0 0.5rem;
+
+    p {
+
+    }
+
+    .poi-select {
+
+      .poi-item {
+
+        &:hover {
+
+        }
+      }
+    }
+
+    .equipment-list {
+
+      .equipment-item {
+
+      }
+    }
+
+    .btn {
+
+      &:hover {
+
+      }
+    }
+  }
+}
 

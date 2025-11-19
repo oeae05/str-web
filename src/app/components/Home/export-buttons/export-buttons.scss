@@ -44,3 +44,20 @@
     }
   }
 }
+
+/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+
+@media screen and (max-width: 1440px) {
+  .export-buttons {
+    margin-right: $small-spacing;
+    margin-top: $small-spacing;
+
+    .btn-export {
+      padding: 0.8rem 1.5rem;
+      font-size: 1em;
+    }
+  }
+}
+
+
+

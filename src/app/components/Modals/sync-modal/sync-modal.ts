@@ -2,11 +2,10 @@ import { Component, inject } from '@angular/core';
 import {ApiResponse, ApiService} from '@services/API/api';
 import { IQrCode } from '@interfaces/response-types';
 import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular';
-import { RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-sync-modal',
-  imports: [LucideAngularModule, RouterLinkActive],
+  imports: [LucideAngularModule],
   templateUrl: './sync-modal.html',
   styleUrl: './sync-modal.scss',
 })
