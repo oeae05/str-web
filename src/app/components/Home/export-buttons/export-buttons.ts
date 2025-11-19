@@ -21,7 +21,7 @@ export class ExportButtons {
   private downloadFile(endpoint: string) {
     this.api.getFile(endpoint).subscribe((res) => {
       if (!res.success || !res.data) {
-        // @ts-ignore
+        // @ts-expect-error -- erreur gérée par le service api
         console.error('Erreur export :', res.error)
         return
       }

@@ -1,8 +1,9 @@
+// typescript
 export interface APIResponse<T> {
   success: boolean
   status: number
   data: T | null
-  error?: any
+  error?: unknown
 }
 
 export interface IQrCode {
