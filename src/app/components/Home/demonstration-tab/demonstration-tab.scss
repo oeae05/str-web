@@ -1,4 +1,4 @@
-@use "../../../../globalVariables.scss" as *;
+@use '../../../../globalVariables.scss' as *;
 
 .demonstration-tab {
   margin-top: $large-spacing;
@@ -6,11 +6,9 @@
   flex-direction: row;
 
   .demonstration-drawer {
-
   }
 
   .equipment-modal {
-
   }
 
   .map-display {
@@ -36,7 +34,6 @@
     }
 
     .equipment-modal {
-
     }
 
     .map-display {

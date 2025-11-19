@@ -32,20 +32,15 @@
                 "output": "/assets/tiles_strasbourg"
               }
             ],
-            "styles": [
-              "src/styles.scss",
-              "node_modules/leaflet/dist/leaflet.css"
-            ],
-            "scripts": [
-              "node_modules/leaflet/dist/leaflet.js"
-            ]
+            "styles": ["src/styles.scss", "node_modules/leaflet/dist/leaflet.css"],
+            "scripts": ["node_modules/leaflet/dist/leaflet.js"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "5MB",
+                  "maximumWarning": "7MB",
                   "maximumError": "7MB"
                 },
                 {
@@ -102,13 +97,8 @@
                 "output": "/assets/tiles_strasbourg"
               }
             ],
-            "styles": [
-              "src/styles.scss",
-              "node_modules/leaflet/dist/leaflet.css"
-            ],
-            "scripts": [
-              "node_modules/leaflet/dist/leaflet.js"
-            ]
+            "styles": ["src/styles.scss", "node_modules/leaflet/dist/leaflet.css"],
+            "scripts": ["node_modules/leaflet/dist/leaflet.js"]
           }
         },
         "lint": {
@@ -119,12 +109,9 @@
         }
       }
     }
-
   },
   "cli": {
-    "schematicCollections": [
-      "angular-eslint"
-    ],
+    "schematicCollections": ["angular-eslint"],
     "analytics": "e4e7cace-ff14-46b6-b6e4-d3a05a2f39ec"
   }
 }

@@ -1,19 +1,16 @@
-import { Component } from '@angular/core';
-import {FileText, LucideAngularModule, Table2} from 'lucide-angular';
+import { Component } from '@angular/core'
+import { FileText, LucideAngularModule, Table2 } from 'lucide-angular'
 // import {inject} from '@angular/core/primitives/di';
 // import {HttpClient} from '@angular/common/http';
 // import {ApiService} from '@services/API/api';
 
 @Component({
   selector: 'app-export-buttons',
-  imports: [
-    LucideAngularModule
-  ],
+  imports: [LucideAngularModule],
   templateUrl: './export-buttons.html',
   styleUrl: './export-buttons.scss',
 })
 export class ExportButtons {
-
   // private http = inject(HttpClient);
   // apiService = inject(ApiService);
 
@@ -34,7 +31,6 @@ export class ExportButtons {
     return
   }
 
-  readonly FileTextIcon = FileText;
-  readonly Table2Icon = Table2;
-
+  readonly FileTextIcon = FileText
+  readonly Table2Icon = Table2
 }

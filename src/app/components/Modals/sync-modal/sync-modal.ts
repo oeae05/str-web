@@ -1,7 +1,7 @@
-import { Component, inject } from '@angular/core';
-import {ApiResponse, ApiService} from '@services/API/api';
-import { IQrCode } from '@interfaces/response-types';
-import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular';
+import { Component, inject } from '@angular/core'
+import { ApiResponse, ApiService } from '@services/API/api'
+import { IQrCode } from '@interfaces/response-types'
+import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular'
 
 @Component({
   selector: 'app-sync-modal',
@@ -10,37 +10,35 @@ import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular';
   styleUrl: './sync-modal.scss',
 })
 export class SyncModal {
+  readonly XIcon = XIcon
+  readonly QrCodeIcon = QrCodeIcon
 
-  readonly XIcon = XIcon;
-  readonly QrCodeIcon = QrCodeIcon;
+  private api = inject(ApiService)
 
-  private api = inject(ApiService);
-
-  isModalOpen = false;
-  qrCodeUrl = '';
-  loading = false;
+  isModalOpen = false
+  qrCodeUrl = ''
+  loading = false
 
   openModal() {
-    this.isModalOpen = true;
+    this.isModalOpen = true
 
-    if (this.qrCodeUrl || this.loading) return;
+    if (this.qrCodeUrl || this.loading) return
 
-    this.loading = true;
+    this.loading = true
 
-    this.api.get<IQrCode>("ip").subscribe((res: ApiResponse<IQrCode>) => {
-
+    this.api.get<IQrCode>('ip').subscribe((res: ApiResponse<IQrCode>) => {
       if (res.success && res.data) {
-        console.log("QR Code reçu :", res.data);
-        this.qrCodeUrl = res.data.qr;
+        console.log('QR Code reçu :', res.data)
+        this.qrCodeUrl = res.data.qr
       } else {
-        console.error("Erreur API :", res.error);
+        console.error('Erreur API :', res.error)
       }
 
-      this.loading = false;
-    });
+      this.loading = false
+    })
   }
 
   closeModal() {
-    this.isModalOpen = false;
+    this.isModalOpen = false
   }
 }

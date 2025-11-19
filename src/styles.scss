@@ -1,14 +1,14 @@
-@use "globalVariables" as *;
+@use 'globalVariables' as *;
 
-@use "app/styles/custom/icons";
-@use "app/styles/custom/checkbox";
-@use "app/styles/custom/searchBar";
-@use "app/components/header/header";
-@use "app/pages/authentication/authentication";
-@use "app/app";
-@use "app/components/Modals/sync-modal/sync-modal";
-@use "app/components/Home/demonstration-tab/demonstration-tab";
-@use "app/components/Home/demonstration-drawer/demonstration-drawer";
+@use 'app/styles/custom/icons';
+@use 'app/styles/custom/checkbox';
+@use 'app/styles/custom/searchBar';
+@use 'app/components/header/header';
+@use 'app/pages/authentication/authentication';
+@use 'app/app';
+@use 'app/components/Modals/sync-modal/sync-modal';
+@use 'app/components/Home/demonstration-tab/demonstration-tab';
+@use 'app/components/Home/demonstration-drawer/demonstration-drawer';
 
 /* -------------------------------- */
 /*        index.html styles         */
@@ -16,7 +16,9 @@
 
 body {
   height: 98vh;
-  background-image: linear-gradient(#2c2c2c 2px, transparent 2px), linear-gradient(to right, #2c2c2c 2px, transparent 2px);
+  background-image:
+    linear-gradient(#2c2c2c 2px, transparent 2px),
+    linear-gradient(to right, #2c2c2c 2px, transparent 2px);
   background-size: 100px 100px;
   background-color: #171c22;
 }
@@ -35,7 +37,10 @@ body {
   padding: 1rem;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background-color 0.3s, color 0.3s, border-bottom 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s,
+    border-bottom 0.3s;
   border-bottom: 2px solid transparent;
 
   &:hover {

@@ -1,54 +1,46 @@
-import {Component, inject, Input} from '@angular/core';
-import {Check, LucideAngularModule} from "lucide-angular";
-import {IEquipment, IPointOfInterest} from '@interfaces/response-types';
-import {FormsModule} from '@angular/forms';
-import {ApiService} from '@services/API/api';
-import {toSignal} from '@angular/core/rxjs-interop';
-import {map} from 'rxjs';
+import { Component, inject, Input } from '@angular/core'
+import { Check, LucideAngularModule } from 'lucide-angular'
+import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import { FormsModule } from '@angular/forms'
+import { ApiService } from '@services/API/api'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { map } from 'rxjs'
 
 @Component({
   selector: 'app-place-equipment-modal',
-  imports: [
-    LucideAngularModule,
-    FormsModule
-  ],
+  imports: [LucideAngularModule, FormsModule],
   templateUrl: './place-equipment-modal.html',
   styleUrl: './place-equipment-modal.scss',
 })
 export class PlaceEquipmentModal {
+  @Input() ListOfEquipments: IEquipment[] = []
 
-  @Input() ListOfEquipments: IEquipment[] = [];
+  readonly CheckIcon = Check
+  isModalOpen = false
+  protected selectedPOIId = ''
 
-  readonly CheckIcon = Check;
-  isModalOpen = false;
-  protected selectedPOIId = '';
-
-  apiService = inject(ApiService);
+  apiService = inject(ApiService)
 
   POIs = toSignal(
-    this.apiService.get<IPointOfInterest[]>('interest-points').pipe(
-      map(res => res.data ?? [])
-    ),
-    { initialValue: [] }
-  );
-
+    this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map(res => res.data ?? [])),
+    { initialValue: [] },
+  )
 
   openModal() {
-    this.isModalOpen = true;
+    this.isModalOpen = true
   }
-
 
   saveSelection() {
     return
   }
 
   onEquipmentCheckboxChange($event: Event) {
-    const inputElement = $event.target as HTMLInputElement;
-    const equipmentId = inputElement.value;
+    const inputElement = $event.target as HTMLInputElement
+    const equipmentId = inputElement.value
     if (inputElement.checked) {
-      console.log(`Equipment with ID ${equipmentId} selected.`);
+      console.log(`Equipment with ID ${equipmentId} selected.`)
     } else {
-      console.log(`Equipment with ID ${equipmentId} deselected.`);
+      console.log(`Equipment with ID ${equipmentId} deselected.`)
     }
   }
 }

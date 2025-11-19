@@ -1,4 +1,4 @@
-@use "../../../../globalVariables.scss" as *;
+@use '../../../../globalVariables.scss' as *;
 
 .nav-container {
   margin-right: $small-spacing;
@@ -9,9 +9,8 @@ nav {
   justify-content: center;
 }
 
-  .nav-active {
-    color: $text-color-dark;
-    border-bottom: 2px solid #2AD783;
-    background-color: $accent-color;
-  }
-
+.nav-active {
+  color: $text-color-dark;
+  border-bottom: 2px solid #2ad783;
+  background-color: $accent-color;
+}

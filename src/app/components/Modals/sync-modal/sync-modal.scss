@@ -1,5 +1,5 @@
-@use "sass:color";
-@use "../../../../globalVariables" as *;
+@use 'sass:color';
+@use '../../../../globalVariables' as *;
 
 .modal-overlay {
   z-index: 2000;
@@ -13,7 +13,6 @@
   justify-content: center;
   align-items: center;
   font-family: $font-family;
-
 
   .modal-content {
     padding: 0 2rem 2rem;

@@ -1,24 +1,22 @@
-import {Component, inject} from '@angular/core';
-import {FormsModule} from '@angular/forms';
-import {Router} from '@angular/router';
-import {AuthService} from '@services/Authentication/auth-service';
+import { Component, inject } from '@angular/core'
+import { FormsModule } from '@angular/forms'
+import { Router } from '@angular/router'
+import { AuthService } from '@services/Authentication/auth-service'
 
 @Component({
   selector: 'app-authentication',
-  imports: [
-    FormsModule
-  ],
+  imports: [FormsModule],
   templateUrl: './authentication.html',
   styleUrl: './authentication.scss',
 })
 export class Authentication {
-  username = '';
-  password = '';
+  username = ''
+  password = ''
 
-  router = inject(Router);
-  authService = inject(AuthService);
+  router = inject(Router)
+  authService = inject(AuthService)
 
   onSubmit(): void {
-    this.router.navigate(['/home']);
+    this.router.navigate(['/home'])
   }
 }

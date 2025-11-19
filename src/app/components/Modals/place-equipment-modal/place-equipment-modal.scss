@@ -1,84 +1,83 @@
-@use "../../../../globalVariables.scss" as *;
-@use "sass:color";
+@use '../../../../globalVariables.scss' as *;
+@use 'sass:color';
 
-  .equipment-content {
-    z-index: 5;
-    color: $text-color-light;
-    background-color: $secondary-color;
-    border-radius: $border-radius;
-    box-shadow: $box-shadow;
-    height: fit-content;
+.equipment-content {
+  z-index: 5;
+  color: $text-color-light;
+  background-color: $secondary-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  height: fit-content;
+  margin-top: $medium-spacing;
+  margin-left: $medium-spacing;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 20px 20px;
+  font-family: $font-family;
+
+  p {
+    margin: $small-spacing 0;
+  }
+
+  .poi-select {
     margin-top: $medium-spacing;
-    margin-left: $medium-spacing;
+    margin-bottom: $small-spacing;
     display: flex;
     flex-direction: column;
-    padding: 0 20px 20px 20px ;
-    font-family: $font-family;
+    gap: $small-spacing;
+    border-radius: $border-radius;
+    background-color: $secondary-color;
+    color: $text-color-light;
+    font-size: $font-size-small;
 
-    p {
-      margin: $small-spacing 0;
-    }
-
-    .poi-select {
-      margin-top: $medium-spacing;
-      margin-bottom: $small-spacing;
+    .poi-item {
       display: flex;
-      flex-direction: column;
-      gap: $small-spacing;
-      border-radius: $border-radius;
-      background-color: $secondary-color;
-      color: $text-color-light;
-      font-size: $font-size-small;
-
-      .poi-item {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: $small-spacing;
-        padding: 5px;
-        color: $text-color-light;
-        &:hover {
-          background-color: color.adjust($accent-color, $lightness: -20%);
-        }
-      }
-    }
-
-    .equipment-list {
-      margin-top: $medium-spacing;
-      margin-bottom: $small-spacing;
-      display: flex;
-      flex-direction: column;
-      gap: $small-spacing;
-
-      .equipment-item {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        gap: $small-spacing;
-      }
-    }
-
-    .btn {
-      display: flex;
-      justify-content: center;
+      flex-direction: row;
       align-items: center;
-      margin-top: 1rem;
-      padding: 0.5rem 1rem;
-      border: none;
-      border-radius: $border-radius;
-      background-color: $accent-color;
-      color: $text-color-dark;
-      font-family: $font-family;
-      font-weight: $font-weight-bold;
-      cursor: pointer;
-      transition: background-color 0.3s;
-
+      gap: $small-spacing;
+      padding: 5px;
+      color: $text-color-light;
       &:hover {
-        background-color: color.adjust($accent-color, $lightness: -10%);
+        background-color: color.adjust($accent-color, $lightness: -20%);
       }
     }
   }
 
+  .equipment-list {
+    margin-top: $medium-spacing;
+    margin-bottom: $small-spacing;
+    display: flex;
+    flex-direction: column;
+    gap: $small-spacing;
+
+    .equipment-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: $small-spacing;
+    }
+  }
+
+  .btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: $border-radius;
+    background-color: $accent-color;
+    color: $text-color-dark;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+
+    &:hover {
+      background-color: color.adjust($accent-color, $lightness: -10%);
+    }
+  }
+}
 
 .scale-in-left {
   animation: scale-in-left 1s ease-out both;
@@ -102,32 +101,23 @@
     margin: 0 0 0 0.5rem;
 
     p {
-
     }
 
     .poi-select {
-
       .poi-item {
-
         &:hover {
-
         }
       }
     }
 
     .equipment-list {
-
       .equipment-item {
-
       }
     }
 
     .btn {
-
       &:hover {
-
       }
     }
   }
 }
-
