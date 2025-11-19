@@ -1,4 +1,4 @@
-@use "../../../globalVariables.scss" as *;
+@use '../../../globalVariables.scss' as *;
 
 header {
   border-radius: $border-radius;
@@ -7,6 +7,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  margin: $small-spacing;
 
   .logo {
     display: flex;

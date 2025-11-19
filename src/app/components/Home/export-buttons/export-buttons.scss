@@ -1,5 +1,5 @@
-@use "../../../../globalVariables.scss" as *;
-@use "sass:color";
+@use '../../../../globalVariables.scss' as *;
+@use 'sass:color';
 
 .export-buttons {
   display: flex;
@@ -41,6 +41,20 @@
       &:hover {
         background-color: color.adjust($secondary-color, $lightness: -10%);
       }
+    }
+  }
+}
+
+/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+
+@media screen and (max-width: 1440px) {
+  .export-buttons {
+    margin-right: $small-spacing;
+    margin-top: $small-spacing;
+
+    .btn-export {
+      padding: 0.8rem 1.5rem;
+      font-size: 1em;
     }
   }
 }

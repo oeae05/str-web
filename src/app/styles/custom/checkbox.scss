@@ -16,7 +16,7 @@
 
 /* Create a custom checkbox */
 .checkmark {
-  --clr: #0B6E4F;
+  --clr: #0b6e4f;
   position: relative;
   top: 0;
   left: 0;
@@ -31,13 +31,13 @@
 /* When the checkbox is checked, add a green background */
 .container input:checked ~ .checkmark {
   background-color: var(--clr);
-  border-radius: .5rem;
+  border-radius: 0.5rem;
   animation: pulse 500ms ease-in-out;
 }
 
 /* Create the checkmark/indicator (hidden when not checked) */
 .checkmark:after {
-  content: "";
+  content: '';
   position: absolute;
   display: none;
 }
@@ -53,14 +53,14 @@
   top: 0.15em;
   width: 0.13em;
   height: 0.3em;
-  border: solid #E0E0E2;
+  border: solid #e0e0e2;
   border-width: 0 0.15em 0.15em 0;
   transform: rotate(45deg);
 }
 
 @keyframes pulse {
   0% {
-    box-shadow: 0 0 0 #0B6E4F90;
+    box-shadow: 0 0 0 #0b6e4f90;
     rotate: 20deg;
   }
 
@@ -69,11 +69,11 @@
   }
 
   75% {
-    box-shadow: 0 0 0 10px #0B6E4F60;
+    box-shadow: 0 0 0 10px #0b6e4f60;
   }
 
   100% {
-    box-shadow: 0 0 0 13px #0B6E4F30;
+    box-shadow: 0 0 0 13px #0b6e4f30;
     rotate: 0;
   }
 }

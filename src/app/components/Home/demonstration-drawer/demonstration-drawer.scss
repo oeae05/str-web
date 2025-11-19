@@ -1,7 +1,17 @@
-@use "../../../../globalVariables.scss" as *;
-@use "sass:color";
+@use '../../../../globalVariables.scss' as *;
+@use 'sass:color';
 
-.drawer-content {
+.main-drawer-content {
+  z-index: 10;
+  color: $text-color-light;
+  background-color: $secondary-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  height: fit-content;
+  margin-left: $medium-spacing;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
   font-family: $font-family;
 
   .map-search-box {
@@ -30,7 +40,7 @@
       flex-direction: row;
       font-size: 1.2em;
       align-items: center;
-      }
+    }
 
     .filter-option {
       margin-bottom: $small-spacing;
@@ -40,11 +50,50 @@
       display: flex;
       flex-direction: column;
       gap: $small-spacing;
+      background-color: $secondary-color;
+      position: relative;
 
-      .equipment-item {
-        display: flex;
-        flex-direction: row;
-      }
+        .dropdown {
+          background: $secondary-color;
+          color: $text-color-light;
+          padding: 10px;
+          border-radius: $border-radius;
+          cursor: pointer;
+          box-shadow: $box-shadow;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          top: $large-spacing;
+        }
+
+        .arrow {
+          font-size: 0.8em;
+        }
+
+        .dropdown-panel {
+          z-index: 20;
+          background: $secondary-color;
+          box-shadow: $box-shadow;
+          width: 100%;
+          border-radius: $border-radius;
+          margin-top: 5px;
+          max-height: 250px;
+          overflow-y: auto;
+          padding: 10px;
+        }
+
+        .dropdown-item {
+          padding: 5px 0;
+
+          label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+          }
+        }
+
+
     }
 
     .filter-option.dates {
@@ -58,7 +107,7 @@
         gap: $small-spacing;
         margin-top: $medium-spacing;
 
-        input[type="date"] {
+        input[type='date'] {
           padding: 5px;
           border-radius: $border-radius;
           border: 1px solid #ccc;
@@ -91,7 +140,38 @@
       background-color: color.adjust($accent-color, $lightness: -10%);
     }
   }
-
 }
 
+/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
 
+@media screen and (max-width: 1440px) {
+  .drawers-section {
+    .main-drawer-content {
+      padding: 5px $medium-spacing;
+      width: 70%;
+
+      h2 {
+        font-size: 1.4em;
+        margin: $medium-spacing 0;
+      }
+
+      .filters-section .filters-header {
+        font-size: 1.15em;
+
+        .filter-option.equipments {
+          width: 200px;
+          .dropdown {
+            .dropdown-panel {
+              max-height: 200px;
+            }
+          }
+        }
+      }
+
+      .btn-accent {
+        font-size: 0.88em;
+        padding: 5px 9px;
+      }
+    }
+  }
+}

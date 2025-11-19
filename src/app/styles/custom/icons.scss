@@ -1,4 +1,4 @@
-@use "../../../globalVariables.scss" as *;
+@use '../../../globalVariables.scss' as *;
 
 .XIcon {
   width: 1.2em;
@@ -6,7 +6,8 @@
   display: inline-block;
 }
 
-.QrCodeIcon, .MapIcon {
+.QrCodeIcon,
+.MapIcon {
   width: 1.5em;
   height: 1.5em;
   display: inline-block;

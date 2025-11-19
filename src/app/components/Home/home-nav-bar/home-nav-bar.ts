@@ -1,7 +1,7 @@
 import { Component } from '@angular/core'
-import {SyncModal} from '@components/sync-modal/sync-modal';
-import {RouterLink, RouterLinkActive} from '@angular/router';
-import {Map, LucideAngularModule} from 'lucide-angular';
+import { SyncModal } from '@components/Modals/sync-modal/sync-modal'
+import { RouterLink, RouterLinkActive } from '@angular/router'
+import { Map, LucideAngularModule } from 'lucide-angular'
 
 @Component({
   selector: 'app-home-nav-bar',
@@ -10,7 +10,5 @@ import {Map, LucideAngularModule} from 'lucide-angular';
   styleUrl: './home-nav-bar.scss',
 })
 export class HomeNavBar {
-
-  readonly Map = Map;
-
+  readonly Map = Map
 }

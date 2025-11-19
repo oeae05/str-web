@@ -1,0 +1,49 @@
+
+
+    <div class="equipment-content scale-in-left">
+      <h2>Ajouter des éléments de sécurité</h2>
+
+      <h3>Point d'intérêt : </h3>
+      <select class="poi-select" [(ngModel)]="selectedPOIId">
+        @for (poi of POIs(); track poi.id) {
+          <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
+        }
+      </select>
+
+      <h3> Equipements : </h3>
+      <div class="filter-option equipments">
+        <div class="dropdown" (click)="toggleDropdown()">
+          <span class="dropdown-label">
+            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+          </span>
+          @if (dropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
+          }
+        </div>
+        @if (dropdownOpen) {
+          <div class="dropdown-panel">
+            @for (equipment of ListOfEquipments; track equipment) {
+              <div class="dropdown-item">
+                <label>
+                  <input
+                    type="checkbox"
+                    [value]="equipment.id"
+                    [checked]="selectedEquipments.includes(equipment.id)"
+                    (change)="toggleEquipment(equipment.id)"
+                  />
+                  {{ equipment.name }}
+                </label>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <button class="btn" (click)="saveSelection()">
+        <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
+        Valider
+      </button>
+    </div>
+
