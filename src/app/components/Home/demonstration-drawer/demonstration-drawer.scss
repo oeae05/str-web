@@ -1,10 +1,6 @@
 @use "../../../../globalVariables.scss" as *;
 @use "sass:color";
 
-.drawers-section {
-  display: flex;
-  flex-direction: row;
-  margin-top: $large-spacing;
 
 .main-drawer-content {
   z-index: 10;
@@ -108,5 +104,30 @@
   }
 
 }
+
+
+/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+
+@media screen and (max-width: 1440px) {
+  .drawers-section {
+    .main-drawer-content {
+      padding: 5px $medium-spacing;
+      width: 70%;
+
+      h2 {
+        font-size: 1.4em;
+        margin: $medium-spacing 0;
+      }
+
+      .filters-section .filters-header {
+        font-size: 1.15em;
+      }
+
+      .btn-accent {
+        font-size: 0.88em;
+        padding: 5px 9px;
+      }
+    }
+  }
 }
 
