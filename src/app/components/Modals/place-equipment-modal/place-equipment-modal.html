@@ -5,14 +5,14 @@
 
       <p>Choisir le point d'intérêt : </p>
       <select class="poi-select" [(ngModel)]="selectedPOIId">
-        @for (poi of PointsOfInterest; track poi) {
-          <option class="poi-item" value="{{poi.id}}">{{poi.comment}}</option>
+        @for (poi of POIs(); track poi.id) {
+          <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
         }
       </select>
 
       <p> Choisissez les équipements à placer : </p>
       <div class="equipment-list">
-        @for (equipment of EquipmentList; track equipment) {
+        @for (equipment of ListOfEquipments; track equipment) {
           <div class="equipment-item">
             <label class="container">
               <input

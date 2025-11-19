@@ -1,11 +1,12 @@
-import { Component, inject } from '@angular/core';
+import {Component, inject} from '@angular/core';
 import {LocalMap} from '@components/local-map/local-map';
 import {DemonstrationDrawer} from '@components/Home/demonstration-drawer/demonstration-drawer';
 import {ExportButtons} from '@components/Home/export-buttons/export-buttons';
 import {PlaceEquipmentModal} from '@components/Modals/place-equipment-modal/place-equipment-modal';
-import {IPointOfInterest} from '@interfaces/response-types';
+import {toSignal} from '@angular/core/rxjs-interop';
 import {ApiService} from '@services/API/api';
-
+import {IEquipment} from '@interfaces/response-types';
+import {map} from 'rxjs';
 
 @Component({
   selector: 'app-demonstration-tab',
@@ -21,17 +22,16 @@ import {ApiService} from '@services/API/api';
 export class DemonstrationTab {
 
   displayModalFlag: boolean = false;
+  apiService = inject(ApiService);
 
   displayModal($event: any) {
     this.displayModalFlag = $event;
   }
 
-  POIs: IPointOfInterest[] = [];
-  apiService = inject(ApiService);
-
-  getPOIs() {
-    return this.apiService.get<IPointOfInterest>('interest-points');
-
-  }
+  safetyEquipments = toSignal(this.apiService.get<IEquipment[]>('equipments').pipe(
+    map(res => res.data ?? [])
+  ),
+    { initialValue: [] }
+  );
 
 }

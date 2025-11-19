@@ -1,5 +1,9 @@
 @use "../../../../globalVariables.scss" as *;
 
+.nav-container {
+  margin-right: $small-spacing;
+}
+
 nav {
   display: flex;
   justify-content: center;
