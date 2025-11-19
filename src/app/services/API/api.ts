@@ -4,8 +4,8 @@ import { environment } from '@env/environment'
 import { catchError, map, of } from 'rxjs'
 
 export interface ApiRequestOptions {
-  params?: Record<string, any>
-  body?: any
+  params?: Record<string, unknown>
+  body?: unknown
   headers?: Record<string, string>
 }
 
@@ -13,7 +13,7 @@ export interface ApiResponse<T> {
   success: boolean
   status: number
   data: T | null
-  error?: any
+  error?: unknown
 }
 
 @Injectable({
@@ -23,14 +23,32 @@ export class ApiService {
   private readonly BASE_URL = environment.apiUrl
   private http = inject(HttpClient)
 
-  private buildOptions(options?: ApiRequestOptions) {
-    return {
-      params: new HttpParams({ fromObject: options?.params || {} }),
-      headers: new HttpHeaders(options?.headers || {}),
+// typescript
+private buildOptions(options?: ApiRequestOptions) {
+  const fromObject: Record<string, string | string[]> = {}
+
+  if (options?.params) {
+    for (const [key, value] of Object.entries(options.params)) {
+      if (value == null) continue // skip null/undefined
+
+      if (Array.isArray(value)) {
+        fromObject[key] = value.map((v) => String(v))
+      } else if (typeof value === 'object') {
+        fromObject[key] = JSON.stringify(value)
+      } else {
+        fromObject[key] = String(value)
+      }
     }
   }
 
-  private formatError(err: any) {
+  return {
+    params: new HttpParams({ fromObject }),
+    headers: new HttpHeaders(options?.headers || {}),
+  }
+}
+
+  private formatError(err: unknown) {
+    // @ts-expect-error -- err peut être de n'importe quel type
     return err?.error ?? err
   }
 
