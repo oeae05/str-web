@@ -1,7 +1,8 @@
-import {Component, inject} from '@angular/core';
-import {LucideAngularModule, QrCodeIcon, XIcon} from 'lucide-angular';
-import {QrCode} from '@services/API/QRCode/qr-code';
-import {RouterLinkActive} from '@angular/router';
+import { Component, inject } from '@angular/core';
+import {ApiResponse, ApiService} from '@services/API/api';
+import { IQrCode } from '@interfaces/response-types';
+import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular';
+import { RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-sync-modal',
@@ -14,23 +15,30 @@ export class SyncModal {
   readonly XIcon = XIcon;
   readonly QrCodeIcon = QrCodeIcon;
 
-  qrCodeService = inject(QrCode)
+  private api = inject(ApiService);
+
   isModalOpen = false;
   qrCodeUrl = '';
+  loading = false;
 
   openModal() {
     this.isModalOpen = true;
-    if (!this.qrCodeUrl) {
-      this.qrCodeService.GetQRCodeUrl().subscribe(url => {
-        try {
-          if (url.data) {
-            this.qrCodeUrl = url.data?.qr;
-          }
-        } catch (error) {
-          console.error('Error fetching QR Code URL:', error);
-        }
-      });
-    }
+
+    if (this.qrCodeUrl || this.loading) return;
+
+    this.loading = true;
+
+    this.api.get<IQrCode>("ip").subscribe((res: ApiResponse<IQrCode>) => {
+
+      if (res.success && res.data) {
+        console.log("QR Code reçu :", res.data);
+        this.qrCodeUrl = res.data.qr;
+      } else {
+        console.error("Erreur API :", res.error);
+      }
+
+      this.loading = false;
+    });
   }
 
   closeModal() {

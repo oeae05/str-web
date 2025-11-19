@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { QrCode } from './qr-code';
+import { Api } from './api';
 
-describe('QrCode', () => {
-  let service: QrCode;
+describe('Api', () => {
+  let service: Api;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(QrCode);
+    service = TestBed.inject(Api);
   });
 
   it('should be created', () => {
