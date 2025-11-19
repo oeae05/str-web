@@ -8,9 +8,6 @@ import { buildUrl } from 'build-url-ts';
   providedIn: 'root',
 })
 export class QrCode {
-
-
-
   environment = environment;
 
   url = buildUrl(this.environment.apiUrl, {
