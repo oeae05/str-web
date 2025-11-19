@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
-import { LocalMap } from './local-map'
+import { LocalMapComponent } from './local-map'
 
-describe('LocalMap', () => {
-  let component: LocalMap
-  let fixture: ComponentFixture<LocalMap>
+describe('LocalMapComponent', () => {
+  let component: LocalMapComponent
+  let fixture: ComponentFixture<LocalMapComponent>
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LocalMap],
+      imports: [LocalMapComponent],
     }).compileComponents()
 
-    fixture = TestBed.createComponent(LocalMap)
+    fixture = TestBed.createComponent(LocalMapComponent)
     component = fixture.componentInstance
     fixture.detectChanges()
   })
