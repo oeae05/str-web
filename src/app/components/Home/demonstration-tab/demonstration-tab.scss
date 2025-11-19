@@ -5,9 +5,43 @@
   display: flex;
   flex-direction: row;
 
+  .demonstration-drawer {
+
+  }
+
+  .equipment-modal {
+
+  }
+
   .map-display {
     justify-content: center;
     align-items: center;
   }
 }
 
+/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+
+@media screen and (max-width: 1440px) {
+  .demonstration-tab {
+    width: 100%;
+    flex-direction: row;
+
+    .demonstration-drawer {
+      width: 22%;
+      margin-top: 0;
+
+      h2 {
+        font-size: 1.3rem;
+      }
+    }
+
+    .equipment-modal {
+
+    }
+
+    .map-display {
+      justify-content: center;
+      align-items: center;
+    }
+  }
+}
