@@ -24,16 +24,38 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public/assets/tiles_strasbourg_fond_part1",
+                "output": "/assets/tiles_strasbourg_fond_part1"
               },
               {
                 "glob": "**/*",
-                "input": "src/app/Data/tiles_strasbourg",
+                "input": "public/assets/tiles_strasbourg_fond_part2",
+                "output": "/assets/tiles_strasbourg_fond_part2"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/tiles_strasbourg_fond_part3",
+                "output": "/assets/tiles_strasbourg_fond_part3"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/tiles_strasbourg_fond_part4",
+                "output": "/assets/tiles_strasbourg_fond_part4"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/tiles_strasbourg",
                 "output": "/assets/tiles_strasbourg"
               }
             ],
-            "styles": ["src/styles.scss", "node_modules/leaflet/dist/leaflet.css"],
-            "scripts": ["node_modules/leaflet/dist/leaflet.js"]
+            "styles": [
+              "src/styles.scss",
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/maplibre-gl/dist/maplibre-gl.css"
+            ],
+            "scripts": [
+              "node_modules/leaflet/dist/leaflet.js"
+            ]
           },
           "configurations": {
             "production": {
@@ -89,16 +111,38 @@
             "assets": [
               {
                 "glob": "**/*",
-                "input": "public"
+                "input": "public/assets/tiles_strasbourg_fond_part1",
+                "output": "/assets/tiles_strasbourg_fond_part1"
               },
               {
                 "glob": "**/*",
-                "input": "src/app/Data/tiles_strasbourg",
+                "input": "public/assets/tiles_strasbourg_fond_part2",
+                "output": "/assets/tiles_strasbourg_fond_part2"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/tiles_strasbourg_fond_part3",
+                "output": "/assets/tiles_strasbourg_fond_part3"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/tiles_strasbourg_fond_part4",
+                "output": "/assets/tiles_strasbourg_fond_part4"
+              },
+              {
+                "glob": "**/*",
+                "input": "public/assets/tiles_strasbourg",
                 "output": "/assets/tiles_strasbourg"
               }
             ],
-            "styles": ["src/styles.scss", "node_modules/leaflet/dist/leaflet.css"],
-            "scripts": ["node_modules/leaflet/dist/leaflet.js"]
+            "styles": [
+              "src/styles.scss",
+              "node_modules/leaflet/dist/leaflet.css",
+              "node_modules/maplibre-gl/dist/maplibre-gl.css"
+            ],
+            "scripts": [
+              "node_modules/leaflet/dist/leaflet.js"
+            ]
           }
         },
         "lint": {
