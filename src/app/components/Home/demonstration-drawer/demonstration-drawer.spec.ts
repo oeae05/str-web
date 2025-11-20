@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { HttpClientTestingModule } from '@angular/common/http/testing'
 
 import { DemonstrationDrawer } from './demonstration-drawer'
 
@@ -8,7 +9,7 @@ describe('DemonstrationDrawer', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DemonstrationDrawer],
+      imports: [DemonstrationDrawer, HttpClientTestingModule],
     }).compileComponents()
 
     fixture = TestBed.createComponent(DemonstrationDrawer)

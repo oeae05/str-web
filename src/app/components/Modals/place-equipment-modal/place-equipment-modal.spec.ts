@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { HttpClientTestingModule } from '@angular/common/http/testing'
 
 import { PlaceEquipmentModal } from './place-equipment-modal'
 
@@ -8,7 +9,7 @@ describe('PlaceEquipmentModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PlaceEquipmentModal],
+      imports: [PlaceEquipmentModal, HttpClientTestingModule],
     }).compileComponents()
 
     fixture = TestBed.createComponent(PlaceEquipmentModal)

@@ -172,7 +172,13 @@ export class LocalMapComponent implements AfterViewInit {
       maxZoom: 16,
     }
 
-    const vectorLayer = L.vectorGrid.protobuf(
+    // const vectorLayer = L.vectorGrid.protobuf(
+    const vectorGrid = L.vectorGrid
+    if (!vectorGrid || typeof vectorGrid.protobuf !== 'function') {
+      return
+    }
+
+    const vectorLayer = vectorGrid.protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
     )
