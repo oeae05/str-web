@@ -1,5 +1,4 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-
 import { LocalMapComponent } from './local-map'
 
 describe('LocalMapComponent', () => {
@@ -8,12 +7,14 @@ describe('LocalMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LocalMapComponent],
+      imports: [
+        LocalMapComponent,
+      ],
     }).compileComponents()
 
     fixture = TestBed.createComponent(LocalMapComponent)
     component = fixture.componentInstance
-    spyOn(component, 'initMap').and.callFake(() => undefined)
+    spyOn(component as unknown as { initMap: () => void }, 'initMap').and.callFake(() => undefined)
     fixture.detectChanges()
   })
 
