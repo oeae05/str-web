@@ -7,9 +7,7 @@ describe('LocalMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        LocalMapComponent,
-      ],
+      imports: [LocalMapComponent],
     }).compileComponents()
 
     fixture = TestBed.createComponent(LocalMapComponent)
