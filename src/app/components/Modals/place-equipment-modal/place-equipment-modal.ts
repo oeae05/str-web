@@ -35,7 +35,7 @@ export class PlaceEquipmentModal implements OnInit {
   ngOnInit(): void {
     // If parent didn't provide equipments via Input, fetch from API
     if (!this.ListOfEquipments || this.ListOfEquipments.length === 0) {
-      this.apiService.get<IEquipment[]>('equipments').subscribe((res) => {
+      this.apiService.get<IEquipment[]>('equipments').subscribe(res => {
         if (res.success && res.data) {
           this.ListOfEquipments = res.data
           this.initQuantities()
@@ -45,7 +45,7 @@ export class PlaceEquipmentModal implements OnInit {
       })
     }
     // Also load POIs and add markers to the map
-    this.apiService.get<IPointOfInterest[]>('interest-points').subscribe((res) => {
+    this.apiService.get<IPointOfInterest[]>('interest-points').subscribe(res => {
       if (res.success && res.data) {
         this.addPOIsToMap(res.data)
       }
@@ -55,7 +55,7 @@ export class PlaceEquipmentModal implements OnInit {
   private initQuantities() {
     if (!this.ListOfEquipments) return
     for (const e of this.ListOfEquipments) {
-      const id = (e as any).id
+      const id = e.id
       if (typeof id === 'number') {
         // set default quantity to 0
         this.selectedEquipments[id] = this.selectedEquipments[id] ?? 0
@@ -66,7 +66,15 @@ export class PlaceEquipmentModal implements OnInit {
   // When POIs change, add markers to the map
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
-      const simple = pois.map(p => ({ id: (p as any).id ?? null, latitude: (p as any).latitude, longitude: (p as any).longitude, comment: (p as any).comment, images: (p as any).images ?? [] }))
+      const simple: IPointOfInterest[] = pois.map(p => ({
+        id: p.id,
+        latitude: p.latitude,
+        longitude: p.longitude,
+        comment: p.comment,
+        images: p.images,
+        createdAt: p.createdAt,
+        updatedAt: p.updatedAt,
+      }))
       this.mapService.addPOIMarkers(simple)
     } catch (err) {
       console.warn('Could not add POIs to map', err)
@@ -76,15 +84,15 @@ export class PlaceEquipmentModal implements OnInit {
   onPOIChange() {
     const id = this.selectedPOIId
     if (!id) return
-    const poi = (this.POIs() || []).find(p => String((p as any).id) === String(id))
+    const poi = (this.POIs() || []).find(p => String(p.id) === String(id))
     if (!poi) return
-    const lat = (poi as any).latitude
-    const lng = (poi as any).longitude
+    const lat = poi.latitude
+    const lng = poi.longitude
     if (typeof lat === 'number' && typeof lng === 'number') this.mapService.panTo(lat, lng, 16)
   }
 
   getIconUrl(e: IEquipment): string {
-    const file = (e as any).image ?? (e as any).icon ?? null
+    const file = e.image ?? null
     if (!file) {
       const base = environment.apiUrl.replace(/\/$/, '')
       return `${base}/uploads/placeholder.png`
@@ -104,20 +112,20 @@ export class PlaceEquipmentModal implements OnInit {
       return
     }
 
-    const poi = (this.POIs() || []).find(p => String((p as any).id) === String(this.selectedPOIId))
+    const poi = (this.POIs() || []).find(p => String(p.id) === String(this.selectedPOIId))
     if (!poi) {
       console.warn('Selected POI not found')
       return
     }
 
-    const placements: Array<{ name: string; quantity: number }> = []
+    const placements: { name: string; quantity: number }[] = []
     for (const [idStr, qty] of Object.entries(this.selectedEquipments)) {
       const q = Number(qty ?? 0)
       if (!q || q <= 0) continue
       const id = Number(idStr)
-      const eq = this.ListOfEquipments.find(e => (e as any).id === id)
+      const eq = this.ListOfEquipments.find(e => e.id === id)
       if (!eq) continue
-      placements.push({ name: (eq as any).name ?? `#${id}`, quantity: q })
+      placements.push({ name: eq.name ?? `#${id}`, quantity: q })
     }
 
     if (placements.length === 0) {
@@ -125,17 +133,12 @@ export class PlaceEquipmentModal implements OnInit {
       return
     }
 
-    const lat = (poi as any).latitude
-    const lng = (poi as any).longitude
+    const lat = poi.latitude
+    const lng = poi.longitude
     if (typeof lat === 'number' && typeof lng === 'number') {
       // attach placements to the POI marker (don't create a new separate marker)
-      const poiId = (poi as any).id ?? null
-      if (poiId != null) {
-        this.mapService.addPlacementsToPOI(poiId, placements)
-      } else {
-        // fallback: create a placement marker at POI coords
-        this.mapService.addPlacementMarker(lat, lng, placements)
-      }
+      const poiId = poi.id
+      this.mapService.addPlacementsToPOI(poiId, placements)
       // close modal
       this.isModalOpen = false
       // reset selection
