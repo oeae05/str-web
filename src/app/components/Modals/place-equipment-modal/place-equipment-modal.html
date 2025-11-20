@@ -4,7 +4,7 @@
       <h2>Ajouter des éléments de sécurité</h2>
 
       <h3>Point d'intérêt : </h3>
-      <select class="poi-select" [(ngModel)]="selectedPOIId">
+      <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
         @for (poi of POIs(); track poi.id) {
           <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
         }
@@ -23,7 +23,7 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
         >
           <span class="dropdown-label">
-            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+            {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
           </span>
           @if (dropdownOpen){
             <span class="arrow">▼</span>
@@ -35,16 +35,19 @@
           <div class="dropdown-panel">
             @for (equipment of ListOfEquipments; track equipment) {
               <div class="dropdown-item">
-                <label>
-                  <input
-                    type="checkbox"
-                    [value]="equipment.id"
-                    [checked]="selectedEquipments.includes(equipment.id)"
-                    (change)="toggleEquipment(equipment.id)"
-                  />
-                  {{ equipment.name }}
-                </label>
-              </div>
+                  <label class="equipment-row">
+                    <img class="equipment-icon" [src]="getIconUrl(equipment)" alt="{{ equipment.name }}" />
+                    <span class="equipment-name">{{ equipment.name }}</span>
+                    <input
+                      type="number"
+                      class="equipment-qty"
+                      name="qty-{{equipment.id}}"
+                      min="0"
+                      [value]="selectedEquipments[equipment.id]"
+                      (input)="setQuantity(equipment.id, $any($event.target).value)"
+                    />
+                  </label>
+                </div>
             }
           </div>
         }

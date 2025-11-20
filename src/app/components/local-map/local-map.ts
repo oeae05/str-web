@@ -1,6 +1,7 @@
-import { Component, AfterViewInit, Input, OnChanges, SimpleChanges } from '@angular/core'
+import { Component, AfterViewInit, Input, OnChanges, SimpleChanges , inject } from '@angular/core'
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
+import { MapService } from '@services/map/map.service'
 
 @Component({
   selector: 'app-local-map',
@@ -10,6 +11,7 @@ import 'leaflet.vectorgrid'
 export class LocalMapComponent implements AfterViewInit, OnChanges {
   @Input() searchQuery = ''
   private map!: L.Map
+  private mapService = inject(MapService)
 
   LAT_MIN = 48.45
   LAT_MAX = 48.67
@@ -181,5 +183,8 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       vectorTileOptions,
     )
     vectorLayer.addTo(this.map)
+
+    // expose map instance to MapService so other components can add markers / pan
+    this.mapService.setMap(this.map)
   }
 }
