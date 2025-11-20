@@ -1,12 +1,11 @@
 import { Component, inject, Input, OnInit } from '@angular/core'
 import { Check, LucideAngularModule } from 'lucide-angular'
-import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import { IEquipment, IEquipmentPlacement, IPointOfInterest } from '@interfaces/response-types'
 import { FormsModule } from '@angular/forms'
-import { ApiService } from '@services/API/api'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { map } from 'rxjs'
+import { ApiRequestOptions, ApiService } from '@services/API/api'
 import { environment } from '@env/environment'
 import { MapService } from '@services/map/map.service'
+import { toast } from 'ngx-sonner'
 
 @Component({
   selector: 'app-place-equipment-modal',
@@ -21,34 +20,47 @@ export class PlaceEquipmentModal implements OnInit {
   isModalOpen = false
   protected selectedPOIId = ''
   dropdownOpen = false
-  // map of equipmentId -> quantity
   selectedEquipments: Record<number, number> = {}
 
   apiService = inject(ApiService)
   mapService = inject(MapService)
 
-  POIs = toSignal(
-    this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map(res => res.data ?? [])),
-    { initialValue: [] },
-  )
+  POIs: IPointOfInterest[] = []
 
-  ngOnInit(): void {
-    // If parent didn't provide equipments via Input, fetch from API
-    if (!this.ListOfEquipments || this.ListOfEquipments.length === 0) {
+  async ngOnInit() {
+    await this.loadPOIs()
+    await this.loadEquipments()
+
+    console.log('POIs chargés :', this.POIs)
+    console.log('Equipements chargés :', this.ListOfEquipments)
+  }
+
+  async loadPOIs() {
+    return new Promise<void>(resolve => {
+      this.apiService.get<IPointOfInterest[]>('interest-points').subscribe(res => {
+        if (res.success && res.data) {
+          this.POIs = res.data
+        } else {
+          console.error('Erreur chargement POI', res.error)
+        }
+        resolve()
+      })
+    })
+  }
+
+  async loadEquipments() {
+    return new Promise<void>(resolve => {
+      if (this.ListOfEquipments?.length > 0) return resolve()
+
       this.apiService.get<IEquipment[]>('equipments').subscribe(res => {
         if (res.success && res.data) {
           this.ListOfEquipments = res.data
           this.initQuantities()
         } else {
-          console.error('Failed to load equipments', res.error)
+          console.error('Erreur chargement équipements', res.error)
         }
+        resolve()
       })
-    }
-    // Also load POIs and add markers to the map
-    this.apiService.get<IPointOfInterest[]>('interest-points').subscribe(res => {
-      if (res.success && res.data) {
-        this.addPOIsToMap(res.data)
-      }
     })
   }
 
@@ -56,39 +68,18 @@ export class PlaceEquipmentModal implements OnInit {
     if (!this.ListOfEquipments) return
     for (const e of this.ListOfEquipments) {
       const id = e.id
-      if (typeof id === 'number') {
-        // set default quantity to 0
-        this.selectedEquipments[id] = this.selectedEquipments[id] ?? 0
-      }
-    }
-  }
-
-  // When POIs change, add markers to the map
-  private addPOIsToMap(pois: IPointOfInterest[]) {
-    try {
-      const simple: IPointOfInterest[] = pois.map(p => ({
-        id: p.id,
-        latitude: p.latitude,
-        longitude: p.longitude,
-        comment: p.comment,
-        images: p.images,
-        createdAt: p.createdAt,
-        updatedAt: p.updatedAt,
-      }))
-      this.mapService.addPOIMarkers(simple)
-    } catch (err) {
-      console.warn('Could not add POIs to map', err)
+      this.selectedEquipments[id] = this.selectedEquipments[id] ?? 0
     }
   }
 
   onPOIChange() {
     const id = this.selectedPOIId
     if (!id) return
-    const poi = (this.POIs() || []).find(p => String(p.id) === String(id))
+    const poi = (this.POIs || []).find(p => String(p.id) === String(id))
     if (!poi) return
     const lat = poi.latitude
     const lng = poi.longitude
-    if (typeof lat === 'number' && typeof lng === 'number') this.mapService.panTo(lat, lng, 16)
+    this.mapService.panTo(lat, lng, 16)
   }
 
   getIconUrl(e: IEquipment): string {
@@ -106,69 +97,57 @@ export class PlaceEquipmentModal implements OnInit {
   }
 
   saveSelection() {
-    // Build placements array from selectedEquipments
     if (!this.selectedPOIId) {
-      console.warn('No POI selected')
+      console.log('erreur aucun POI sélectionné')
+      toast.error("Aucun Point d'intérets sélectionné")
       return
     }
 
-    const poi = (this.POIs() || []).find(p => String(p.id) === String(this.selectedPOIId))
+    const poi = (this.POIs || []).find(p => String(p.id) === String(this.selectedPOIId))
     if (!poi) {
-      console.warn('Selected POI not found')
+      toast.error("Point d'intérets introuvable")
       return
     }
 
-    const placements: { name: string; quantity: number }[] = []
-    for (const [idStr, qty] of Object.entries(this.selectedEquipments)) {
-      const q = Number(qty ?? 0)
-      if (!q || q <= 0) continue
-      const id = Number(idStr)
-      const eq = this.ListOfEquipments.find(e => e.id === id)
-      if (!eq) continue
-      placements.push({ name: eq.name ?? `#${id}`, quantity: q })
-    }
+    const payload = Object.entries(this.selectedEquipments)
+      .map(([equipmentId, quantity]) => ({
+        equipmentId: Number(equipmentId),
+        interestPointId: poi.id,
+        quantity: Number(quantity),
+        latitude: poi.latitude,
+        longitude: poi.longitude,
+      }))
+      .filter(p => Number(p.quantity) > 0) // drop zero quantities if any
 
-    if (placements.length === 0) {
-      console.warn('No equipments selected')
+    if (payload.length === 0) {
+      console.warn('Aucun équipement sélectionné')
       return
     }
 
-    const lat = poi.latitude
-    const lng = poi.longitude
-    if (typeof lat === 'number' && typeof lng === 'number') {
-      // attach placements to the POI marker (don't create a new separate marker)
-      const poiId = poi.id
-      this.mapService.addPlacementsToPOI(poiId, placements)
-      // close modal
-      this.isModalOpen = false
-      // reset selection
-      this.selectedEquipments = {}
-    } else {
-      console.warn('POI missing coordinates')
+    const apiRequestOptions: ApiRequestOptions = {
+      body: payload,
+      params: {},
+      headers: {},
     }
-  }
 
-  onEquipmentCheckboxChange($event: Event) {
-    const inputElement = $event.target as HTMLInputElement
-    const equipmentId = Number(inputElement.value)
-    if (inputElement.checked) {
-      // default quantity = 1
-      this.selectedEquipments[equipmentId] = this.selectedEquipments[equipmentId] ?? 1
-    } else {
-      delete this.selectedEquipments[equipmentId]
-    }
+    this.apiService
+      .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
+      .subscribe(res => {
+        if (res.success) {
+          this.isModalOpen = false
+          this.selectedEquipments = {}
+        } else {
+          console.error('Failed to save placements', res.error)
+        }
+      })
+
+    this.loadPOIs().then(() => {
+      this.mapService.addPOIMarkers(this.POIs)
+    })
   }
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen
-  }
-
-  toggleEquipment(id: number) {
-    if (this.selectedEquipments[id]) {
-      delete this.selectedEquipments[id]
-    } else {
-      this.selectedEquipments[id] = 1
-    }
   }
 
   setQuantity(id: number, qty: number) {
@@ -180,7 +159,6 @@ export class PlaceEquipmentModal implements OnInit {
     this.selectedEquipments[id] = q
   }
 
-  // number of equipments with quantity > 0
   get selectedCount(): number {
     return Object.values(this.selectedEquipments).filter(v => Number(v) > 0).length
   }
