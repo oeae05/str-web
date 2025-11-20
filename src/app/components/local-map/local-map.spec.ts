@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 import { LocalMapComponent } from './local-map'
+import { HttpClientTestingModule } from '@angular/common/http/testing'
 
 describe('LocalMapComponent', () => {
   let component: LocalMapComponent
@@ -7,9 +8,7 @@ describe('LocalMapComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        LocalMapComponent,
-      ],
+      imports: [LocalMapComponent, HttpClientTestingModule],
     }).compileComponents()
 
     fixture = TestBed.createComponent(LocalMapComponent)
