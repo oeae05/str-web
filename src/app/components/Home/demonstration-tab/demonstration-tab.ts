@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core'
+import { Component, inject} from '@angular/core'
 import { LocalMapComponent } from '@components/local-map/local-map'
 import { DemonstrationDrawer } from '@components/Home/demonstration-drawer/demonstration-drawer'
 import { ExportButtons } from '@components/Home/export-buttons/export-buttons'
@@ -7,6 +7,7 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { ApiService } from '@services/API/api'
 import { IEquipment } from '@interfaces/response-types'
 import { map } from 'rxjs'
+
 
 @Component({
   selector: 'app-demonstration-tab',

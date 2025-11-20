@@ -12,12 +12,12 @@ import { MatFormFieldModule } from '@angular/material/form-field'
     LucideAngularModule,
     MatSelectModule,
     MatFormFieldModule,
-    MatSelectModule,
     FormsModule,
     ReactiveFormsModule,
   ],
   templateUrl: './demonstration-drawer.html',
   styleUrl: './demonstration-drawer.scss',
+  standalone: true,
 })
 export class DemonstrationDrawer {
   readonly SearchIcon = Search
