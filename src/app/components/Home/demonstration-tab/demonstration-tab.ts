@@ -9,6 +9,7 @@ import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 
+
 @Component({
   selector: 'app-demonstration-tab',
   imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, PlaceEquipmentModal],
@@ -18,11 +19,16 @@ import { MapService } from '@services/map/map.service'
 export class DemonstrationTab implements OnInit {
   displayModalFlag = false
   apiService = inject(ApiService)
+  searchQuery = ''
   mapService = inject(MapService)
   POIs: IPointOfInterest[] = []
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
+  }
+
+  onSearch(query: string) {
+    this.searchQuery = query
   }
 
   safetyEquipments = toSignal(

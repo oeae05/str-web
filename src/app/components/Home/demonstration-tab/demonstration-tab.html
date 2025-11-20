@@ -1,7 +1,7 @@
 <app-export-buttons></app-export-buttons>
 <section class="demonstration-tab">
   <div class="demonstration-drawer">
-    <app-demonstration-drawer [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" ></app-demonstration-drawer>
+    <app-demonstration-drawer [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
   </div>
   <div class="equipment-modal">
     @if (displayModalFlag) {
@@ -9,6 +9,6 @@
     }
   </div>
   <div class="map-display">
-    <app-local-map></app-local-map>
+    <app-local-map [searchQuery]="searchQuery"></app-local-map>
   </div>
 </section>

@@ -12,23 +12,26 @@ import { MatFormFieldModule } from '@angular/material/form-field'
     LucideAngularModule,
     MatSelectModule,
     MatFormFieldModule,
-    MatSelectModule,
     FormsModule,
     ReactiveFormsModule,
   ],
   templateUrl: './demonstration-drawer.html',
   styleUrl: './demonstration-drawer.scss',
+  standalone: true,
 })
 export class DemonstrationDrawer {
+
   readonly SearchIcon = Search
   readonly RefreshIcon = RefreshCw
 
   showEquipmentModal = false
   dropdownOpen = false
   selectedEquipments: number[] = []
+  searchQuery = ''
 
   @Input() ListOfEquipments: IEquipment[] = []
   @Output() showModal = new EventEmitter<boolean>()
+  @Output() searchQueryChanged = new EventEmitter<string>()
 
   readonly CirclePlus = CirclePlus
 
@@ -48,5 +51,11 @@ export class DemonstrationDrawer {
     } else {
       this.selectedEquipments.push(id)
     }
+  }
+
+  onSearchChange(event: Event) {
+    const query = (event.target as HTMLInputElement).value
+    this.searchQuery = query
+    this.searchQueryChanged.emit(this.searchQuery)
   }
 }

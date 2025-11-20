@@ -1,13 +1,24 @@
+
 import * as L from 'leaflet'
 
 declare module 'leaflet' {
+  type FeatureProperties = Record<string, never>
+
+  type StyleFunction = (properties: FeatureProperties) => L.PathOptions
+
+  type VectorTileLayerStyles = Record<string, L.PathOptions | StyleFunction>
+
   interface VectorGridOptions extends L.GridLayerOptions {
-    vectorTileLayerStyles?: Record<string, L.PathOptions>
+    vectorTileLayerStyles?: VectorTileLayerStyles
     interactive?: boolean
-    getFeatureId?: (feature: { properties: Record<string, unknown> }) => string | number
+    getFeatureId?: (feature: { properties: FeatureProperties }) => string | number
+  }
+
+  interface VectorGrid extends L.GridLayer {
+    setStyle(style: VectorTileLayerStyles): this
   }
 
   namespace vectorGrid {
-    function protobuf(url: string, options?: VectorGridOptions): L.Layer
+    function protobuf(url: string, options?: VectorGridOptions): VectorGrid
   }
 }

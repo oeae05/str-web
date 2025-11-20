@@ -9,6 +9,8 @@
         id="search-input"
         placeholder="Search..."
         type="text"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchChange($event)"
       />
     </div>
   </div>
@@ -88,4 +90,3 @@
     </button>
   </div>
 </div>
-
