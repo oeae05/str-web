@@ -7,7 +7,6 @@ import { IPointOfInterest } from '@interfaces/response-types'
 export class MapService {
   private map: L.Map | null = null
   private poiLayer: L.LayerGroup | null = null
-  private placementLayer: L.LayerGroup | null = null
   private poiMarkers: Map<number, L.Marker> = new Map<number, L.Marker>()
   setMap(map: L.Map) {
     this.map = map
@@ -30,7 +29,7 @@ export class MapService {
         ? `<div class="poi-images">${images
             .map(
               img =>
-                `<img src="${base}/uploads/${img}" style="width:120px;height:auto;margin-right:6px;"/>`,
+                `<img src="${base}/uploads/${img}"style="width:120px;height:auto;margin-right:6px;" alt=""/>`,
             )
             .join('')}</div>`
         : ''
