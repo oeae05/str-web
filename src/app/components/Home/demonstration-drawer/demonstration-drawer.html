@@ -11,6 +11,7 @@
         type="text"
         [(ngModel)]="searchQuery"
         (input)="onSearchChange($event)"
+        (keydown.enter)="onEnter()"
       />
     </div>
   </div>

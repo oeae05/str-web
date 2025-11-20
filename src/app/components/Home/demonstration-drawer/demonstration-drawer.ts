@@ -56,6 +56,9 @@ export class DemonstrationDrawer {
   onSearchChange(event: Event) {
     const query = (event.target as HTMLInputElement).value
     this.searchQuery = query
+  }
+
+  onEnter() {
     this.searchQueryChanged.emit(this.searchQuery)
   }
 }
