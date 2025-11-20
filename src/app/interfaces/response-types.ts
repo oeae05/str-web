@@ -13,8 +13,11 @@ export interface IQrCode {
 export interface IEquipment {
   id: number
   name: string
-  type: string
-  status: string
+  description: string
+  length: number
+  width: number
+  height: number
+  image: string
 }
 
 export interface IEquipmentPlacement {
@@ -29,5 +32,5 @@ export interface IPointOfInterest {
   images: string[]
   createdAt: string
   updatedAt: string
-  equipementPlacements: IEquipmentPlacement[]
+  equipementPlacements?: IEquipmentPlacement[]
 }

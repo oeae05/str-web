@@ -23,29 +23,29 @@ export class ApiService {
   private readonly BASE_URL = environment.apiUrl
   private http = inject(HttpClient)
 
-// typescript
-private buildOptions(options?: ApiRequestOptions) {
-  const fromObject: Record<string, string | string[]> = {}
+  // typescript
+  private buildOptions(options?: ApiRequestOptions) {
+    const fromObject: Record<string, string | string[]> = {}
 
-  if (options?.params) {
-    for (const [key, value] of Object.entries(options.params)) {
-      if (value == null) continue // skip null/undefined
+    if (options?.params) {
+      for (const [key, value] of Object.entries(options.params)) {
+        if (value == null) continue // skip null/undefined
 
-      if (Array.isArray(value)) {
-        fromObject[key] = value.map((v) => String(v))
-      } else if (typeof value === 'object') {
-        fromObject[key] = JSON.stringify(value)
-      } else {
-        fromObject[key] = String(value)
+        if (Array.isArray(value)) {
+          fromObject[key] = value.map(v => String(v))
+        } else if (typeof value === 'object') {
+          fromObject[key] = JSON.stringify(value)
+        } else {
+          fromObject[key] = String(value)
+        }
       }
     }
-  }
 
-  return {
-    params: new HttpParams({ fromObject }),
-    headers: new HttpHeaders(options?.headers || {}),
+    return {
+      params: new HttpParams({ fromObject }),
+      headers: new HttpHeaders(options?.headers || {}),
+    }
   }
-}
 
   private formatError(err: unknown) {
     // @ts-expect-error -- err peut être de n'importe quel type
@@ -59,7 +59,7 @@ private buildOptions(options?: ApiRequestOptions) {
         observe: 'response',
       })
       .pipe(
-        map((res) => ({
+        map(res => ({
           success: true,
           status: res.status,
           data: res,

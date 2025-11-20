@@ -142,6 +142,38 @@
 
 /*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
 
+@media screen and (max-width: 1920px) {
+  .drawers-section {
+    .main-drawer-content {
+      padding: 5px $medium-spacing;
+      width: 70%;
+
+      h2 {
+        font-size: 1.4em;
+        margin: $medium-spacing 0;
+      }
+
+      .filters-section .filters-header {
+        font-size: 1.15em;
+
+        .filter-option.equipments {
+          width: 200px;
+          .dropdown {
+            .dropdown-panel {
+              max-height: 200px;
+            }
+          }
+        }
+      }
+
+      .btn-accent {
+        font-size: 0.88em;
+        padding: 5px 9px;
+      }
+    }
+  }
+}
+
 @media screen and (max-width: 1440px) {
   .drawers-section {
     .main-drawer-content {
