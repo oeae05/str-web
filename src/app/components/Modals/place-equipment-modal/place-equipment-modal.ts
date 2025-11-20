@@ -1,4 +1,4 @@
-import { Component, inject, Input, OnInit } from '@angular/core'
+import { Component, inject, Input, Output, OnInit, EventEmitter } from '@angular/core'
 import { Check, LucideAngularModule } from 'lucide-angular'
 import { IEquipment, IEquipmentPlacement, IPointOfInterest } from '@interfaces/response-types'
 import { FormsModule } from '@angular/forms'
@@ -15,6 +15,7 @@ import { toast } from 'ngx-sonner'
 })
 export class PlaceEquipmentModal implements OnInit {
   @Input() ListOfEquipments: IEquipment[] = []
+  @Output() close = new EventEmitter<boolean>()
 
   readonly CheckIcon = Check
   isModalOpen = false
@@ -94,6 +95,11 @@ export class PlaceEquipmentModal implements OnInit {
 
   openModal() {
     this.isModalOpen = true
+  }
+
+  closeModal() {
+    this.isModalOpen = false
+    this.close.emit(false)
   }
 
   saveSelection() {

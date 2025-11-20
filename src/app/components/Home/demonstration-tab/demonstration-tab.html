@@ -5,7 +5,10 @@
   </div>
   <div class="equipment-modal">
     @if (displayModalFlag) {
-      <app-place-equipment-modal [ListOfEquipments]="safetyEquipments()"></app-place-equipment-modal>
+      <app-place-equipment-modal
+     [ListOfEquipments]="safetyEquipments()"
+     (close)="displayModal($event)"
+    ></app-place-equipment-modal>
     }
   </div>
   <div class="map-display">
