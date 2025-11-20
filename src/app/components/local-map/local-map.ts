@@ -1,6 +1,14 @@
-import { Component, AfterViewInit } from '@angular/core'
+import { Component, AfterViewInit, inject } from '@angular/core'
 import * as L from 'leaflet'
+// Fix Leaflet default icon paths so marker images are found under /assets
+delete (L.Icon.Default.prototype as any)._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'assets/marker-icon-2x.png',
+  iconUrl: 'assets/marker-icon.png',
+  shadowUrl: 'assets/marker-shadow.png',
+})
 import 'leaflet.vectorgrid'
+import { MapService } from '@services/map/map.service'
 
 @Component({
   selector: 'app-local-map',
@@ -9,6 +17,7 @@ import 'leaflet.vectorgrid'
 })
 export class LocalMapComponent implements AfterViewInit {
   private map!: L.Map
+  private mapService = inject(MapService)
 
   LAT_MIN = 48.45
   LAT_MAX = 48.67
@@ -175,5 +184,8 @@ export class LocalMapComponent implements AfterViewInit {
       vectorTileOptions,
     )
     vectorLayer.addTo(this.map)
+
+    // expose map instance to MapService so other components can add markers / pan
+    this.mapService.setMap(this.map)
   }
 }
