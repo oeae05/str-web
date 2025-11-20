@@ -188,3 +188,12 @@ export class LocalMapComponent implements AfterViewInit {
     this.mapService.setMap(this.map)
   }
 }
+
+// Fix Leaflet default icon paths so marker images are found under /assets
+// @ts-expect-error - no types available
+delete L.Icon.Default.prototype._getIconUrl
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: '/assets/marker-icon-2x.png',
+  iconUrl: '/assets/marker-icon.png',
+  shadowUrl: '/assets/marker-shadow.png',
+})

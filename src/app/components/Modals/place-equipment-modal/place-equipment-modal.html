@@ -5,7 +5,7 @@
 
       <h3>Point d'intérêt : </h3>
       <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
-        @for (poi of POIs(); track poi.id) {
+        @for (poi of POIs; track poi.id) {
           <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
         }
       </select>
@@ -35,7 +35,7 @@
           <div class="dropdown-panel">
             @for (equipment of ListOfEquipments; track equipment) {
               <div class="dropdown-item">
-                  <label class="equipment-row">
+                  <div class="equipment-row">
                     <img class="equipment-icon" [src]="getIconUrl(equipment)" alt="{{ equipment.name }}" />
                     <span class="equipment-name">{{ equipment.name }}</span>
                     <input
@@ -46,7 +46,7 @@
                       [value]="selectedEquipments[equipment.id]"
                       (input)="setQuantity(equipment.id, $any($event.target).value)"
                     />
-                  </label>
+                  </div>
                 </div>
             }
           </div>

@@ -1,14 +1,22 @@
-import { Injectable } from '@angular/core'
+import { inject, Injectable } from '@angular/core'
 import * as L from 'leaflet'
 import { environment } from '@env/environment'
-import { IPointOfInterest } from '@interfaces/response-types'
+import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { map } from 'rxjs'
+import { ApiService } from '../API/api'
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
   private map: L.Map | null = null
   private poiLayer: L.LayerGroup | null = null
-  private placementLayer: L.LayerGroup | null = null
   private poiMarkers: Map<number, L.Marker> = new Map<number, L.Marker>()
+  apiService = inject(ApiService)
+  equipementList = toSignal(
+    this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),
+    { initialValue: [] },
+  )
+
   setMap(map: L.Map) {
     this.map = map
     if (!this.poiLayer) {
@@ -24,18 +32,32 @@ export class MapService {
 
     const base = environment.apiUrl.replace(/\/$/, '')
     for (const poi of pois) {
+      // build equipments HTML from placements (safe for undefined)
+      const placements = poi.equipmentPlacements ?? []
+      let equipmentsHtml = ''
+      for (const placement of placements) {
+        const equipmentId = placement?.equipmentId
+        const quantity = placement?.quantity ?? 0
+        const found = equipmentId
+          ? this.equipementList().find(e => e.id === equipmentId)
+          : undefined
+        const name = found?.name ?? `#${equipmentId ?? 'unknown'}`
+        equipmentsHtml += `<div class="poi-equipments">${name} — x${quantity}</div>`
+      }
+
       const marker = L.marker([poi.latitude, poi.longitude])
       const images = (poi.images || []) as string[]
       const imagesHtml = images.length
-        ? `<div class="poi-images">${images
+        ? `<div style="display: flex; flex-direction: column">${images
             .map(
               img =>
-                `<img src="${base}/uploads/${img}" style="width:120px;height:auto;margin-right:6px;"/>`,
+                `<img src="${base}/uploads/${img}" style="width:300px;height:auto;margin-right:6px;" alt=""/>`,
             )
             .join('')}</div>`
         : ''
-      const commentHtml = poi.comment ? `<div class="poi-comment">${poi.comment}</div>` : ''
-      const popupHtml = imagesHtml + commentHtml
+      const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
+
+      const popupHtml = imagesHtml + commentHtml + equipmentsHtml
       marker.bindPopup(popupHtml)
       marker.addTo(this.poiLayer)
       if (poi.id != null) this.poiMarkers.set(poi.id, marker)
