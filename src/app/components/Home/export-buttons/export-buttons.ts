@@ -19,7 +19,7 @@ export class ExportButtons {
   private mapService = inject(MapService)
 
   exportAsPDF() {
-    // Récupérer la map existante depuis le MapService
+    // Get the existing map from MapService
     const map = this.mapService['map'] as L.Map | null
 
     if (!map) {
@@ -28,7 +28,7 @@ export class ExportButtons {
       return
     }
 
-    // Convertir la map en image
+    // Convert the map to an image
     leafletImage(map, (err: Error | null, canvas: HTMLCanvasElement) => {
       if (err) {
         console.error('Error converting map to image:', err)
@@ -36,7 +36,7 @@ export class ExportButtons {
         return
       }
 
-      // Convertir le canvas en blob
+      // Convert the canvas to blob
       canvas.toBlob(
         blob => {
           if (blob) {
@@ -78,7 +78,7 @@ export class ExportButtons {
           this.downloadBlob(blob, fileName)
         },
         error: err => {
-          console.error('Erreur export :', err)
+          console.error('Export error:', err)
           console.error('Backend endpoint not found. Please create:', environment.apiUrl + endpoint)
         },
       })
@@ -87,8 +87,8 @@ export class ExportButtons {
   private downloadFile(endpoint: string) {
     this.api.getFile(endpoint).subscribe(res => {
       if (!res.success || !res.data) {
-        // @ts-expect-error -- erreur gérée par le service api
-        console.error('Erreur export :', res.error)
+        // @ts-expect-error -- error handled by api service
+        console.error('Export error:', res.error)
         return
       }
 
@@ -113,7 +113,7 @@ export class ExportButtons {
     a.download = fileName
     a.click()
     
-    // Libération mémoire
+    // Free memory
     window.URL.revokeObjectURL(url)
   }
 
