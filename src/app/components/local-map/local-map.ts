@@ -37,7 +37,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
 
   private createStyleFunction() {
     const searchQuery = this.searchQuery.toLowerCase().trim()
-
+    // eslint-disable-next-line
     return (properties: any) => {
       const streetName = (properties?.name || '').toLowerCase()
 
@@ -68,12 +68,12 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
   private createVectorLayer(): void {
     const styleFunc = this.createStyleFunction()
 
-    const vectorTileOptions: any = {
+    const vectorTileOptions  = {
       vectorTileLayerStyles: {
         transportation: styleFunc,
         transportation_name: styleFunc,
 
-        // Toutes les autres couches en transparent
+        // vector tiles contains
         aeroway: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
         building: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
         housenumber: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
@@ -92,7 +92,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       maxNativeZoom: 16,
     }
 
-    this.vectorLayer = (L.vectorGrid as any).protobuf(
+    this.vectorLayer = (L.vectorGrid).protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
     )

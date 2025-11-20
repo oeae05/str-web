@@ -31,7 +31,7 @@ export class DemonstrationDrawer {
 
   @Input() ListOfEquipments: IEquipment[] = []
   @Output() showModal = new EventEmitter<boolean>()
-  @Output() search = new EventEmitter<string>()
+  @Output() searchQueryChanged = new EventEmitter<string>()
 
   readonly CirclePlus = CirclePlus
 
@@ -56,6 +56,6 @@ export class DemonstrationDrawer {
   onSearchChange(event: Event) {
     const query = (event.target as HTMLInputElement).value
     this.searchQuery = query
-    this.search.emit(this.searchQuery)
+    this.searchQueryChanged.emit(this.searchQuery)
   }
 }
