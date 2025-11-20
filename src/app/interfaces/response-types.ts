@@ -20,10 +20,6 @@ export interface IEquipment {
   image: string
 }
 
-export interface IEquipmentPlacement {
-  id: number
-}
-
 export interface IPointOfInterest {
   id: number
   latitude: number
@@ -32,5 +28,16 @@ export interface IPointOfInterest {
   images: string[]
   createdAt: string
   updatedAt: string
-  equipementPlacements?: IEquipmentPlacement[]
+  equipmentPlacements?: IEquipmentPlacement[]
+}
+
+export interface IEquipmentPlacement {
+  id: number
+  quantity: number
+  equipmentId: number
+  interestPointId: number
+  latitude: number
+  longitude: number
+  createdAt: string
+  updatedAt: string
 }

@@ -48,7 +48,7 @@ export class ExportButtons {
           }
         },
         'image/jpeg',
-        0.95
+        0.95,
       )
     })
   }
@@ -59,7 +59,7 @@ export class ExportButtons {
 
   private downloadFileWithMap(endpoint: string, mapImage: Blob) {
     console.log('Sending map image:', mapImage.size, 'bytes')
-    
+
     const formData = new FormData()
     formData.append('mapImage', mapImage, 'map-snapshot.jpeg')
 
@@ -74,7 +74,10 @@ export class ExportButtons {
         next: httpResponse => {
           console.log('PDF received successfully')
           const blob = httpResponse.body!
-          const fileName = this.extractFileName(httpResponse.headers.get('Content-Disposition'), 'export.pdf')
+          const fileName = this.extractFileName(
+            httpResponse.headers.get('Content-Disposition'),
+            'export.pdf',
+          )
           this.downloadBlob(blob, fileName)
         },
         error: err => {
@@ -94,8 +97,11 @@ export class ExportButtons {
 
       const httpResponse = res.data
       const blob = httpResponse.body!
-      const fileName = this.extractFileName(httpResponse.headers.get('Content-Disposition'), 'export')
-      
+      const fileName = this.extractFileName(
+        httpResponse.headers.get('Content-Disposition'),
+        'export',
+      )
+
       this.downloadBlob(blob, fileName)
     })
   }
@@ -112,7 +118,7 @@ export class ExportButtons {
     a.href = url
     a.download = fileName
     a.click()
-    
+
     // Free memory
     window.URL.revokeObjectURL(url)
   }

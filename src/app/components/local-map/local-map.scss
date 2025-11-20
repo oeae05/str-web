@@ -13,6 +13,19 @@
     width: 65rem;
     background-color: #20272f;
     border: #1a1b23 1px solid;
+
+    .poi-equipments {
+    }
+
+    .poi-comment {
+    }
+    .poi-images {
+      img.poi-img {
+        width: 200px !important;
+        height: auto;
+        margin-right: 6px;
+      }
+    }
   }
 }
 
