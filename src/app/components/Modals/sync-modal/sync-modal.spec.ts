@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { HttpClientTestingModule } from '@angular/common/http/testing'
 
 import { SyncModal } from './sync-modal'
 
@@ -8,7 +9,7 @@ describe('SyncModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SyncModal],
+      imports: [SyncModal, HttpClientTestingModule],
     }).compileComponents()
 
     fixture = TestBed.createComponent(SyncModal)
