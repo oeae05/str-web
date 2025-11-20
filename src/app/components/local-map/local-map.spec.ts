@@ -13,6 +13,7 @@ describe('LocalMapComponent', () => {
 
     fixture = TestBed.createComponent(LocalMapComponent)
     component = fixture.componentInstance
+    spyOn(component, 'initMap').and.callFake(() => undefined)
     fixture.detectChanges()
   })
 
