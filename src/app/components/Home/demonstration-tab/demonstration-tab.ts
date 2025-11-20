@@ -18,9 +18,14 @@ import { map } from 'rxjs'
 export class DemonstrationTab {
   displayModalFlag = false
   apiService = inject(ApiService)
+  searchQuery = ''
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
+  }
+
+  onSearch(query: string) {
+    this.searchQuery = query
   }
 
   safetyEquipments = toSignal(

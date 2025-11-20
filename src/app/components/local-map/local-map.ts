@@ -1,4 +1,4 @@
-import { Component, AfterViewInit } from '@angular/core'
+import { Component, AfterViewInit, Input, OnChanges, SimpleChanges } from '@angular/core'
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 
@@ -7,7 +7,8 @@ import 'leaflet.vectorgrid'
   templateUrl: './local-map.html',
   styleUrls: ['./local-map.scss'],
 })
-export class LocalMapComponent implements AfterViewInit {
+export class LocalMapComponent implements AfterViewInit, OnChanges {
+  @Input() searchQuery = ''
   private map!: L.Map
 
   LAT_MIN = 48.45
@@ -16,6 +17,14 @@ export class LocalMapComponent implements AfterViewInit {
   LON_MAX = 7.82
 
   bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX])
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['searchQuery']) {
+      console.log('Search query in map:', this.searchQuery)
+      // Here you would typically implement the search logic on the map
+      // For example, calling a geocoding service and moving the map to the result.
+    }
+  }
 
   ngAfterViewInit(): void {
     this.initMap()
@@ -43,9 +52,7 @@ export class LocalMapComponent implements AfterViewInit {
       minZoom: 18,
       maxZoom: 18,
     })
-    //const fond4 = L.tileLayer('/assets/tiles_strasbourg_fond_part4/{z}/{x}/{y}.png', { minZoom: 19, maxZoom:19});
 
-    // On commence avec le fond correspondant au zoom initial
     const zoom = this.map.getZoom()
     if (zoom >= 14 && zoom <= 16) fond1.addTo(this.map)
     else if (zoom == 17) fond2.addTo(this.map)
@@ -59,7 +66,6 @@ export class LocalMapComponent implements AfterViewInit {
         { layer: fond1, min: 14, max: 16 },
         { layer: fond2, min: 17, max: 17 },
         { layer: fond3, min: 18, max: 18 },
-        //{ layer: fond4, min: 19, max: 19 }
       ]
 
       layers.forEach(l => {
