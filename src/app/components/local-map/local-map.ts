@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, Input, OnChanges, SimpleChanges , inject } from '@angular/core'
+import { Component, AfterViewInit, Input, OnChanges, SimpleChanges, inject } from '@angular/core'
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 import { MapService } from '@services/map/map.service'
@@ -11,6 +11,7 @@ import { MapService } from '@services/map/map.service'
 export class LocalMapComponent implements AfterViewInit, OnChanges {
   @Input() searchQuery = ''
   private map!: L.Map
+  private vectorLayer!: L.VectorGrid
   private mapService = inject(MapService)
 
   LAT_MIN = 48.45
@@ -21,15 +22,86 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
   bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX])
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['searchQuery']) {
+    if (changes['searchQuery'] && this.vectorLayer && this.map) {
       console.log('Search query in map:', this.searchQuery)
-      // Here you would typically implement the search logic on the map
-      // For example, calling a geocoding service and moving the map to the result.
+
+      this.map.removeLayer(this.vectorLayer)
+
+      this.createVectorLayer()
     }
   }
 
   ngAfterViewInit(): void {
     this.initMap()
+  }
+
+  private createStyleFunction() {
+    const searchQuery = this.searchQuery.toLowerCase().trim()
+
+    return (properties: any) => {
+      const streetName = (properties?.name || '').toLowerCase()
+
+      if (streetName) {
+        console.log('Feature name:', properties.name, '| Searching for:', this.searchQuery)
+      }
+
+      if (searchQuery && streetName && streetName.includes(searchQuery)) {
+        console.log('✓ MATCH FOUND:', properties.name)
+        return {
+          weight: 6,
+          color: '#ff0000',
+          opacity: 1,
+          fill: false,
+        }
+      }
+
+      return {
+        weight: 0,
+        color: 'rgba(0,0,0,0)',
+        opacity: 0,
+        fill: false,
+        stroke: false,
+      }
+    }
+  }
+
+  private createVectorLayer(): void {
+    const styleFunc = this.createStyleFunction()
+
+    const vectorTileOptions: any = {
+      vectorTileLayerStyles: {
+        transportation: styleFunc,
+        transportation_name: styleFunc,
+
+        // Toutes les autres couches en transparent
+        aeroway: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        building: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        housenumber: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        landcover: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        landuse: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        park: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        place: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        poi: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        water: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        water_name: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        waterway: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+      },
+      minZoom: 14,
+      maxZoom: 16,
+      interactive: false,
+      maxNativeZoom: 16,
+    }
+
+    this.vectorLayer = (L.vectorGrid as any).protobuf(
+      '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
+      vectorTileOptions,
+    )
+
+    this.vectorLayer.addTo(this.map)
+
+    setTimeout(() => {
+      this.map.invalidateSize()
+    }, 100)
   }
 
   private initMap(): void {
@@ -59,19 +131,15 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
     if (zoom >= 14 && zoom <= 16) fond1.addTo(this.map)
     else if (zoom == 17) fond2.addTo(this.map)
     else if (zoom == 18) fond3.addTo(this.map)
-    //else if (zoom == 19) fond4.addTo(this.map);
 
     this.map.on('zoomend', () => {
       const z = this.map.getZoom()
-
       const layers = [
         { layer: fond1, min: 14, max: 16 },
         { layer: fond2, min: 17, max: 17 },
         { layer: fond3, min: 18, max: 18 },
       ]
-
       layers.forEach(l => {
-        console.log('Zoom : ' + z)
         if (z >= l.min && z <= l.max) {
           if (!this.map.hasLayer(l.layer)) this.map.addLayer(l.layer)
         } else {
@@ -80,111 +148,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       })
     })
 
-    const vectorTileOptions = {
-      vectorTileLayerStyles: {
-        waterway: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        water: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        water_name: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        transportation: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        transportation_name: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        poi: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        place: {
-          weight: 2,
-          color: 'rgb(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgb(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        park: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        landuse: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        landcover: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        housenumber: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        building: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-        aeroway: {
-          weight: 2,
-          color: 'rgba(0,0,0,0)',
-          fill: true,
-          fillColor: 'rgba(0,0,0,0)',
-          fillOpacity: 0.2,
-        },
-      },
-      minZoom: 14,
-      maxZoom: 16,
-    }
-
-    const vectorLayer = L.vectorGrid.protobuf(
-      '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
-      vectorTileOptions,
-    )
-    vectorLayer.addTo(this.map)
-
-    // expose map instance to MapService so other components can add markers / pan
+    this.createVectorLayer()
     this.mapService.setMap(this.map)
   }
 }
