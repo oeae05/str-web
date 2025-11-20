@@ -76,8 +76,9 @@
   .dropdown-item {
     padding: 5px 0;
 
-    label {
+    .equipment-row {
       display: flex;
+      justify-content: space-between;
       align-items: center;
       gap: 10px;
       cursor: pointer;
@@ -87,15 +88,23 @@
         height: 30px;
       }
 
+      .equipment-name {
+        flex-grow: 1;
+        font-family: $font-family;
+        font-size: $font-size-small;
+      }
+
       .equipment-qty {
         text-align: center;
-        width: 40px;
+        height: 20px;
+        width: 4rem;
         padding: 2px;
         border-radius: $border-radius;
         border: 1px solid $text-color-light;
         background: $secondary-color;
         color: $text-color-light;
         font-family: $font-family;
+        font-size: $font-size-small;
       }
     }
   }
@@ -169,13 +178,7 @@
 
 @media screen and (max-width: 1920px) {
   .equipment-content {
-    width: 360px;
-    max-width: 90vw;
-    box-sizing: border-box;
-    position: relative; /* ou fixed/absolute si vous voulez qu'il soit superposé */
-    z-index: 30;
-    overflow: auto;
-    padding: 16px;
+    margin: 0 0 0 0.5rem;
 
     p {
     }
