@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core'
 import * as L from 'leaflet'
+import { environment } from '@env/environment'
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
@@ -16,16 +17,24 @@ export class MapService {
     }
   }
 
-  addPOIMarkers(pois: Array<{ id?: any; latitude: number; longitude: number; comment?: string }>) {
+  addPOIMarkers(pois: Array<{ id?: any; latitude: number; longitude: number; comment?: string; images?: string[] }>) {
     if (!this.map) return
     if (!this.poiLayer) this.poiLayer = L.layerGroup().addTo(this.map)
     this.poiLayer.clearLayers()
     this.poiMarkers.clear()
 
+    const base = environment.apiUrl.replace(/\/$/, '')
     for (const poi of pois) {
       const marker = L.marker([poi.latitude, poi.longitude])
-      const baseHtml = poi.comment ? `<div class="poi-comment">${poi.comment}</div>` : ''
-      marker.bindPopup(baseHtml)
+      const images = (poi.images || []) as string[]
+      const imagesHtml = images.length
+        ? `<div class="poi-images">${images
+            .map(img => `<img src="${base}/uploads/${img}" style="width:120px;height:auto;margin-right:6px;"/>`)
+            .join('')}</div>`
+        : ''
+      const commentHtml = poi.comment ? `<div class="poi-comment">${poi.comment}</div>` : ''
+      const popupHtml = imagesHtml + commentHtml
+      marker.bindPopup(popupHtml)
       marker.addTo(this.poiLayer)
       if (poi.id != null) this.poiMarkers.set(poi.id, marker)
     }

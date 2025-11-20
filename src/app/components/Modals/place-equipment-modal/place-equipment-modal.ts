@@ -66,7 +66,7 @@ export class PlaceEquipmentModal implements OnInit {
   // When POIs change, add markers to the map
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
-      const simple = pois.map(p => ({ id: (p as any).id ?? null, latitude: (p as any).latitude, longitude: (p as any).longitude, comment: (p as any).comment }))
+      const simple = pois.map(p => ({ id: (p as any).id ?? null, latitude: (p as any).latitude, longitude: (p as any).longitude, comment: (p as any).comment, images: (p as any).images ?? [] }))
       this.mapService.addPOIMarkers(simple)
     } catch (err) {
       console.warn('Could not add POIs to map', err)
@@ -175,5 +175,10 @@ export class PlaceEquipmentModal implements OnInit {
       return
     }
     this.selectedEquipments[id] = q
+  }
+
+  // number of equipments with quantity > 0
+  get selectedCount(): number {
+    return Object.values(this.selectedEquipments).filter(v => Number(v) > 0).length
   }
 }

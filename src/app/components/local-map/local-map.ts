@@ -1,6 +1,6 @@
 import { Component, AfterViewInit, inject } from '@angular/core'
 import * as L from 'leaflet'
-// Fix Leaflet default icon paths so marker images are found under /assets
+
 delete (L.Icon.Default.prototype as any)._getIconUrl
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: 'assets/marker-icon-2x.png',

@@ -23,7 +23,7 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
         >
           <span class="dropdown-label">
-            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+            {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
           </span>
           @if (dropdownOpen){
             <span class="arrow">▼</span>
@@ -43,7 +43,7 @@
                       class="equipment-qty"
                       name="qty-{{equipment.id}}"
                       min="0"
-                      [value]="selectedEquipments[equipment.id] ?? 0"
+                      [value]="selectedEquipments[equipment.id]"
                       (input)="setQuantity(equipment.id, $any($event.target).value)"
                     />
                   </label>
