@@ -15,7 +15,7 @@ import { toast } from 'ngx-sonner'
 })
 export class PlaceEquipmentModal implements OnInit {
   @Input() ListOfEquipments: IEquipment[] = []
-  @Output() close = new EventEmitter<boolean>()
+  @Output() closed = new EventEmitter<boolean>()
 
   readonly CheckIcon = Check
   isModalOpen = false
@@ -99,7 +99,7 @@ export class PlaceEquipmentModal implements OnInit {
 
   closeModal() {
     this.isModalOpen = false
-    this.close.emit(false)
+    this.closed.emit(false)
   }
 
   saveSelection() {
