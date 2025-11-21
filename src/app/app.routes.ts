@@ -1,8 +1,7 @@
-import { Routes } from '@angular/router';
-import {Home} from './pages/home/home';
-import {DemonstrationTab} from './components/Home/demonstration-tab/demonstration-tab';
-import {UserTab} from './components/Home/user-tab/user-tab';
-import {Authentication} from './pages/authentication/authentication';
+import { Routes } from '@angular/router'
+import { Home } from '@pages/home/home'
+import { DemonstrationTab } from '@components/Home/demonstration-tab/demonstration-tab'
+import { PlaceEquipmentModal } from '@components/Modals/place-equipment-modal/place-equipment-modal'
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -12,7 +11,18 @@ export const routes: Routes = [
     title: 'StrasTaRoute',
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
-      { path: 'demonstration', component: DemonstrationTab, title: 'Manifestation - StrasTaRoute' },
+      {
+        path: 'demonstration',
+        component: DemonstrationTab,
+        title: 'Manifestation - StrasTaRoute',
+        children: [
+          {
+            path: 'equipment',
+            component: PlaceEquipmentModal,
+            title: 'Manifestation - StrasTaRoute',
+          },
+        ],
+      },
     ],
   },
   { path: '**', redirectTo: 'home' },

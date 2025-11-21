@@ -1,10 +1,11 @@
 import { Component, signal } from '@angular/core'
-import { RouterOutlet } from '@angular/router'
-import { Header } from './components/header/header'
+import { RouterModule, RouterOutlet } from '@angular/router'
+import { Header } from '@components/header/header'
+import { NgxSonnerToaster } from 'ngx-sonner'
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Header],
+  imports: [RouterOutlet, RouterModule, Header, NgxSonnerToaster],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })

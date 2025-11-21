@@ -1,0 +1,62 @@
+
+
+    <div class="equipment-content scale-in-left">
+      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+      <h2>Ajouter des éléments de sécurité</h2>
+
+      <h3>Point d'intérêt : </h3>
+      <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
+        @for (poi of POIs; track poi.id) {
+          <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
+        }
+      </select>
+
+      <h3> Equipements : </h3>
+      <div class="filter-option equipments">
+        <div
+          class="dropdown"
+          tabindex="0"
+          role="button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="dropdownOpen"
+          (click)="toggleDropdown()"
+          (keydown.enter)="toggleDropdown()"
+          (keydown.space)="$event.preventDefault(); toggleDropdown()"
+        >
+          <span class="dropdown-label">
+            {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
+          </span>
+          @if (dropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
+          }
+        </div>
+        @if (dropdownOpen) {
+          <div class="dropdown-panel">
+            @for (equipment of ListOfEquipments; track equipment) {
+              <div class="dropdown-item">
+                  <div class="equipment-row">
+                    <img class="equipment-icon" [src]="getIconUrl(equipment)" alt="{{ equipment.name }}" />
+                    <span class="equipment-name">{{ equipment.name }}</span>
+                    <input
+                      type="number"
+                      class="equipment-qty"
+                      name="qty-{{equipment.id}}"
+                      min="0"
+                      [value]="selectedEquipments[equipment.id]"
+                      (input)="setQuantity(equipment.id, $any($event.target).value)"
+                    />
+                  </div>
+                </div>
+            }
+          </div>
+        }
+      </div>
+
+      <button class="btn" (click)="saveSelection()">
+        <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
+        Valider
+      </button>
+    </div>
+

@@ -1,23 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { LocalMapComponent } from './local-map'
+import { HttpClientTestingModule } from '@angular/common/http/testing'
 
-import { LocalMap } from './local-map';
-
-describe('LocalMap', () => {
-  let component: LocalMap;
-  let fixture: ComponentFixture<LocalMap>;
+describe('LocalMapComponent', () => {
+  let component: LocalMapComponent
+  let fixture: ComponentFixture<LocalMapComponent>
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LocalMap]
-    })
-    .compileComponents();
+      imports: [LocalMapComponent, HttpClientTestingModule],
+    }).compileComponents()
 
-    fixture = TestBed.createComponent(LocalMap);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    fixture = TestBed.createComponent(LocalMapComponent)
+    component = fixture.componentInstance
+    spyOn(component as unknown as { initMap: () => void }, 'initMap').and.callFake(() => undefined)
+    fixture.detectChanges()
+  })
 
   it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+    expect(component).toBeTruthy()
+  })
+})

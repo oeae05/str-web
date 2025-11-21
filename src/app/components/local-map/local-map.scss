@@ -1,0 +1,51 @@
+@use '../../../globalVariables.scss' as *;
+
+.map-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: $large-spacing;
+
+  #map {
+    margin-left: 2rem;
+    height: 40rem;
+    width: 65rem;
+    background-color: #20272f;
+    border: #1a1b23 1px solid;
+
+    .poi-equipments {
+    }
+
+    .poi-comment {
+    }
+    .poi-images {
+      img.poi-img {
+        width: 200px !important;
+        height: auto;
+        margin-right: 6px;
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1920px) {
+}
+
+@media screen and (max-width: 1440px) {
+  .map-container {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    margin-top: $large-spacing;
+
+    #map {
+      margin-left: 0;
+      height: 40rem;
+      width: 47rem;
+      border: #1a1b23 1px solid;
+      border-radius: $border-radius;
+    }
+  }
+}
