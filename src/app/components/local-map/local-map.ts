@@ -48,8 +48,8 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       if (searchQuery && streetName && streetName.includes(searchQuery)) {
         console.log('✓ MATCH FOUND:', properties.name)
         return {
-          weight: 6,
-          color: '#ff0000',
+          weight: 1.5,
+          color: '#1bccc9',
           opacity: 1,
           fill: false,
         }
@@ -68,7 +68,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
   private createVectorLayer(): void {
     const styleFunc = this.createStyleFunction()
 
-    const vectorTileOptions  = {
+    const vectorTileOptions = {
       vectorTileLayerStyles: {
         transportation: styleFunc,
         transportation_name: styleFunc,
@@ -86,10 +86,11 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
         water_name: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
         waterway: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
       },
-      minZoom: 14,
-      maxZoom: 16,
+      minZoom: 12,
+      maxZoom: 18,
       interactive: false,
-      maxNativeZoom: 16,
+      maxNativeZoom: 15, /// Native tiles stop at zoom level 15
+      // Overzoom is automatically enabled for zoom levels 16, 17, and 18
     }
 
     this.vectorLayer = (L.vectorGrid).protobuf(
@@ -146,6 +147,11 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
           if (this.map.hasLayer(l.layer)) this.map.removeLayer(l.layer)
         }
       })
+
+      if (this.vectorLayer) {
+        this.map.removeLayer(this.vectorLayer)
+        this.createVectorLayer()
+      }
     })
 
     this.createVectorLayer()
