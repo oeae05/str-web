@@ -1,59 +1,110 @@
-# StrasTaRouteWeb
+# STR-Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.9.
+## Installation
 
-## Development server
+Installer les dépendances dans la racine du projet :
 
-To start a local development server, run:
+```bash
+npm install
+```
+
+## Variables d'environemment
+
+Effectuer un clic droit sur le dossier `src` et ajoutant un `Angular Schematic` de type "environment". Cela créera automatiquement les fichiers `environment.ts` et `environment.prod.ts` dans le dossier `src/environments`.
+
+Dans le fichier `environment.ts`, ajouter les variables d'environnement qui se trouvent dans le Notion du projet.
+
+la structure des fichiers doit ressembler à ceci :
+
+```typescript
+export const environment = {
+  production: false,
+  ...
+  // vos autres variables d'environnement ici
+};
+```
+Dans le fichier `environment.prod.ts`, ajouter les mêmes variables d'environnement que dans `environment.ts`, mais en définissant `production` à `true` :
+```typescript
+export const environment = {
+  production: true,
+  ...
+  // vos autres variables d'environnement ici
+};
+```
+
+## Démarrer le projet
+
+Pour lancer le serveur de développement :
 
 ```bash
 ng serve
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
+ou
 ```bash
-ng generate component component-name
+npm run start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
+Par défaut, l'application sera accessible à l'adresse `http://localhost:4200/`. 
+Le serveur de développement supporte le rechargement à chaud, donc toute modification du code source sera automatiquement reflétée dans le navigateur.
 
 ## Building
 
-To build the project run:
+Pour compiler le projet pour la production, utilisez la commande suivante :
 
 ```bash
 ng build
 ```
+ou
+```bash
+npm run build
+```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Les fichiers compilés seront placés dans le répertoire `dist/`.
 
-## Running unit tests
+## Lancement des tests
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+Pour vérifier que tout fonctionne correctement et que le code est bien implémenté, différents tests sont disponibles.
+
+### Lint
+
+Pour exécuter les vérifications de linting avec ESLint, utilisez la commande suivante :
+
+```bash
+ng lint
+```
+ou
+```bash
+npm run lint
+```
+
+### Format
+
+Pour vérifier le formatage du code avec Prettier, utilisez la commande suivante :
+
+```bash
+ng format:check
+```
+ou
+```bash
+npm run format:check
+```
+
+Pour appliquer le formatage automatiquement, utilisez la commande suivante :
+
+```bash
+ng format
+```
+ou
+```bash
+npm run format
+```
+
+### Tests unitaires
+Pour exécuter les tests unitaires avec Karma, utilisez la commande suivante :
 
 ```bash
 ng test
 ```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
 ```bash
-ng e2e
+npm run test --watch=false
 ```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
