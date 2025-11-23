@@ -16,6 +16,9 @@ lint:
 test:
   extends: .test-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
-
+  before_script:
+    - npx playwright install --with-deps
+    - export CHROME_BIN=$(npx playwright show-path chromium)
+    
 format:
   extends: .format-template
