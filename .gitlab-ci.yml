@@ -15,8 +15,7 @@ lint:
 
 test:
   extends: .test-template
-  before_script:
-    apt-get install -y chromium
+  image: mcr.microsoft.com/playwright:v1.48.0-jammy
 
 format:
   extends: .format-template
