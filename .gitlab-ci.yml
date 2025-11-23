@@ -19,7 +19,7 @@ test:
   before_script:
     - npm ci
     - npx playwright install --with-deps
-    - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+    - export CHROME_BIN=/usr/bin/google-chrome
 
 format:
   extends: .format-template
