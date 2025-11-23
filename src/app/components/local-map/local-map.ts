@@ -107,15 +107,15 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
   private initMap(): void {
     this.map = L.map('map', {
       center: [48.5734, 7.7521],
-      zoom: 14,
+      zoom: 12,
       maxBounds: this.bounds,
       maxBoundsViscosity: 1.0,
       maxZoom: 18,
-      minZoom: 14,
+      minZoom: 12,
     })
 
     const fond1 = L.tileLayer('/assets/tiles_strasbourg_fond_part1/{z}/{x}/{y}.png', {
-      minZoom: 14,
+      minZoom: 12,
       maxZoom: 16,
     })
     const fond2 = L.tileLayer('/assets/tiles_strasbourg_fond_part2/{z}/{x}/{y}.png', {
@@ -128,14 +128,14 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
     })
 
     const zoom = this.map.getZoom()
-    if (zoom >= 14 && zoom <= 16) fond1.addTo(this.map)
+    if (zoom >= 12 && zoom <= 16) fond1.addTo(this.map)
     else if (zoom == 17) fond2.addTo(this.map)
     else if (zoom == 18) fond3.addTo(this.map)
 
     this.map.on('zoomend', () => {
       const z = this.map.getZoom()
       const layers = [
-        { layer: fond1, min: 14, max: 16 },
+        { layer: fond1, min: 12, max: 16 },
         { layer: fond2, min: 17, max: 17 },
         { layer: fond3, min: 18, max: 18 },
       ]
