@@ -2,6 +2,12 @@
 
 ## Installation
 
+Installer la CLI Angular globalement pour utiliser les commandes avec "ng" **_(optionnel)_** :
+
+```bash
+npm install -g @angular/cli
+```
+
 Installer les dépendances dans la racine du projet :
 
 ```bash

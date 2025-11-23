@@ -15,3 +15,8 @@ lint:
 
 test:
   extends: .test-template
+  before_script:
+    apt-get install -y chromium
+
+format:
+  extends: .format-template
