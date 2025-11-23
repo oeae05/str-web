@@ -20,6 +20,8 @@ test:
     - npm ci
     - npx playwright install --with-deps
     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+  script:
+    - npx karma start --single-run --browsers=ChromeHeadlessNoSandbox
 
 format:
   extends: .format-template
