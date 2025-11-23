@@ -15,7 +15,7 @@ lint:
 
 test:
   extends: .test-template
-  image: mcr.microsoft.com/playwright:v1.48.0-jammy
+  image: mcr.microsoft.com/playwright:v1.49.0-jammy
 
 format:
   extends: .format-template
