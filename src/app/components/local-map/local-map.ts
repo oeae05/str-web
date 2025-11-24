@@ -23,10 +23,9 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['searchQuery'] && this.vectorLayer && this.map) {
-      console.log('Search query in map:', this.searchQuery)
-
+      // When the search query changes, remove the old vector layer and create a new one
+      // with an updated style function to highlight the search results.
       this.map.removeLayer(this.vectorLayer)
-
       this.createVectorLayer()
     }
   }
@@ -41,12 +40,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
     return (properties: any) => {
       const streetName = (properties?.name || '').toLowerCase()
 
-      if (streetName) {
-        console.log('Feature name:', properties.name, '| Searching for:', this.searchQuery)
-      }
-
       if (searchQuery && streetName && streetName.includes(searchQuery)) {
-        console.log('✓ MATCH FOUND:', properties.name)
         return {
           weight: 1.5,
           color: '#1bccc9',
@@ -55,9 +49,9 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
         }
       }
 
+      // Default style for non-matching features (makes them invisible)
       return {
         weight: 0,
-        color: 'rgba(0,0,0,0)',
         opacity: 0,
         fill: false,
         stroke: false,
@@ -70,27 +64,29 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
 
     const vectorTileOptions = {
       vectorTileLayerStyles: {
+        // Apply the dynamic style only to the layers we want to search
         transportation: styleFunc,
         transportation_name: styleFunc,
 
-        // vector tiles contains
-        aeroway: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        building: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        housenumber: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        landcover: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        landuse: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        park: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        place: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        poi: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        water: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        water_name: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
-        waterway: () => ({ weight: 0, opacity: 0, fill: false, stroke: false }),
+        // Keep other layers invisible to improve performance
+        aeroway: () => ({ stroke: false, fill: false }),
+        building: () => ({ stroke: false, fill: false }),
+        housenumber: () => ({ stroke: false, fill: false }),
+        landcover: () => ({ stroke: false, fill: false }),
+        landuse: () => ({ stroke: false, fill: false }),
+        park: () => ({ stroke: false, fill: false }),
+        place: () => ({ stroke: false, fill: false }),
+        poi: () => ({ stroke: false, fill: false }),
+        water: () => ({ stroke: false, fill: false }),
+        water_name: () => ({ stroke: false, fill: false }),
+        waterway: () => ({ stroke: false, fill: false }),
       },
       minZoom: 12,
       maxZoom: 18,
       interactive: false,
-      maxNativeZoom: 15, /// Native tiles stop at zoom level 15
+      maxNativeZoom: 15, // Native tiles stop at zoom level 15
       // Overzoom is automatically enabled for zoom levels 16, 17, and 18
+      buffer: 200, // Buffer to render vector tiles outside the viewport
     }
 
     this.vectorLayer = (L.vectorGrid).protobuf(
@@ -100,9 +96,8 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
 
     this.vectorLayer.addTo(this.map)
 
-    setTimeout(() => {
-      this.map.invalidateSize()
-    }, 100)
+    // Invalidate map size to ensure it renders correctly, especially in flexible layouts
+    setTimeout(() => this.map.invalidateSize(), 100)
   }
 
   private initMap(): void {
@@ -115,6 +110,9 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       minZoom: 12,
     })
 
+
+    // Define tile layers with their respective zoom ranges.
+    // Leaflet will automatically manage which layer is visible.
     const fond1 = L.tileLayer('/assets/tiles_strasbourg_fond_part1/{z}/{x}/{y}.png', {
       minZoom: 12,
       maxZoom: 16,
@@ -128,31 +126,11 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       maxZoom: 18,
     })
 
-    const zoom = this.map.getZoom()
-    if (zoom >= 12 && zoom <= 16) fond1.addTo(this.map)
-    else if (zoom == 17) fond2.addTo(this.map)
-    else if (zoom == 18) fond3.addTo(this.map)
+    // Add all tile layers to the map.
+    this.map.addLayer(fond1)
+    this.map.addLayer(fond2)
+    this.map.addLayer(fond3)
 
-    this.map.on('zoomend', () => {
-      const z = this.map.getZoom()
-      const layers = [
-        { layer: fond1, min: 12, max: 16 },
-        { layer: fond2, min: 17, max: 17 },
-        { layer: fond3, min: 18, max: 18 },
-      ]
-      layers.forEach(l => {
-        if (z >= l.min && z <= l.max) {
-          if (!this.map.hasLayer(l.layer)) this.map.addLayer(l.layer)
-        } else {
-          if (this.map.hasLayer(l.layer)) this.map.removeLayer(l.layer)
-        }
-      })
-
-      if (this.vectorLayer) {
-        this.map.removeLayer(this.vectorLayer)
-        this.createVectorLayer()
-      }
-    })
 
     this.createVectorLayer()
     this.mapService.setMap(this.map)
