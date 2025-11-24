@@ -2,9 +2,11 @@ import { Routes } from '@angular/router'
 import { Home } from '@pages/home/home'
 import { DemonstrationTab } from '@components/Home/demonstration-tab/demonstration-tab'
 import { PlaceEquipmentModal } from '@components/Modals/place-equipment-modal/place-equipment-modal'
+import {Authentication} from '@pages/authentication/authentication';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: 'login', component: Authentication, title: 'Login - StrasTaRoute' },
   {
     path: 'home',
     component: Home,
