@@ -16,7 +16,5 @@ export class Authentication {
   router = inject(Router)
   authService = inject(AuthService)
 
-  onSubmit(): void {
-    this.router.navigate(['/home'])
-  }
+  onSubmit(): void { /* empty */ }
 }
