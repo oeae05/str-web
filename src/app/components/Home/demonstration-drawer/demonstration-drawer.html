@@ -3,7 +3,6 @@
 
   <div class="search-bar">
     <div class="InputContainer">
-      <lucide-icon [img]="SearchIcon" class="SearchIcon"></lucide-icon>
       <input
         class="input"
         id="search-input"
@@ -13,6 +12,9 @@
         (input)="onSearchChange($event)"
         (keydown.enter)="onEnter()"
       />
+      <button class="search-btn" (click)="onEnter()" aria-label="Rechercher">
+        <lucide-icon [img]="SearchIcon" class="SearchIcon"></lucide-icon>
+      </button>
     </div>
   </div>
 

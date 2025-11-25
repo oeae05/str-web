@@ -34,11 +34,12 @@
   font-size: 1rem;
   background: none;
   color: #f0f0f0;
-  padding: 0.5rem 0;
+  padding: 0.5rem 0 0.5rem 2rem;
   font-family: inherit;
 }
 
 .input::placeholder {
+  position: relative;
   color: #8a8a8a;
   opacity: 1;
   transition: opacity 0.2s ease;
