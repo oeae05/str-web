@@ -29,7 +29,9 @@ export const environment = {
   // vos autres variables d'environnement ici
 };
 ```
+
 Dans le fichier `environment.prod.ts`, ajouter les mêmes variables d'environnement que dans `environment.ts`, mais en définissant `production` à `true` :
+
 ```typescript
 export const environment = {
   production: true,
@@ -45,12 +47,14 @@ Pour lancer le serveur de développement :
 ```bash
 ng serve
 ```
+
 ou
+
 ```bash
 npm run start
 ```
 
-Par défaut, l'application sera accessible à l'adresse `http://localhost:4200/`. 
+Par défaut, l'application sera accessible à l'adresse `http://localhost:4200/`.
 Le serveur de développement supporte le rechargement à chaud, donc toute modification du code source sera automatiquement reflétée dans le navigateur.
 
 ## Building
@@ -60,7 +64,9 @@ Pour compiler le projet pour la production, utilisez la commande suivante :
 ```bash
 ng build
 ```
+
 ou
+
 ```bash
 npm run build
 ```
@@ -78,7 +84,9 @@ Pour exécuter les vérifications de linting avec ESLint, utilisez la commande s
 ```bash
 ng lint
 ```
+
 ou
+
 ```bash
 npm run lint
 ```
@@ -90,7 +98,9 @@ Pour vérifier le formatage du code avec Prettier, utilisez la commande suivante
 ```bash
 ng format:check
 ```
+
 ou
+
 ```bash
 npm run format:check
 ```
@@ -100,17 +110,21 @@ Pour appliquer le formatage automatiquement, utilisez la commande suivante :
 ```bash
 ng format
 ```
+
 ou
+
 ```bash
 npm run format
 ```
 
 ### Tests unitaires
+
 Pour exécuter les tests unitaires avec Karma, utilisez la commande suivante :
 
 ```bash
 ng test
 ```
+
 ```bash
 npm run test --watch=false
 ```

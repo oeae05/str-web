@@ -89,7 +89,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       buffer: 200, // Buffer to render vector tiles outside the viewport
     }
 
-    this.vectorLayer = (L.vectorGrid).protobuf(
+    this.vectorLayer = L.vectorGrid.protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
     )
@@ -110,7 +110,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
       minZoom: 12,
     })
 
-
     // Define tile layers with their respective zoom ranges.
     // Leaflet will automatically manage which layer is visible.
     const fond1 = L.tileLayer('/assets/tiles_strasbourg_fond_part1/{z}/{x}/{y}.png', {
@@ -130,7 +129,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
     this.map.addLayer(fond1)
     this.map.addLayer(fond2)
     this.map.addLayer(fond3)
-
 
     this.createVectorLayer()
     this.mapService.setMap(this.map)

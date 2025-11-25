@@ -115,7 +115,7 @@ export class PlaceEquipmentModal implements OnInit {
       return
     }
 
-    const payload = Object.entries(this.selectedEquipments)
+    const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
       .map(([equipmentId, quantity]) => ({
         equipmentId: Number(equipmentId),
         interestPointId: poi.id,

@@ -2,7 +2,8 @@ import { Routes } from '@angular/router'
 import { Home } from '@pages/home/home'
 import { DemonstrationTab } from '@components/Home/demonstration-tab/demonstration-tab'
 import { PlaceEquipmentModal } from '@components/Modals/place-equipment-modal/place-equipment-modal'
-import {Authentication} from '@pages/authentication/authentication';
+import { Authentication } from '@pages/authentication/authentication'
+import { AuthGuard } from '@services/Interceptors/auth-interceptor'
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -11,6 +12,8 @@ export const routes: Routes = [
     path: 'home',
     component: Home,
     title: 'StrasTaRoute',
+    canActivate: [AuthGuard],
+    canActivateChild: [AuthGuard],
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
       {
