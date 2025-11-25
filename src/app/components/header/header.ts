@@ -7,4 +7,6 @@ import { HomeNavBar } from '@components/Home/home-nav-bar/home-nav-bar'
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
-export class Header {}
+export class Header {
+  protected readonly localStorage = localStorage
+}

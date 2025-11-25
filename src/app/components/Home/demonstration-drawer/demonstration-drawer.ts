@@ -20,7 +20,6 @@ import { MatFormFieldModule } from '@angular/material/form-field'
   standalone: true,
 })
 export class DemonstrationDrawer {
-
   readonly SearchIcon = Search
   readonly RefreshIcon = RefreshCw
 
