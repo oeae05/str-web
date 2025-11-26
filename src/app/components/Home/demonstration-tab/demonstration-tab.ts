@@ -8,6 +8,7 @@ import { ApiService } from '@services/API/api'
 import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
+import {toast} from 'ngx-sonner';
 
 @Component({
   selector: 'app-demonstration-tab',
@@ -46,7 +47,7 @@ export class DemonstrationTab implements OnInit {
         if (res.success && res.data) {
           this.POIs = res.data
         } else {
-          console.error('Erreur chargement POI', res.error)
+          toast.error('Erreur lors du chargement des POIs')
         }
         resolve()
       })

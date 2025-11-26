@@ -98,9 +98,8 @@ export class PlaceEquipmentModal implements OnInit {
     this.closed.emit(false)
   }
 
-  saveSelection() {
+  async saveSelection() {
     if (!this.selectedPOIId) {
-      console.log('erreur aucun POI sélectionné')
       toast.error("Aucun Point d'intérets sélectionné")
       return
     }
@@ -122,7 +121,7 @@ export class PlaceEquipmentModal implements OnInit {
       .filter(p => Number(p.quantity) > 0) // drop zero quantities if any
 
     if (payload.length === 0) {
-      console.warn('Aucun équipement sélectionné')
+      toast.error("Aucun équipement sélectionné")
       return
     }
 
@@ -139,12 +138,14 @@ export class PlaceEquipmentModal implements OnInit {
           this.isModalOpen = false
           this.selectedEquipments = {}
         } else {
-          console.error('Failed to save placements', res.error)
+          toast.error('Erreur lors de l\'enregistrement des équipements')
         }
       })
 
-    this.loadPOIs().then(() => {
-      this.mapService.addPOIMarkers(this.POIs)
+    await this.loadPOIs().then(() => {
+      console.log("POIs rechargés :", this.POIs)
+      this.mapService.reloadMapPOIs(this.POIs)
+      return true;
     })
   }
 
