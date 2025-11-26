@@ -9,7 +9,6 @@ import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 
-
 @Component({
   selector: 'app-demonstration-tab',
   imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, PlaceEquipmentModal],

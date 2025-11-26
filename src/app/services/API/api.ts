@@ -23,7 +23,6 @@ export class ApiService {
   private readonly BASE_URL = environment.apiUrl
   private http = inject(HttpClient)
 
-  // typescript
   private buildOptions(options?: ApiRequestOptions) {
     const fromObject: Record<string, string | string[]> = {}
 

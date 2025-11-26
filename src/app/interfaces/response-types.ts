@@ -41,3 +41,16 @@ export interface IEquipmentPlacement {
   createdAt: string
   updatedAt: string
 }
+
+export interface IUser {
+  id: number
+  username: string
+  email: string
+  role: 'admin' | 'user'
+  createdAt: string
+  updatedAt: string
+}
+
+export interface IAuthResponse {
+  access_token: string
+}

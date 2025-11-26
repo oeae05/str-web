@@ -26,7 +26,7 @@ export class SyncModal {
 
     this.loading = true
 
-    this.api.get<IQrCode>('ip').subscribe((res: ApiResponse<IQrCode>) => {
+    this.api.get<IQrCode>('IP').subscribe((res: ApiResponse<IQrCode>) => {
       if (res.success && res.data) {
         console.log('QR Code reçu :', res.data)
         this.qrCodeUrl = res.data.qr
