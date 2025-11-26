@@ -93,10 +93,6 @@ export class PlaceEquipmentModal implements OnInit {
     return `${base}/uploads/${file}`
   }
 
-  openModal() {
-    this.isModalOpen = true
-  }
-
   closeModal() {
     this.isModalOpen = false
     this.closed.emit(false)
