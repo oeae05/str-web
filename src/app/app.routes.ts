@@ -4,6 +4,7 @@ import { DemonstrationTab } from '@components/Home/demonstration-tab/demonstrati
 import { PlaceEquipmentModal } from '@components/Modals/place-equipment-modal/place-equipment-modal'
 import { Authentication } from '@pages/authentication/authentication'
 import { AuthGuard } from '@services/Interceptors/auth-interceptor'
+import {TeamsTab} from '@components/Home/teams-tab/teams-tab';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -28,6 +29,11 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'teams',
+        component: TeamsTab,
+        title: 'Équipes - StrasTaRoute',
+      }
     ],
   },
   { path: '**', redirectTo: 'home' },

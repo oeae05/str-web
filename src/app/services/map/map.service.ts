@@ -17,6 +17,10 @@ export class MapService {
     { initialValue: [] },
   )
 
+  reloadMapPOIs(pois: IPointOfInterest[]) {
+    this.addPOIMarkers(pois)
+  }
+
   setMap(map: L.Map) {
     this.map = map
     if (!this.poiLayer) {
@@ -26,6 +30,7 @@ export class MapService {
 
   addPOIMarkers(pois: IPointOfInterest[]) {
     if (!this.map) return
+    console.log("Adding POI markers to map:", pois)
     if (!this.poiLayer) this.poiLayer = L.layerGroup().addTo(this.map)
     this.poiLayer.clearLayers()
     this.poiMarkers.clear()
@@ -61,37 +66,6 @@ export class MapService {
       marker.bindPopup(popupHtml)
       marker.addTo(this.poiLayer)
       if (poi.id != null) this.poiMarkers.set(poi.id, marker)
-    }
-  }
-
-  /**
-   * Attach placements to an existing POI (by id). If POI marker is found, update its popup
-   * to include a recap of placements. If not found, fallback to creating a placement marker.
-   */
-  addPlacementsToPOI(poiId: number, placements: { name: string; quantity: number }[]): void {
-    if (!this.map) return
-    const marker = this.poiMarkers.get(poiId)
-    const placementsHtml = this.buildPlacementPopupHtml(placements)
-    if (marker) {
-      // merge base comment (if any) with placements list
-      const existing =
-        marker.getPopup() && marker.getPopup()!.getContent()
-          ? String(marker.getPopup()!.getContent())
-          : ''
-      // If existing already contains placements block, replace it
-      const newHtml =
-        existing.replace(/<div class="placement-popup">[\s\S]*<\/div>/, '') + placementsHtml
-      marker.bindPopup(newHtml)
-      // open popup to show recap
-      marker.openPopup()
-      return
-    }
-
-    // fallback: create placement marker near the first placement coordinate if available
-    if (placements.length > 0) {
-      // we don't have POI coords here — caller should provide POI coords instead if no id
-      // fallback behavior: no-op
-      return
     }
   }
 
