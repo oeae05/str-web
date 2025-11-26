@@ -6,7 +6,7 @@ export function requestInterceptor(
   next: HttpHandlerFn,
 ): Observable<HttpEvent<any>> {
   const cloned = req.clone({
-    headers: req.headers.append('Authorization', `Bearer ${localStorage.getItem('authToken')}`),
+    headers: req.headers.append('Authorization', `Bearer ${localStorage.getItem('access_token')}`),
   })
   return next(cloned)
 }
