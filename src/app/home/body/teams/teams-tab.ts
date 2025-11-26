@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component } from '@angular/core'
 
 @Component({
   selector: 'app-teams-tab',
@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   templateUrl: './teams-tab.html',
   styleUrl: './teams-tab.scss',
 })
-export class TeamsTab {
-
-}
+export class TeamsTab {}

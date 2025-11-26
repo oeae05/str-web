@@ -8,7 +8,7 @@ import { LucideAngularModule, Map, Users } from 'lucide-angular'
   imports: [SyncModal, RouterLink, RouterLinkActive, LucideAngularModule],
   templateUrl: './home-nav-bar.html',
   styleUrl: './home-nav-bar.scss',
-  standalone: true
+  standalone: true,
 })
 export class HomeNavBar {
   readonly Map = Map

@@ -8,7 +8,7 @@ import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular'
   imports: [LucideAngularModule],
   templateUrl: './sync-modal.html',
   styleUrl: './sync-modal.scss',
-  standalone: true
+  standalone: true,
 })
 export class SyncModal {
   readonly XIcon = XIcon
@@ -43,5 +43,5 @@ export class SyncModal {
     this.isModalOpen = false
   }
 
-  protected readonly localStorage = localStorage;
+  protected readonly localStorage = localStorage
 }

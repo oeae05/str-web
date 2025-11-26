@@ -16,21 +16,21 @@ export class Authentication implements OnInit {
 
   router = inject(Router)
   authService = inject(AuthService)
-  adminExist = '';
+  adminExist = ''
 
   async ngOnInit() {
-    const admin = await this.authService.isAdminExist();
-    this.adminExist = admin.toString();
-    console.log("Admin exist:", this.adminExist);
+    const admin = await this.authService.isAdminExist()
+    this.adminExist = admin.toString()
+    console.log('Admin exist:', this.adminExist)
   }
 
   onSubmit() {
     if (this.password && this.password.length > 8) {
       if (this.adminExist === 'false') {
-        this.authService.signup(this.username, this.password).subscribe((response) => {
+        this.authService.signup(this.username, this.password).subscribe(response => {
           if (response.error) {
             toast.error(`Création du compte échouée, veuillez réessayer.`)
-            return;
+            return
           }
           if (response.data) {
             localStorage.setItem('access_token', response.data.access_token)
@@ -43,7 +43,7 @@ export class Authentication implements OnInit {
         this.authService.signin(this.username, this.password).subscribe(response => {
           if (response.error) {
             toast.error(`Connexion échouée, veuillez réessayer.`)
-            return;
+            return
           }
           if (response.data) {
             localStorage.setItem('access_token', response.data.access_token)

@@ -1,9 +1,9 @@
-import {Component, EventEmitter, Input, Output} from '@angular/core'
-import {CirclePlus, LucideAngularModule, RefreshCw, Search} from 'lucide-angular'
-import {IEquipment} from '@interfaces/response-types'
-import {FormsModule, ReactiveFormsModule} from '@angular/forms'
-import {MatSelectModule} from '@angular/material/select'
-import {MatFormFieldModule} from '@angular/material/form-field'
+import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { CirclePlus, LucideAngularModule, RefreshCw, Search } from 'lucide-angular'
+import { IEquipment } from '@interfaces/response-types'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms'
+import { MatSelectModule } from '@angular/material/select'
+import { MatFormFieldModule } from '@angular/material/form-field'
 
 @Component({
   selector: 'app-demonstration-drawer',

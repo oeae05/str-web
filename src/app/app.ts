@@ -8,9 +8,9 @@ import { NgxSonnerToaster } from 'ngx-sonner'
   imports: [RouterOutlet, RouterModule, Header, NgxSonnerToaster],
   templateUrl: './app.html',
   styleUrl: './app.scss',
-  standalone: true
+  standalone: true,
 })
 export class App {
   protected readonly title = signal('StrasTaRoute-Web')
-  protected readonly localStorage = localStorage;
+  protected readonly localStorage = localStorage
 }

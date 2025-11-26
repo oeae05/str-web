@@ -1,6 +1,11 @@
 import { Component, inject, Input, Output, OnInit, EventEmitter } from '@angular/core'
 import { Check, LucideAngularModule } from 'lucide-angular'
-import { IEquipment, IEquipmentPlacement, IPointOfInterest, ApiRequestOptions } from '@interfaces/response-types'
+import {
+  IEquipment,
+  IEquipmentPlacement,
+  IPointOfInterest,
+  ApiRequestOptions,
+} from '@interfaces/response-types'
 import { FormsModule } from '@angular/forms'
 import { ApiService } from '@services/API/api'
 import { environment } from '@env/environment'
@@ -121,7 +126,7 @@ export class PlaceEquipmentModal implements OnInit {
       .filter(p => Number(p.quantity) > 0) // drop zero quantities if any
 
     if (payload.length === 0) {
-      toast.error("Aucun équipement sélectionné")
+      toast.error('Aucun équipement sélectionné')
       return
     }
 
@@ -138,14 +143,14 @@ export class PlaceEquipmentModal implements OnInit {
           this.isModalOpen = false
           this.selectedEquipments = {}
         } else {
-          toast.error('Erreur lors de l\'enregistrement des équipements')
+          toast.error("Erreur lors de l'enregistrement des équipements")
         }
       })
 
     await this.loadPOIs().then(() => {
-      console.log("POIs rechargés :", this.POIs)
+      console.log('POIs rechargés :', this.POIs)
       this.mapService.reloadMapPOIs(this.POIs)
-      return true;
+      return true
     })
   }
 

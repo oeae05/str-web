@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core'
 import { HttpClient, HttpParams, HttpHeaders, HttpErrorResponse } from '@angular/common/http'
 import { environment } from '@env/environment'
 import { catchError, map, of } from 'rxjs'
-import {ApiRequestOptions, ApiResponse} from '@interfaces/response-types';
+import { ApiRequestOptions, ApiResponse } from '@interfaces/response-types'
 
 @Injectable({
   providedIn: 'root',

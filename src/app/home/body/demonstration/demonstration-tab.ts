@@ -8,7 +8,7 @@ import { ApiService } from '@services/API/api'
 import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
-import {toast} from 'ngx-sonner';
+import { toast } from 'ngx-sonner'
 
 @Component({
   selector: 'app-demonstration-tab',
