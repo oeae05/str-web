@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core'
-import { ApiRequestOptions, ApiService } from '@services/API/api'
-import {IAuthResponse} from '@interfaces/response-types'
+import { ApiService } from '@services/API/api'
+import {IAuthResponse, ApiRequestOptions} from '@interfaces/response-types'
 
 @Injectable({
   providedIn: 'root',
@@ -44,7 +44,6 @@ export class AuthService {
         'Content-Type': 'application/json',
       },
     }
-
     return this.apiService.post<IAuthResponse>('auth/signup', options)
   }
 
@@ -61,7 +60,6 @@ export class AuthService {
         'Content-Type': 'application/json',
       },
     }
-
     return this.apiService.post<IAuthResponse>('auth/signin', options)
   }
 }

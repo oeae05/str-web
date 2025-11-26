@@ -30,7 +30,6 @@ export class MapService {
 
   addPOIMarkers(pois: IPointOfInterest[]) {
     if (!this.map) return
-    console.log("Adding POI markers to map:", pois)
     if (!this.poiLayer) this.poiLayer = L.layerGroup().addTo(this.map)
     this.poiLayer.clearLayers()
     this.poiMarkers.clear()

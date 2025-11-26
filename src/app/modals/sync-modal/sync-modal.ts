@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core'
-import { ApiResponse, ApiService } from '@services/API/api'
-import { IQrCode } from '@interfaces/response-types'
+import { ApiService } from '@services/API/api'
+import { IQrCode, ApiResponse } from '@interfaces/response-types'
 import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular'
 
 @Component({
@@ -8,6 +8,7 @@ import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular'
   imports: [LucideAngularModule],
   templateUrl: './sync-modal.html',
   styleUrl: './sync-modal.scss',
+  standalone: true
 })
 export class SyncModal {
   readonly XIcon = XIcon
@@ -41,4 +42,6 @@ export class SyncModal {
   closeModal() {
     this.isModalOpen = false
   }
+
+  protected readonly localStorage = localStorage;
 }

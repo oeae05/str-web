@@ -1,5 +1,5 @@
 import { Component } from '@angular/core'
-import { SyncModal } from '@components/Modals/sync-modal/sync-modal'
+import { SyncModal } from '@app/modals/sync-modal/sync-modal'
 import { RouterLink, RouterLinkActive } from '@angular/router'
 import { LucideAngularModule, Map, Users } from 'lucide-angular'
 
@@ -8,6 +8,7 @@ import { LucideAngularModule, Map, Users } from 'lucide-angular'
   imports: [SyncModal, RouterLink, RouterLinkActive, LucideAngularModule],
   templateUrl: './home-nav-bar.html',
   styleUrl: './home-nav-bar.scss',
+  standalone: true
 })
 export class HomeNavBar {
   readonly Map = Map

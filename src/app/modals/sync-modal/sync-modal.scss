@@ -1,5 +1,5 @@
 @use 'sass:color';
-@use '../../../../globalVariables' as *;
+@use '../../../globalVariables' as *;
 
 .modal-overlay {
   z-index: 2000;

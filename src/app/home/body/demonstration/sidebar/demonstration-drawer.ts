@@ -1,10 +1,9 @@
-import { Component, EventEmitter } from '@angular/core'
-import { LucideAngularModule, Search, RefreshCw, CirclePlus } from 'lucide-angular'
-import { Output, Input } from '@angular/core'
-import { IEquipment } from '@interfaces/response-types'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { MatSelectModule } from '@angular/material/select'
-import { MatFormFieldModule } from '@angular/material/form-field'
+import {Component, EventEmitter, Input, Output} from '@angular/core'
+import {CirclePlus, LucideAngularModule, RefreshCw, Search} from 'lucide-angular'
+import {IEquipment} from '@interfaces/response-types'
+import {FormsModule, ReactiveFormsModule} from '@angular/forms'
+import {MatSelectModule} from '@angular/material/select'
+import {MatFormFieldModule} from '@angular/material/form-field'
 
 @Component({
   selector: 'app-demonstration-drawer',
@@ -53,8 +52,7 @@ export class DemonstrationDrawer {
   }
 
   onSearchChange(event: Event) {
-    const query = (event.target as HTMLInputElement).value
-    this.searchQuery = query
+    this.searchQuery = (event.target as HTMLInputElement).value
   }
 
   onEnter() {

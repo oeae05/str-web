@@ -1,14 +1,14 @@
 import { Routes } from '@angular/router'
-import { Home } from '@pages/home/home'
-import { DemonstrationTab } from '@components/Home/demonstration-tab/demonstration-tab'
-import { PlaceEquipmentModal } from '@components/Modals/place-equipment-modal/place-equipment-modal'
-import { Authentication } from '@pages/authentication/authentication'
+import { Home } from '@app/home/home'
+import { DemonstrationTab } from '@app/home/body/demonstration/demonstration-tab'
+import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+import { Authentication } from '@app/authentication/authentication'
 import { AuthGuard } from '@services/Interceptors/auth-interceptor'
-import {TeamsTab} from '@components/Home/teams-tab/teams-tab';
+import {TeamsTab} from '@app/home/body/teams/teams-tab';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
-  { path: 'login', component: Authentication, title: 'Login - StrasTaRoute' },
+  { path: 'auth', component: Authentication, title: 'Authentification - StrasTaRoute' },
   {
     path: 'home',
     component: Home,

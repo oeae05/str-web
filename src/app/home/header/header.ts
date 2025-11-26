@@ -1,5 +1,5 @@
 import { Component } from '@angular/core'
-import { HomeNavBar } from '@components/Home/home-nav-bar/home-nav-bar'
+import { HomeNavBar } from '@app/home/header/home-nav-bar/home-nav-bar'
 import {Router} from '@angular/router';
 import {inject} from '@angular/core';
 
@@ -8,6 +8,7 @@ import {inject} from '@angular/core';
   imports: [HomeNavBar],
   templateUrl: './header.html',
   styleUrl: './header.scss',
+  standalone: true
 })
 export class Header {
   protected readonly localStorage = localStorage
