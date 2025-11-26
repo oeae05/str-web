@@ -2,19 +2,7 @@ import { Injectable, inject } from '@angular/core'
 import { HttpClient, HttpParams, HttpHeaders, HttpErrorResponse } from '@angular/common/http'
 import { environment } from '@env/environment'
 import { catchError, map, of } from 'rxjs'
-
-export interface ApiRequestOptions {
-  params?: Record<string, unknown>
-  body?: unknown
-  headers?: Record<string, string>
-}
-
-export interface ApiResponse<T> {
-  success: boolean
-  status: number
-  data: T | null
-  error?: unknown
-}
+import { ApiRequestOptions, ApiResponse } from '@interfaces/response-types'
 
 @Injectable({
   providedIn: 'root',

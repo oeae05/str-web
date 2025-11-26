@@ -1,0 +1,29 @@
+@use '../../../globalVariables' as *;
+
+header {
+  border-radius: $border-radius;
+  border-bottom: #f9f9f9 3px solid;
+  background-color: $secondary-color;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: $small-spacing;
+
+  .logo {
+    display: flex;
+    align-items: center;
+    padding: 10px 20px;
+
+    svg {
+      width: 50%;
+      height: 50%;
+    }
+  }
+
+  .app_name {
+    font-family: $font-family-title;
+    color: white;
+    font-size: 0.7rem;
+    font-weight: bold;
+  }
+}
