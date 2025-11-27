@@ -83,8 +83,8 @@ export class PlaceEquipmentModal implements OnInit {
     if (!id) return
     const poi = (this.POIs || []).find(p => String(p.id) === String(id))
     if (!poi) return
-    const lat = poi.latitude
-    const lng = poi.longitude
+    const lat = poi.coordinates.latitude
+    const lng = poi.coordinates.longitude
     this.mapService.panTo(lat, lng, 16)
   }
 
@@ -120,8 +120,8 @@ export class PlaceEquipmentModal implements OnInit {
         equipmentId: Number(equipmentId),
         interestPointId: poi.id,
         quantity: Number(quantity),
-        latitude: poi.latitude,
-        longitude: poi.longitude,
+        latitude: poi.coordinates.latitude,
+        longitude: poi.coordinates.longitude,
       }))
       .filter(p => Number(p.quantity) > 0) // drop zero quantities if any
 

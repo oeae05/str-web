@@ -69,7 +69,7 @@ export class MapService {
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {
-    const marker = L.marker([poi.latitude, poi.longitude]);
+    const marker = L.marker([poi.coordinates.latitude, poi.coordinates.longitude]);
     const popupHtml = this.buildPopupHtml(poi);
 
     marker.bindPopup(popupHtml).addTo(this.poiLayer!);
