@@ -2,19 +2,27 @@
 @use 'sass:color';
 
 .equipment-content {
-  width: 70%;
-  z-index: 5;
+  position: fixed;
+  z-index: 5000;
   color: $text-color-light;
   background-color: $secondary-color;
   border-radius: $border-radius;
   box-shadow: $box-shadow;
-  height: fit-content;
   margin-top: $medium-spacing;
-  margin-left: $medium-spacing;
   display: flex;
   flex-direction: column;
   padding: 0 20px 20px 20px;
   font-family: $font-family;
+
+  h2 {
+    font-size: 1.1rem;
+    margin-bottom: $small-spacing;
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin-bottom: $small-spacing;
+  }
 
   p {
     margin: $small-spacing 0;
@@ -178,8 +186,6 @@
 
 @media screen and (max-width: 1920px) {
   .equipment-content {
-    margin: 0 0 0 0.5rem;
-
     p {
     }
 
@@ -204,8 +210,6 @@
 
 @media screen and (max-width: 1440px) {
   .equipment-content {
-    margin: 0 0 0 0.5rem;
-
     p {
     }
 

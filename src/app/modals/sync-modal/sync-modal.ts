@@ -42,6 +42,4 @@ export class SyncModal {
   closeModal() {
     this.isModalOpen = false
   }
-
-  protected readonly localStorage = localStorage
 }

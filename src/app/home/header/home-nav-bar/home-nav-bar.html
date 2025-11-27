@@ -8,8 +8,33 @@
       <lucide-icon [img]="UsersIcon" class="MapIcon"></lucide-icon>
       Équipes
     </button>
-    <app-sync-modal></app-sync-modal>
+    <button class="btn-nav" (click)="openModal()">
+      <lucide-icon [img]="QrCodeIcon" class="QrCodeIcon"></lucide-icon>
+      QR Code
+    </button>
   </nav>
 
+  @if (isModalOpen) {
+    <div class="modal-overlay">
+      <div class="modal-content">
+        <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
+        @if (qrCodeUrl) {
+          <img
+            [src]="qrCodeUrl"
+            alt="QR Code"
+            width="300"
+          />
+        } @else {
+          <ng-template #loading>
+            <p>Génération du QR Code...</p>
+          </ng-template>
+        }
 
 
+        <button class="btn" (click)="closeModal()">
+          <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+          Fermer
+        </button>
+      </div>
+    </div>
+  }
