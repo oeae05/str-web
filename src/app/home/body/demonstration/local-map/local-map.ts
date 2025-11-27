@@ -1,15 +1,17 @@
-import { Component, AfterViewInit, Input, OnChanges, SimpleChanges, inject } from '@angular/core'
+import { Component, AfterViewInit, Input, OnChanges, SimpleChanges, inject, OnDestroy } from '@angular/core'
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 import { MapService } from '@services/map/map.service'
+import {IPointOfInterest} from '@interfaces/response-types';
 
 @Component({
   selector: 'app-local-map',
   templateUrl: './local-map.html',
   styleUrls: ['./local-map.scss'],
 })
-export class LocalMapComponent implements AfterViewInit, OnChanges {
+export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
+  @Input() poiList: IPointOfInterest[] = []
   private map!: L.Map
   private vectorLayer!: L.VectorGrid
   private mapService = inject(MapService)
@@ -23,15 +25,19 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['searchQuery'] && this.vectorLayer && this.map) {
-      // When the search query changes, remove the old vector layer and create a new one
-      // with an updated style function to highlight the search results.
       this.map.removeLayer(this.vectorLayer)
       this.createVectorLayer()
+      this.mapService.addPOIMarkers(this.poiList)
     }
   }
 
   ngAfterViewInit(): void {
     this.initMap()
+  }
+
+  ngOnDestroy(): void {
+    this.map?.remove()
+    this.mapService.setMap(null)
   }
 
   private createStyleFunction() {
@@ -49,7 +55,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
         }
       }
 
-      // Default style for non-matching features (makes them invisible)
       return {
         weight: 0,
         opacity: 0,
@@ -64,7 +69,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
 
     const vectorTileOptions = {
       vectorTileLayerStyles: {
-        // Apply the dynamic style only to the layers we want to search
         transportation: styleFunc,
         transportation_name: styleFunc,
 
@@ -101,6 +105,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
   }
 
   private initMap(): void {
+    console.log("initMap called")
     this.map = L.map('map', {
       center: [48.5734, 7.7521],
       zoom: 12,
