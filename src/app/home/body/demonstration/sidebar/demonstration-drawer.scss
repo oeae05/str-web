@@ -12,6 +12,15 @@
   font-family: $font-family;
   width: 100%;
 
+  h2 {
+    font-size: 1.1rem;
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin-bottom: $small-spacing;
+  }
+
   .search-bar {
     .InputContainer {
       position: relative;
