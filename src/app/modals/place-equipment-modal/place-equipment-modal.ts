@@ -136,23 +136,32 @@ export class PlaceEquipmentModal implements OnInit {
       headers: {},
     }
 
-    this.apiService
-      .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
-      .subscribe(res => {
+
+    // Wait for POST result, then on success reload POIs, update map and close modal
+    this.apiService.post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
+      .subscribe(async res => {
         if (res.success) {
-          this.isModalOpen = false
+          // reset local selection
           this.selectedEquipments = {}
+
+          // reload POIs from server so modal has fresh data
+          await this.loadPOIs()
+
+          // update map markers with refreshed POIs
+          try {
+            this.mapService.addPOIMarkers(this.POIs)
+          } catch (err) {
+            console.warn('Failed to refresh map markers after saving placements', err)
+          }
+
+          // notify parent to close modal
+          this.closed.emit(false)
         } else {
           toast.error("Erreur lors de l'enregistrement des équipements")
         }
       })
-
-    await this.loadPOIs().then(() => {
-      console.log('POIs rechargés :', this.POIs)
-      this.mapService.reloadMapPOIs(this.POIs)
-      return true
-    })
   }
+
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen

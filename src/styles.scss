@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 @use 'globalVariables' as *;
 
+@use 'app/styles/custom/poi';
 @use 'app/styles/custom/icons';
 @use 'app/styles/custom/checkbox';
 @use 'app/styles/custom/searchBar';
