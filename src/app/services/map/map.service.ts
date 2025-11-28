@@ -1,94 +1,97 @@
-import { inject, Injectable } from '@angular/core';
-import * as L from 'leaflet';
-import { environment } from '@env/environment';
-import { IEquipment, IPointOfInterest } from '@interfaces/response-types';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
-import { ApiService } from '../API/api';
+import { inject, Injectable } from '@angular/core'
+import * as L from 'leaflet'
+import { environment } from '@env/environment'
+import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import { toSignal } from '@angular/core/rxjs-interop'
+import { map } from 'rxjs'
+import { ApiService } from '../API/api'
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
-  private map: L.Map | null = null;
-  private poiLayer: L.LayerGroup | null = null;
-  private poiMarkers = new Map<number, L.Marker>();
+  private map: L.Map | null = null
+  private poiLayer: L.LayerGroup | null = null
+  private poiMarkers = new Map<number, L.Marker>()
 
-  private readonly apiService = inject(ApiService);
-  private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
+  private readonly apiService = inject(ApiService)
+  private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
 
   pois = toSignal(
     this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map(res => res.data ?? [])),
-    { initialValue: [] }
-  );
+    { initialValue: [] },
+  )
 
   equipementList = toSignal(
     this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),
-    { initialValue: [] }
-  );
+    { initialValue: [] },
+  )
 
   /**
    * Attach a Leaflet map instance (or detach with null).
    * Ensures existing poiLayer is attached to the active map and markers are re-rendered.
    */
   setMap(map: L.Map | null) {
-    if (map === this.map) return;
+    if (map === this.map) return
 
-    const prevMap = this.map;
-    this.map = map;
+    const prevMap = this.map
+    this.map = map
 
     if (!this.map) {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
         this.poiLayer.remove()
       }
-      return;
+      return
     }
 
     if (!this.poiLayer) {
-      this.poiLayer = L.layerGroup().addTo(this.map);
+      this.poiLayer = L.layerGroup().addTo(this.map)
     } else if (!this.map.hasLayer(this.poiLayer)) {
-      this.poiLayer.addTo(this.map);
+      this.poiLayer.addTo(this.map)
     }
 
-    const currentPois = this.pois();
+    const currentPois = this.pois()
     if (currentPois && currentPois.length) {
-      this.addPOIMarkers(currentPois);
+      this.addPOIMarkers(currentPois)
     } else {
-      this.map.invalidateSize();
+      this.map.invalidateSize()
     }
   }
 
   addPOIMarkers(pois: IPointOfInterest[]) {
-    if (!this.map) return;
+    if (!this.map) return
 
-    this.poiLayer ??= L.layerGroup().addTo(this.map);
-    this.poiLayer.clearLayers();
-    this.poiMarkers.clear();
+    this.poiLayer ??= L.layerGroup().addTo(this.map)
+    this.poiLayer.clearLayers()
+    this.poiMarkers.clear()
 
-    pois.forEach(poi => this.addSinglePOIMarker(poi));
+    pois.forEach(poi => this.addSinglePOIMarker(poi))
 
     this.map.invalidateSize()
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {
-    const marker = L.marker([poi.coordinates.latitude, poi.coordinates.longitude]);
-    const popupHtml = this.buildPopupHtml(poi);
+    const marker = L.marker([poi.coordinates.latitude, poi.coordinates.longitude])
+    const popupHtml = this.buildPopupHtml(poi)
 
-    marker.bindPopup(popupHtml).addTo(this.poiLayer!);
+    marker.bindPopup(popupHtml).addTo(this.poiLayer!)
 
     if (poi.id != null) {
-      this.poiMarkers.set(poi.id, marker);
+      this.poiMarkers.set(poi.id, marker)
     }
   }
 
   private buildPopupHtml(poi: IPointOfInterest): string {
     const imagesHtml = (poi.images ?? [])
-      .map(img => `<img src="${this.baseUrl}/uploads/${img}" style="width:300px;height:auto;margin-bottom:6px;"  alt=""/>`)
-      .join('');
+      .map(
+        img =>
+          `<img src="${this.baseUrl}/uploads/${img}" style="width:300px;height:auto;margin-bottom:6px;"  alt=""/>`,
+      )
+      .join('')
 
-    const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : '';
+    const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
 
     const equipmentsHtml = (poi.equipmentPlacements ?? [])
       .map(p => this.buildEquipmentRow(p.equipmentId, p.quantity ?? 0))
-      .join('');
+      .join('')
 
     return `
       <div class="poi-popup">
@@ -96,18 +99,18 @@ export class MapService {
         ${commentHtml}
         ${equipmentsHtml}
       </div>
-    `;
+    `
   }
 
   private buildEquipmentRow(id?: number, quantity = 0) {
-    const equip = this.equipementList().find(e => e.id === id);
-    const name = equip?.name ?? `#${id ?? 'unknown'}`;
-    return `<div class="poi-equipments">${name} — x${quantity}</div>`;
+    const equip = this.equipementList().find(e => e.id === id)
+    const name = equip?.name ?? `#${id ?? 'unknown'}`
+    return `<div class="poi-equipments">${name} — x${quantity}</div>`
   }
 
   panTo(lat: number, lng: number, zoom?: number) {
-    if (!this.map) return;
+    if (!this.map) return
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    zoom != null ? this.map.flyTo([lat, lng], zoom) : this.map.panTo([lat, lng]);
+    zoom != null ? this.map.flyTo([lat, lng], zoom) : this.map.panTo([lat, lng])
   }
 }

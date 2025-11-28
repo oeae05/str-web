@@ -136,9 +136,9 @@ export class PlaceEquipmentModal implements OnInit {
       headers: {},
     }
 
-
     // Wait for POST result, then on success reload POIs, update map and close modal
-    this.apiService.post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
+    this.apiService
+      .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
       .subscribe(async res => {
         if (res.success) {
           // reset local selection
@@ -161,7 +161,6 @@ export class PlaceEquipmentModal implements OnInit {
         }
       })
   }
-
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen

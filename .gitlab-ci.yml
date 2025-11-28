@@ -4,11 +4,15 @@ include:
       - '/.gitlab-ci-templates/lint.yml'
       - '/.gitlab-ci-templates/format.yml'
       - '/.gitlab-ci-templates/test.yml'
+      - '/.gitlab-ci-templates/build.yml'
+      - '/.gitlab-ci-templates/deploy.yml'
     ref: prod
 
 stages:
   - lint
   - test
+  - build
+  - deploy
 
 lint:
   extends: .lint-template
@@ -25,3 +29,9 @@ test:
 
 format:
   extends: .format-template
+
+build:
+  extends: .build-template
+
+deploy:
+  extends: .deploy-template
