@@ -2,6 +2,7 @@ import { Component, AfterViewInit, Input, OnChanges, SimpleChanges, inject } fro
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 import { MapService } from '@services/map/map.service'
+import { environment } from '@env/environment'
 
 @Component({
   selector: 'app-local-map',
@@ -60,45 +61,52 @@ export class LocalMapComponent implements AfterViewInit, OnChanges {
   }
 
   private createVectorLayer(): void {
+
+    console.log('[LocalMap] createVectorLayer - L.vectorGrid:', L.vectorGrid)
+    if (!L.vectorGrid || typeof L.vectorGrid.protobuf !== 'function') {
+      console.error('[LocalMap] L.vectorGrid.protobuf is not available in this environment. Skipping vector layer creation.')
+      return
+    }
+    try {
     const styleFunc = this.createStyleFunction()
 
-    const vectorTileOptions = {
-      vectorTileLayerStyles: {
-        // Apply the dynamic style only to the layers we want to search
-        transportation: styleFunc,
-        transportation_name: styleFunc,
+      const vectorTileOptions = {
+        vectorTileLayerStyles: {
+          // Apply the dynamic style only to the layers we want to search
+          transportation: styleFunc,
+          transportation_name: styleFunc,
 
-        // Keep other layers invisible to improve performance
-        aeroway: () => ({ stroke: false, fill: false }),
-        building: () => ({ stroke: false, fill: false }),
-        housenumber: () => ({ stroke: false, fill: false }),
-        landcover: () => ({ stroke: false, fill: false }),
-        landuse: () => ({ stroke: false, fill: false }),
-        park: () => ({ stroke: false, fill: false }),
-        place: () => ({ stroke: false, fill: false }),
-        poi: () => ({ stroke: false, fill: false }),
-        water: () => ({ stroke: false, fill: false }),
-        water_name: () => ({ stroke: false, fill: false }),
-        waterway: () => ({ stroke: false, fill: false }),
-      },
-      minZoom: 12,
-      maxZoom: 18,
-      interactive: false,
-      maxNativeZoom: 15, // Native tiles stop at zoom level 15
-      // Overzoom is automatically enabled for zoom levels 16, 17, and 18
-      buffer: 200, // Buffer to render vector tiles outside the viewport
-    }
+          // Keep other layers invisible to improve performance
+          aeroway: () => ({ stroke: false, fill: false }),
+          building: () => ({ stroke: false, fill: false }),
+          housenumber: () => ({ stroke: false, fill: false }),
+          landcover: () => ({ stroke: false, fill: false }),
+          landuse: () => ({ stroke: false, fill: false }),
+          park: () => ({ stroke: false, fill: false }),
+          place: () => ({ stroke: false, fill: false }),
+          poi: () => ({ stroke: false, fill: false }),
+          water: () => ({ stroke: false, fill: false }),
+          water_name: () => ({ stroke: false, fill: false }),
+          waterway: () => ({ stroke: false, fill: false }),
+        },
+        minZoom: 12,
+        maxZoom: 18,
+        interactive: false,
+        maxNativeZoom: 15, // Native tiles stop at zoom level 15
+        // Overzoom is automatically enabled for zoom levels 16, 17, and 18
+        buffer: 200, // Buffer to render vector tiles outside the viewport
+      }
 
-    this.vectorLayer = L.vectorGrid.protobuf(
-      '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
-      vectorTileOptions,
-    )
+    const vec = L.vectorGrid.protobuf((environment.apiUrl || '') + '/tiles/{z}/{x}/{y}.pbf', vectorTileOptions) as L.VectorGrid
+    this.vectorLayer = vec
+      if (this.map) {
+        this.vectorLayer.addTo(this.map)
+      }
+    }catch (err) {
 
-    this.vectorLayer.addTo(this.map)
-
-    // Invalidate map size to ensure it renders correctly, especially in flexible layouts
-    setTimeout(() => this.map.invalidateSize(), 100)
+    console.error('[LocalMap] Error while creating vector layer:', err)
   }
+}
 
   private initMap(): void {
     this.map = L.map('map', {
