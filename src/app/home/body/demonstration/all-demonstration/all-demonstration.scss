@@ -20,8 +20,12 @@ td:last-of-type {
   text-align: center;
 }
 
+tbody > tr:nth-of-type(odd) {
+  background-color: rgb(31, 38, 46);
+}
+
 tbody > tr:nth-of-type(even) {
-  background-color: rgb(237 238 242);
+  background-color: rgb(40, 47, 56);
 }
 
 tfoot th {

@@ -87,6 +87,9 @@ export interface IDemonstration {
   geometry: IGeometry
   createdAt: string
   updatedAt: string
+  eventEquipments : IEquipmentPlacement[]
+  eventTeams : ITeam[]
+  eventIps : IPointOfInterest[]
 }
 
 export interface ITeam {

@@ -8,9 +8,10 @@ import { IDemonstration } from '@interfaces/response-types'
 export class DemonstrationService {
   apiService = inject(ApiService)
 
-  async getAllDemonstration(): Promise<IDemonstration[]> {
+  async getAllDemonstration(filters?: any): Promise<IDemonstration[]> {
     return new Promise<IDemonstration[]>((resolve, reject) => {
-      this.apiService.get<IDemonstration[]>('event').subscribe({
+      const options = { params: filters };
+      this.apiService.get<IDemonstration[]>('event', options).subscribe({
         next: response => {
           if (response.success && response.data !== null) {
             resolve(response.data)

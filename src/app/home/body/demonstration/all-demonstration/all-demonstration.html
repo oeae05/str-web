@@ -1,3 +1,5 @@
+<app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
+
 <table>
   <thead>
   <tr>
@@ -12,9 +14,9 @@
 
     @for (demonstration of demonstrations; track demonstration.id) {
       <tr>
-        <td>{{ demonstration.startDate }}</td>
+        <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }}</td>
         <td>{{ demonstration.title }}</td>
-        <td>{{ demonstration.startDate }}</td>
+        <td>{{ demonstration.startDate | date: 'HH:mm' }}</td>
         <td>{{ demonstration.eventRoute[0] }}</td>
       </tr>
     }
