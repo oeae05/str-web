@@ -17,6 +17,7 @@ export class Authentication implements OnInit {
   router = inject(Router)
   authService = inject(AuthService)
   adminExist = ''
+  confirmPassword = '';
 
   async ngOnInit() {
     const admin = await this.authService.isAdminExist()
@@ -27,6 +28,12 @@ export class Authentication implements OnInit {
   onSubmit() {
     if (this.password && this.password.length > 8) {
       if (this.adminExist === 'false') {
+
+        if (this.password !== this.confirmPassword) {
+          toast.error('Les mots de passe ne correspondent pas.')
+          return
+        }
+
         this.authService.signup(this.username, this.password).subscribe(response => {
           if (response.error) {
             toast.error(`Création du compte échouée, veuillez réessayer.`)

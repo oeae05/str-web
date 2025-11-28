@@ -12,6 +12,10 @@
       <lucide-icon [img]="QrCodeIcon" class="QrCodeIcon"></lucide-icon>
       QR Code
     </button>
+    <button class="btn-nav important" (click)="doDisconnect()">
+      <lucide-icon [img]="DoorIcon" class="DoorIcon"></lucide-icon>
+      Déconnexion
+    </button>
   </nav>
 
   @if (isModalOpen) {
