@@ -19,7 +19,3 @@ build:
 
 deploy:
   extends: .deploy-template
-  before_script:
-      - mkdir -p src/environments
-      - echo "API_URL=$API_URL"
-      - 'echo "export const environment = { production: true, apiUrl: \"$API_URL\", JWT_SECRET: \"$JWT_SECRET\" };" > src/environments/environment.prod.ts'

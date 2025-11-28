@@ -3,9 +3,9 @@
     nginx:
       build:
         context: .
+        args:
+          API_URL: "${API_URL}"
+          JWT_SECRET: "${JWT_SECRET}"
         dockerfile: Dockerfile.prod
-      environment:
-        - API_URL=${API_URL}
-        - JWT_SECRET=${JWT_SECRET}
       ports:
         - "80:80"
