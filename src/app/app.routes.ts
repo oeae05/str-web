@@ -5,6 +5,7 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
 import { Authentication } from '@app/authentication/authentication'
 import { AuthGuard } from '@services/Interceptors/auth-interceptor'
 import { TeamsTab } from '@app/home/body/teams/teams-tab'
+import { AllDemonstration } from '@app/home/body/demonstration/all-demonstration/all-demonstration'
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -17,10 +18,11 @@ export const routes: Routes = [
     canActivateChild: [AuthGuard],
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
+      { path: 'demonstration', component: AllDemonstration, title: 'Manifestation - StrasTaRoute' },
       {
-        path: 'demonstration',
+        path: 'demonstration/:id',
         component: DemonstrationTab,
-        title: 'Manifestation - StrasTaRoute',
+        title: 'Détail d une manifestation - StrasTaRoute',
         children: [
           {
             path: 'equipment',
@@ -29,12 +31,12 @@ export const routes: Routes = [
           },
         ],
       },
-      {
-        path: 'teams',
-        component: TeamsTab,
-        title: 'Équipes - StrasTaRoute',
-      },
     ],
+  },
+  {
+    path: 'teams',
+    component: TeamsTab,
+    title: 'Équipes - StrasTaRoute',
   },
   { path: '**', redirectTo: 'home' },
 ]

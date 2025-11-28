@@ -74,3 +74,33 @@ export interface IUser {
 export interface IAuthResponse {
   access_token: string
 }
+export interface IGeometry {
+  coordinates: number[][]
+}
+export interface IDemonstration {
+  id: number
+  startDate: string
+  endDate: string
+  title: string
+  description: string
+  eventRoute: string[]
+  geometry: IGeometry
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ITeam {
+  id: number
+  name: number
+  createdAt: string
+  updatedAt: string
+  members: ITeamMember[]
+}
+
+export interface ITeamMember {
+  id: number
+  firstName: string
+  lastName: string
+  createdAt: string
+  updatedAt: string
+}
