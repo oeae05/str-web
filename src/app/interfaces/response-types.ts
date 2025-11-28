@@ -1,9 +1,25 @@
-// typescript
-export interface APIResponse<T> {
+export interface ApiRequestOptions {
+  params?: Record<string, unknown>
+  body?: unknown
+  headers?: Record<string, string>
+}
+
+export interface ApiResponse<T> {
   success: boolean
   status: number
   data: T | null
-  error?: unknown
+  error?: IError
+}
+
+export interface IError {
+  message: string
+  statusCode: number
+  error?: string
+}
+
+export interface IMe {
+  success: boolean
+  data: boolean
 }
 
 export interface IQrCode {
@@ -22,13 +38,17 @@ export interface IEquipment {
 
 export interface IPointOfInterest {
   id: number
-  latitude: number
-  longitude: number
+  coordinates: ICoordinates
   comment: string
   images: string[]
   createdAt: string
   updatedAt: string
   equipmentPlacements?: IEquipmentPlacement[]
+}
+
+export interface ICoordinates {
+  latitude: number
+  longitude: number
 }
 
 export interface IEquipmentPlacement {

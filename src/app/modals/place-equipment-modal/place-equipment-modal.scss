@@ -1,0 +1,233 @@
+@use '../../../globalVariables' as *;
+@use 'sass:color';
+
+.equipment-content {
+  position: fixed;
+  z-index: 5000;
+  color: $text-color-light;
+  background-color: $secondary-color;
+  border-radius: $border-radius;
+  box-shadow: $box-shadow;
+  margin-top: $medium-spacing;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 20px 20px;
+  font-family: $font-family;
+
+  h2 {
+    font-size: 1.1rem;
+    margin-bottom: $small-spacing;
+  }
+
+  h3 {
+    font-size: 1rem;
+    margin-bottom: $small-spacing;
+  }
+
+  p {
+    margin: $small-spacing 0;
+  }
+
+  .poi-select {
+    margin-top: $medium-spacing;
+    margin-bottom: $small-spacing;
+    display: flex;
+    flex-direction: column;
+    gap: $small-spacing;
+    border-radius: $border-radius;
+    background-color: $secondary-color;
+    color: $text-color-light;
+    font-size: $font-size-small;
+
+    .poi-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: $small-spacing;
+      padding: 5px;
+      color: $text-color-light;
+      &:hover {
+        background-color: color.adjust($accent-color, $lightness: -20%);
+      }
+    }
+  }
+
+  .dropdown {
+    background: $secondary-color;
+    color: $text-color-light;
+    padding: 10px;
+    border-radius: $border-radius;
+    cursor: pointer;
+    box-shadow: $box-shadow;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    top: $large-spacing;
+  }
+
+  .arrow {
+    font-size: 0.8em;
+  }
+
+  .dropdown-panel {
+    z-index: 20;
+    background: $secondary-color;
+    box-shadow: $box-shadow;
+    width: 100%;
+    border-radius: $border-radius;
+    margin-top: 5px;
+    max-height: 250px;
+    overflow-y: auto;
+    padding: 10px;
+  }
+
+  .dropdown-item {
+    padding: 5px 0;
+
+    .equipment-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+
+      .equipment-icon {
+        width: 30px;
+        height: 30px;
+      }
+
+      .equipment-name {
+        flex-grow: 1;
+        font-family: $font-family;
+        font-size: $font-size-small;
+      }
+
+      .equipment-qty {
+        text-align: center;
+        height: 20px;
+        width: 4rem;
+        padding: 2px;
+        border-radius: $border-radius;
+        border: 1px solid $text-color-light;
+        background: $secondary-color;
+        color: $text-color-light;
+        font-family: $font-family;
+        font-size: $font-size-small;
+      }
+    }
+  }
+
+  .equipment-list {
+    margin-top: $medium-spacing;
+    margin-bottom: $small-spacing;
+    display: flex;
+    flex-direction: column;
+    gap: $small-spacing;
+
+    .equipment-item {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: $small-spacing;
+    }
+  }
+
+  .btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 1rem;
+    padding: 0.5rem 1rem;
+    border: none;
+    border-radius: $border-radius;
+    background-color: $accent-color;
+    color: $text-color-dark;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+    transition: background-color 0.3s;
+
+    &:hover {
+      background-color: color.adjust($accent-color, $lightness: -10%);
+    }
+  }
+  .modal-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: $text-color-light;
+    cursor: pointer;
+
+    &:hover {
+      color: color.adjust($text-color-light, $lightness: -20%);
+    }
+  }
+}
+
+.scale-in-left {
+  animation: scale-in-left 1s ease-out both;
+}
+
+@keyframes scale-in-left {
+  0% {
+    transform: scale(0);
+    transform-origin: 0 50%;
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    transform-origin: 0 50%;
+    opacity: 1;
+  }
+}
+
+@media screen and (max-width: 1920px) {
+  .equipment-content {
+    p {
+    }
+
+    .poi-select {
+      .poi-item {
+        &:hover {
+        }
+      }
+    }
+
+    .equipment-list {
+      .equipment-item {
+      }
+    }
+
+    .btn {
+      &:hover {
+      }
+    }
+  }
+}
+
+@media screen and (max-width: 1440px) {
+  .equipment-content {
+    p {
+    }
+
+    .poi-select {
+      .poi-item {
+        &:hover {
+        }
+      }
+    }
+
+    .equipment-list {
+      .equipment-item {
+      }
+    }
+
+    .btn {
+      &:hover {
+      }
+    }
+  }
+}

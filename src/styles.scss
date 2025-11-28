@@ -1,15 +1,16 @@
 @use '@angular/material' as mat;
 @use 'globalVariables' as *;
 
+@use 'app/styles/custom/poi';
 @use 'app/styles/custom/icons';
 @use 'app/styles/custom/checkbox';
 @use 'app/styles/custom/searchBar';
-@use 'app/components/header/header';
-@use 'app/pages/authentication/authentication';
+@use 'app/home/header/header';
+@use 'app/authentication/authentication';
 @use 'app/app';
-@use 'app/components/Modals/sync-modal/sync-modal';
-@use 'app/components/Home/demonstration-tab/demonstration-tab';
-@use 'app/components/Home/demonstration-drawer/demonstration-drawer';
+@use 'app/modals/sync-modal/sync-modal';
+@use 'app/home/body/demonstration/demonstration-tab';
+@use 'app/home/body/demonstration/sidebar/demonstration-drawer';
 
 /* -------------------------------- */
 /*        index.html styles         */
@@ -29,7 +30,6 @@ body {
   align-items: center;
   justify-content: center;
   width: 9rem;
-  height: 4.6rem;
   border: none;
   font-family: $font-family;
   font-weight: $font-weight-bold;
