@@ -2,7 +2,8 @@ import { Component, AfterViewInit, Input, OnChanges, SimpleChanges, inject, OnDe
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 import { MapService } from '@services/map/map.service'
-import { environment } from '@env/environment'
+import {IPointOfInterest} from '@interfaces/response-types';
+import { environment } from '@env/environment';
 
 @Component({
   selector: 'app-local-map',
