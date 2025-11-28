@@ -21,7 +21,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
   @Input() poiList: IPointOfInterest[] = []
   private map!: L.Map
-  private vectorLayer!: L.VectorGrid
+  private vectorLayer!: L.Layer
   private mapService = inject(MapService)
 
   LAT_MIN = 48.45
@@ -75,6 +75,14 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private createVectorLayer(): void {
     const styleFunc = this.createStyleFunction()
 
+    const vectorGridFactory = L.vectorGrid
+    if (!vectorGridFactory || typeof vectorGridFactory.protobuf !== 'function') {
+      this.vectorLayer = L.layerGroup()
+      this.vectorLayer.addTo(this.map)
+      setTimeout(() => this.map.invalidateSize(), 100)
+      return
+   }
+
     const vectorTileOptions = {
       vectorTileLayerStyles: {
         transportation: styleFunc,
@@ -101,7 +109,8 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       buffer: 200, // Buffer to render vector tiles outside the viewport
     }
 
-    this.vectorLayer = L.vectorGrid.protobuf(
+    //this.vectorLayer = L.vectorGrid.protobuf(
+    this.vectorLayer = vectorGridFactory.protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
     )
@@ -113,7 +122,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initMap(): void {
-    console.log('initMap called')
     this.map = L.map('map', {
       center: [48.5734, 7.7521],
       zoom: 12,
