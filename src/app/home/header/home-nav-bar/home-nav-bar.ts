@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core'
 import { RouterLink, RouterLinkActive } from '@angular/router'
-import { LucideAngularModule, Map, Users, XIcon, QrCodeIcon } from 'lucide-angular'
+import { LucideAngularModule, Map, Users, XIcon, QrCodeIcon, DoorOpen } from 'lucide-angular'
 import { ApiService } from '@services/API/api'
 import { ApiResponse, IQrCode } from '@interfaces/response-types'
 
@@ -18,6 +18,7 @@ export class HomeNavBar {
 
   readonly XIcon = XIcon
   readonly QrCodeIcon = QrCodeIcon
+  readonly DoorIcon = DoorOpen
 
   private api = inject(ApiService)
 
@@ -46,5 +47,10 @@ export class HomeNavBar {
 
   closeModal() {
     this.isModalOpen = false
+  }
+
+  doDisconnect() {
+    localStorage.removeItem('access_token')
+    window.location.reload()
   }
 }
