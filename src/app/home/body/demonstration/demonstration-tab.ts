@@ -59,8 +59,7 @@ export class DemonstrationTab implements OnInit {
     try {
       const simple: IPointOfInterest[] = pois.map(p => ({
         id: p.id,
-        latitude: p.latitude,
-        longitude: p.longitude,
+        coordinates: p.coordinates,
         comment: p.comment,
         images: p.images,
         createdAt: p.createdAt,

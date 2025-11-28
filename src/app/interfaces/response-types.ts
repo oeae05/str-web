@@ -38,13 +38,17 @@ export interface IEquipment {
 
 export interface IPointOfInterest {
   id: number
-  latitude: number
-  longitude: number
+  coordinates: ICoordinates
   comment: string
   images: string[]
   createdAt: string
   updatedAt: string
   equipmentPlacements?: IEquipmentPlacement[]
+}
+
+export interface ICoordinates {
+  latitude: number
+  longitude: number
 }
 
 export interface IEquipmentPlacement {
