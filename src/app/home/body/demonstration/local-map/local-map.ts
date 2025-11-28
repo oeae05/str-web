@@ -100,6 +100,10 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         water: () => ({ stroke: false, fill: false }),
         water_name: () => ({ stroke: false, fill: false }),
         waterway: () => ({ stroke: false, fill: false }),
+        mountain_peak: () => ({ stroke: false, fill: false }),
+        boundary: () => ({ stroke: false, fill: false }),
+        aerodrome_label: () => ({ stroke: false, fill: false }),
+
       },
       minZoom: 12,
       maxZoom: 18,
