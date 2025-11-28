@@ -1,16 +1,16 @@
-import { TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing'
 
-import { Demonstration } from './demonstration';
+import { Demonstration } from './demonstration'
 
 describe('Demonstration', () => {
-  let service: Demonstration;
+  let service: Demonstration
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Demonstration);
-  });
+    TestBed.configureTestingModule({})
+    service = TestBed.inject(Demonstration)
+  })
 
   it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-});
+    expect(service).toBeTruthy()
+  })
+})

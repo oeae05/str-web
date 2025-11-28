@@ -88,3 +88,19 @@ export interface IDemonstration {
   createdAt: string
   updatedAt: string
 }
+
+export interface ITeam {
+  id: number
+  name: number
+  createdAt: string
+  updatedAt: string
+  members: ITeamMember[]
+}
+
+export interface ITeamMember {
+  id: number
+  firstName: string
+  lastName: string
+  createdAt: string
+  updatedAt: string
+}

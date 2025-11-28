@@ -1,8 +1,16 @@
-import { Component, AfterViewInit, Input, OnChanges, SimpleChanges, inject, OnDestroy } from '@angular/core'
+import {
+  Component,
+  AfterViewInit,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  inject,
+  OnDestroy,
+} from '@angular/core'
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 import { MapService } from '@services/map/map.service'
-import {IPointOfInterest} from '@interfaces/response-types';
+import { IPointOfInterest } from '@interfaces/response-types'
 
 @Component({
   selector: 'app-local-map',
@@ -105,7 +113,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   }
 
   private initMap(): void {
-    console.log("initMap called")
+    console.log('initMap called')
     this.map = L.map('map', {
       center: [48.5734, 7.7521],
       zoom: 12,

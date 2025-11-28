@@ -1,28 +1,28 @@
-import { Injectable,inject } from '@angular/core';
-import {ApiService} from '@services/API/api';
-import {IDemonstration} from '@interfaces/response-types';
+import { Injectable, inject } from '@angular/core'
+import { ApiService } from '@services/API/api'
+import { IDemonstration } from '@interfaces/response-types'
 
 @Injectable({
   providedIn: 'root',
 })
-export class Demonstration {
+export class DemonstrationService {
   apiService = inject(ApiService)
 
   async getAllDemonstration(): Promise<IDemonstration[]> {
     return new Promise<IDemonstration[]>((resolve, reject) => {
       this.apiService.get<IDemonstration[]>('event').subscribe({
-        next: (response) => {
+        next: response => {
           if (response.success && response.data !== null) {
-            resolve(response.data);
+            resolve(response.data)
           } else {
-            reject('Failed to fetch demonstrations.');
+            reject('Failed to fetch demonstrations.')
           }
         },
-        error: (err) => {
-          reject(err);
+        error: err => {
+          reject(err)
         },
-      });
-    });
+      })
+    })
   }
 
   /*{
@@ -41,7 +41,7 @@ export class Demonstration {
     { "latitude": 48.5894, "longitude": 7.7571 }
   ]
 }*/
-  async addDemonstration(demonstrationId: number): Promise<IDemonstration> {
+  async addDemonstration(demonstration: IDemonstration): Promise<IDemonstration> {
     return new Promise<IDemonstration>((resolve, reject) => {
       const options = {
         body: demonstration,
@@ -49,38 +49,36 @@ export class Demonstration {
         headers: {
           'Content-Type': 'application/json',
         },
-      };
+      }
       this.apiService.post<IDemonstration>('event', options).subscribe({
-        next: (response) => {
+        next: response => {
           if (response.success && response.data !== null) {
-            resolve(response.data);
+            resolve(response.data)
           } else {
-            reject('Failed to add demonstration.');
+            reject('Failed to add demonstration.')
           }
         },
-        error: (err) => {
-          reject(err);
+        error: err => {
+          reject(err)
         },
-      });
-    });
+      })
+    })
   }
 
   async deleateDemonstration(demonstrationId: number): Promise<boolean> {
     return new Promise<boolean>((resolve, reject) => {
       this.apiService.get<boolean>(`event/${demonstrationId}`).subscribe({
-        next: (response) => {
+        next: response => {
           if (response.success && response.data !== null) {
-            resolve(response.data);
+            resolve(response.data)
           } else {
-            reject('Failed to delete demonstration.');
+            reject('Failed to delete demonstration.')
           }
         },
-        error: (err) => {
-          reject(err);
+        error: err => {
+          reject(err)
         },
-      });
-    });
+      })
+    })
   }
-
-  
 }
