@@ -6,6 +6,8 @@ import { Authentication } from '@app/authentication/authentication'
 import { AuthGuard } from '@services/Interceptors/auth-interceptor'
 import { TeamsTab } from '@app/home/body/teams/teams-tab'
 import { AllDemonstration } from '@app/home/body/demonstration/all-demonstration/all-demonstration'
+import {EmployeeManagement} from '@app/home/body/teams/employee-management/employee-management';
+import {TeamManagement} from '@app/home/body/teams/team-management/team-management';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -31,12 +33,17 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'teams',
+        component: TeamsTab,
+        title: 'Équipes - StrasTaRoute',
+        children: [
+          {path: '', redirectTo: 'employees', pathMatch: 'full'},
+          {path: 'employees', component: EmployeeManagement, title: 'Gestion des employés - StrasTaRoute'},
+          {path: 'teams', component: TeamManagement, title: 'Gestion des équipes - StrasTaRoute'},
+        ],
+      },
     ],
-  },
-  {
-    path: 'teams',
-    component: TeamsTab,
-    title: 'Équipes - StrasTaRoute',
   },
   { path: '**', redirectTo: 'home' },
 ]

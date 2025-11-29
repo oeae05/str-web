@@ -1,0 +1,82 @@
+  <div class="tab-title">
+    <h1>Gestion des employés</h1>
+  </div>
+  <div class="tab-content">
+    <div class="create-employee">
+      <h3>Créer un nouveau personnel</h3>
+      <div class="input-field">
+        <label for="firstname">Prénom</label>
+        <input type="text" name="firstname" placeholder="Prénom" />
+      </div>
+      <div class="input-field">
+        <label for="lastname">Nom de famille</label>
+        <input type="text" name="lastname" placeholder="Nom de famille" />
+      </div>
+      <div class="form-btn">
+        <button class="btn-cancel" (click)="cancelCreateEmployee()">
+          <lucide-icon [name]="DeleteIcon" > </lucide-icon>
+          Effacer
+        </button>
+        <button class="btn-add" (click)="createEmployee()">
+          <lucide-icon [name]="PlusIcon" > </lucide-icon>
+          Ajouter
+        </button>
+      </div>
+    </div>
+
+    <div class="list-employees">
+
+      <div class="tool-bar">
+        <div class="btn-tool-bar">
+          <button>
+            <lucide-icon [name]="ListIcon" ></lucide-icon>
+            Vue Liste
+          </button>
+          <button>
+            <lucide-icon [name]="GraphIcon" ></lucide-icon>
+            Vue Graphe
+          </button>
+        </div>
+
+        <div class="search-tool">
+          <lucide-icon [name]="SearchIcon" ></lucide-icon>
+          <input class="employee-search" type="text" placeholder="Rechercher un employé..." (input)="onSearch($event)" />
+        </div>
+      </div>
+
+      <div class="list-display">
+        @for (employee of employees; track employee.id) {
+
+          <div class="employee-card">
+
+            <div class="employee-info">
+
+              <div class="employee-name">
+                <lucide-icon class="employee-avatar" [name]="UserIcon" ></lucide-icon>
+                <p>{{ employee.firstname }} {{ employee.lastname }}</p>
+              </div>
+
+              <div class="employee-projects">
+                <lucide-icon class="folder-icon" [name]="FolderIcon" size="20" ></lucide-icon>
+                <p>5 Projets</p>
+              </div>
+
+            </div>
+
+            <div class="employee-actions">
+              <button class="btn-edit" (click)="editEmployee(employee)">
+                <lucide-icon [name]="EditIcon"></lucide-icon>
+                Éditer
+              </button>
+              <button class="btn-delete" (click)="deleteEmployee(employee)">
+                <lucide-icon [name]="TrashIcon"></lucide-icon>
+                Supprimer
+              </button>
+            </div>
+
+          </div>
+        }
+      </div>
+
+    </div>
+  </div>

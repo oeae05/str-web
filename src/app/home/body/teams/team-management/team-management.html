@@ -1,0 +1,115 @@
+<div class="tab-title">
+  <h1>Gestion des équipes</h1>
+</div>
+<div class="tab-content">
+  <div class="create-team">
+    <h3>Créer une nouvelle équipe</h3>
+    <div class="input-field">
+      <label for="team-name">Nom de l'équipe</label>
+      <input type="text" name="team-name" placeholder="Nom de l'équipe" />
+    </div>
+    <div class="input-field">
+      <label for="team-member">Membres</label>
+      <div class="member-select">
+        <div
+          class="dropdown"
+          tabindex="0"
+          role="button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="dropdownOpen"
+          (click)="toggleDropdown()"
+          (keydown.enter)="toggleDropdown()"
+          (keydown.space)="$event.preventDefault(); toggleDropdown()"
+        >
+          <span class="dropdown-label">
+            {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des membres' }}
+          </span>
+          @if (dropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
+          }
+        </div>
+        @if (dropdownOpen) {
+          <div class="dropdown-panel">
+            @for (member of allMembers; track member) {
+              <div class="dropdown-item">
+                <label>
+                  <input
+                    type="checkbox"
+                    [value]="member.id"
+                    [checked]="selectedMembers.includes(member.id)"
+                    (change)="toggleTeams(member.id)"
+                  />
+                  {{ member.firstname }} {{ member.lastname }}
+                </label>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="form-btn">
+      <button class="btn-cancel" (click)="cancelCreateTeam()">
+        <lucide-icon [name]="DeleteIcon" > </lucide-icon>
+        Effacer
+      </button>
+      <button class="btn-add" (click)="createTeam()">
+        <lucide-icon [name]="PlusIcon" > </lucide-icon>
+        Ajouter
+      </button>
+    </div>
+  </div>
+
+  <div class="list-teams">
+
+    <div class="tool-bar">
+      <div class="btn-tool-bar">
+        <button>
+          <lucide-icon [name]="ListIcon" ></lucide-icon>
+          Vue Liste
+        </button>
+      </div>
+
+      <div class="search-tool">
+        <lucide-icon [name]="SearchIcon" ></lucide-icon>
+        <input class="team-search" type="text" placeholder="Rechercher une équipe..." (input)="onSearch($event)" />
+      </div>
+    </div>
+
+    <div class="list-display">
+      @for (team of teamList; track team.id) {
+
+        <div class="team-card">
+
+          <div class="team-info">
+
+            <div class="team-name">
+              <lucide-icon class="team-avatar" [name]="UserIcon" ></lucide-icon>
+              <p>{{ team.name }}</p>
+            </div>
+
+            <div class="team-members">
+              <lucide-icon class="folder-icon" [name]="FolderIcon" size="20" ></lucide-icon>
+              <p>5 Membres</p>
+            </div>
+
+          </div>
+
+          <div class="team-actions">
+            <button class="btn-edit" (click)="editTeam(team)">
+              <lucide-icon [name]="EditIcon"></lucide-icon>
+              Éditer
+            </button>
+            <button class="btn-delete" (click)="deleteTeam(team)">
+              <lucide-icon [name]="TrashIcon"></lucide-icon>
+              Supprimer
+            </button>
+          </div>
+
+        </div>
+      }
+    </div>
+
+  </div>
+</div>
