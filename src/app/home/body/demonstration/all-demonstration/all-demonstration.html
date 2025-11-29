@@ -22,3 +22,41 @@
     }
   </tbody>
 </table>
+
+<button (click)="showModal = true">Ouvrir modal</button>
+
+@if (showModal) {
+  <div class="backdrop" (click)="showModal = false"></div>
+
+  <div class="modal">
+    <form (ngSubmit)="addDemonstration()">
+      <div>
+        <label for="nom">Nom</label>
+        <input type="text" id="nom" name="nom" [(ngModel)]="newDemonstration.title">
+      </div>
+      <div>
+        <label for="description">Description</label>
+        <textarea id="description" name="description" [(ngModel)]="newDemonstration.description"></textarea>
+      </div>
+      <div>
+        <label for="date-debut">Date de début</label>
+        <input type="date" id="date-debut" name="date-debut" [(ngModel)]="newDemonstration.startDate">
+      </div>
+      <div>
+        <label for="date-fin">Date de fin</label>
+        <input type="date" id="date-fin" name="date-fin" [(ngModel)]="newDemonstration.endDate">
+      </div>
+      <div>
+        <label for="horaire-debut">Horaire de début</label>
+        <input type="time" id="horaire-debut" name="horaire-debut" [(ngModel)]="newDemonstration.startTime">
+      </div>
+      <div>
+        <label for="horaire-fin">Horaire de fin</label>
+        <input type="time" id="horaire-fin" name="horaire-fin" [(ngModel)]="newDemonstration.endTime">
+      </div>
+      <button type="submit">Ajouter</button>
+    </form>
+
+    <button (click)="showModal = false">Fermer</button>
+  </div>
+}

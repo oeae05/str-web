@@ -35,3 +35,35 @@ tfoot th {
 tfoot td {
   font-weight: bold;
 }
+
+
+/* Modal */
+
+/* Fond sombre */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 900;
+}
+
+/* Fenêtre modale centrée */
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+
+  width: 90%;          /* mobile */
+  max-width: 500px;    /* taille max */
+  max-height: 80vh;    /* si trop haute */
+  overflow-y: auto;
+
+  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  z-index: 1000;
+}
+

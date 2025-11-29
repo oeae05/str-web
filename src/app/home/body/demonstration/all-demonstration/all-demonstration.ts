@@ -4,11 +4,12 @@ import { OnInit, inject } from '@angular/core'
 import { DemonstrationService } from '@services/Demonstration/demonstration'
 import { CommonModule } from '@angular/common'
 import { DemonstrationFilter } from './demonstration-filter/demonstration-filter'
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-all-demonstration',
   standalone: true,
-  imports: [CommonModule, DemonstrationFilter],
+  imports: [CommonModule, DemonstrationFilter, FormsModule],
   templateUrl: './all-demonstration.html',
   styleUrl: './all-demonstration.scss',
 })
@@ -17,12 +18,40 @@ export class AllDemonstration implements OnInit {
   demonstrations: IDemonstration[] = []
   //all
   private allDemonstrations: IDemonstration[] = []
-
+  showModal = false;
   demonstationService = inject(DemonstrationService)
+
+  newDemonstration = {
+    title: '',
+    description: '',
+    startDate: '',
+    endDate: '',
+    startTime: '',
+    endTime: ''
+  };
 
   async ngOnInit() {
       this.allDemonstrations = await this.demonstationService.getAllDemonstration();
       this.demonstrations = this.allDemonstrations;
+  }
+
+  async addDemonstration() {
+    const newDemo: Partial<IDemonstration> = {
+      title: this.newDemonstration.title,
+      description: this.newDemonstration.description,
+      startDate: new Date(`${this.newDemonstration.startDate}T${this.newDemonstration.startTime}`).toISOString(),
+      endDate: new Date(`${this.newDemonstration.endDate}T${this.newDemonstration.endTime}`).toISOString(),
+      teams: []
+    };
+
+    try {
+      const addedDemonstration = await this.demonstationService.addDemonstration(newDemo as IDemonstration);
+      this.allDemonstrations.push(addedDemonstration);
+      this.demonstrations = this.allDemonstrations;
+      this.showModal = false;
+    } catch (error) {
+      console.error('Failed to add demonstration:', error);
+    }
   }
 
 

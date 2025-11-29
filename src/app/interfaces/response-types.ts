@@ -88,7 +88,7 @@ export interface IDemonstration {
   createdAt: string
   updatedAt: string
   eventEquipments : IEquipmentPlacement[]
-  eventTeams : ITeam[]
+  teams : ITeam[]
   eventIps : IPointOfInterest[]
 }
 
