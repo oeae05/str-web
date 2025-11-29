@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common'
 import { DemonstrationFilter } from './demonstration-filter/demonstration-filter'
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
 
 @Component({
   selector: 'app-all-demonstration',
@@ -62,7 +63,7 @@ export class AllDemonstration implements OnInit {
   }
 
 
-  onFilterChanged(filters: any) {
+  onFilterChanged(filters: IDemonstrationFilter) {
 
     let filteredData = this.allDemonstrations;
 

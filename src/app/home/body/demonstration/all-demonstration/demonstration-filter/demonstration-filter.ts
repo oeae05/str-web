@@ -3,6 +3,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import {FileText, LucideAngularModule} from 'lucide-angular';
 import {plusIcon} from '@cds/core/icon';
+import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
 @Component({
   selector: 'app-demonstration-filter',
   standalone: true,
@@ -15,7 +16,7 @@ import {plusIcon} from '@cds/core/icon';
   styleUrl: './demonstration-filter.scss',
 })
 export class DemonstrationFilter {
-  @Output() filterChanged = new EventEmitter<any>();
+  @Output() filterChanged = new EventEmitter<IDemonstrationFilter>();
   fb = inject(FormBuilder)
 
   filterForm = this.fb.group({

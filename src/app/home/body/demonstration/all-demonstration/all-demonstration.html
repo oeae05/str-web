@@ -25,7 +25,7 @@
         </thead>
         <tbody>
           @for (demonstration of demonstrations; track demonstration.id) {
-            <tr (click)="goToDemonstration(demonstration.id)">
+            <tr role="button" tabindex="0" (click)="goToDemonstration(demonstration.id)" (keydown.enter)="goToDemonstration(demonstration.id)">
               <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }}</td>
               <td>{{ demonstration.title }}</td>
               <td>{{ demonstration.startDate | date: 'HH:mm' }}</td>
@@ -39,7 +39,7 @@
 </div>
 
 @if (showModal) {
-  <div class="backdrop" (click)="showModal = false"></div>
+  <div class="backdrop" role="button" tabindex="0" (click)="showModal = false" (keydown.escape)="showModal = false"></div>
 
   <div class="modal">
     <form (ngSubmit)="addDemonstration()">
