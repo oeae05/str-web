@@ -34,13 +34,10 @@ export interface IEquipment {
   width: number
   height: number
   image: string
-  createdAt: string
-  updatedAt: string
 }
 
 export interface IPointOfInterest {
   id: number
-  address: string
   coordinates: ICoordinates
   comment: string
   images: string[]
@@ -80,7 +77,6 @@ export interface IAuthResponse {
 export interface IGeometry {
   coordinates: number[][]
 }
-
 export interface IDemonstration {
   id: number
   startDate: string
@@ -91,47 +87,23 @@ export interface IDemonstration {
   geometry: IGeometry
   createdAt: string
   updatedAt: string
-  eventEquipments: IEventEquipment[]
-  eventIps: IEventIp[]
-  teams: ITeam[]
-}
-
-export interface IEventEquipment {
-  id: number
-  eventId: number
-  equipmentId: number
-  createdAt: string
-  updatedAt: string
-  equipment: IEquipment
-}
-
-export interface IEventIp {
-  id: number
-  eventId: number
-  interestPointId: number
-  createdAt: string
-  updatedAt: string
-  interestPoint: IPointOfInterest
+  eventEquipments : IEquipmentPlacement[]
+  eventTeams : ITeam[]
+  eventIps : IPointOfInterest[]
 }
 
 export interface ITeam {
   id: number
-  name: string
-  eventId: number
+  name: number
   createdAt: string
   updatedAt: string
-  members: IMember[]
+  members: ITeamMember[]
 }
 
-export interface IMember {
+export interface ITeamMember {
   id: number
-  memberId: number
-  teamId: number
-  member: {
-    id: number
-    firstName: string
-    lastName: string
-    createdAt: string
-    updatedAt: string
-  }
+  firstName: string
+  lastName: string
+  createdAt: string
+  updatedAt: string
 }
