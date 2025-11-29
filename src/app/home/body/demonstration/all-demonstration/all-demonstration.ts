@@ -5,6 +5,7 @@ import { DemonstrationService } from '@services/Demonstration/demonstration'
 import { CommonModule } from '@angular/common'
 import { DemonstrationFilter } from './demonstration-filter/demonstration-filter'
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-all-demonstration',
@@ -20,6 +21,7 @@ export class AllDemonstration implements OnInit {
   private allDemonstrations: IDemonstration[] = []
   showModal = false;
   demonstationService = inject(DemonstrationService)
+  private router = inject(Router);
 
   newDemonstration = {
     title: '',
@@ -49,9 +51,14 @@ export class AllDemonstration implements OnInit {
       this.allDemonstrations.push(addedDemonstration);
       this.demonstrations = this.allDemonstrations;
       this.showModal = false;
+      this.router.navigate(['/home/demonstration', addedDemonstration.id]);
     } catch (error) {
       console.error('Failed to add demonstration:', error);
     }
+  }
+
+  goToDemonstration(id: number) {
+    this.router.navigate(['/home/demonstration', id]);
   }
 
 
