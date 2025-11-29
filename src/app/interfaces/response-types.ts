@@ -62,15 +62,6 @@ export interface IEquipmentPlacement {
   updatedAt: string
 }
 
-export interface IUser {
-  id: number
-  username: string
-  email: string
-  role: 'admin' | 'user'
-  createdAt: string
-  updatedAt: string
-}
-
 export interface IAuthResponse {
   access_token: string
 }
@@ -91,7 +82,7 @@ export interface IDemonstration {
 
 export interface ITeam {
   id: number
-  name: number
+  name: string
   createdAt: string
   updatedAt: string
   members: ITeamMember[]
@@ -99,8 +90,8 @@ export interface ITeam {
 
 export interface ITeamMember {
   id: number
-  firstName: string
-  lastName: string
+  firstname: string
+  lastname: string
   createdAt: string
   updatedAt: string
 }

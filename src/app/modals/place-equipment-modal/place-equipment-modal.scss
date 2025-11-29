@@ -6,7 +6,7 @@
   z-index: 5000;
   color: $text-color-light;
   background-color: $secondary-color;
-  border-radius: $border-radius;
+  border-radius: $border-radius-small;
   box-shadow: $box-shadow;
   margin-top: $medium-spacing;
   display: flex;
@@ -34,7 +34,7 @@
     display: flex;
     flex-direction: column;
     gap: $small-spacing;
-    border-radius: $border-radius;
+    border-radius: $border-radius-small;
     background-color: $secondary-color;
     color: $text-color-light;
     font-size: $font-size-small;
@@ -56,7 +56,7 @@
     background: $secondary-color;
     color: $text-color-light;
     padding: 10px;
-    border-radius: $border-radius;
+    border-radius: $border-radius-small;
     cursor: pointer;
     box-shadow: $box-shadow;
     display: flex;
@@ -74,7 +74,7 @@
     background: $secondary-color;
     box-shadow: $box-shadow;
     width: 100%;
-    border-radius: $border-radius;
+    border-radius: $border-radius-small;
     margin-top: 5px;
     max-height: 250px;
     overflow-y: auto;
@@ -107,7 +107,7 @@
         height: 20px;
         width: 4rem;
         padding: 2px;
-        border-radius: $border-radius;
+        border-radius: $border-radius-small;
         border: 1px solid $text-color-light;
         background: $secondary-color;
         color: $text-color-light;
@@ -139,7 +139,7 @@
     margin-top: 1rem;
     padding: 0.5rem 1rem;
     border: none;
-    border-radius: $border-radius;
+    border-radius: $border-radius-small;
     background-color: $accent-color;
     color: $text-color-dark;
     font-family: $font-family;
