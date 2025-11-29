@@ -1,29 +1,42 @@
-<app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
+<!-- `src/app/home/body/demonstration/all-demonstration/all-demonstration.html` -->
+<div class="all-demo-layout">
+  <aside class="filters">
+    <app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
+  </aside>
 
-<table>
-  <thead>
-  <tr>
-    <th scope="col">Date</th>
-    <th scope="col">Nom</th>
-    <th scope="col">Heure début</th>
-    <th scope="col">Lieu départ</th>
-    <th scope="col">Statut</th>
-  </tr>
-  </thead>
-  <tbody>
+  <section class="right-panel">
+    <div class="add-row">
+      <button class="add-btn" (click)="showModal = true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        Ajouter
+      </button>
+    </div>
 
-    @for (demonstration of demonstrations; track demonstration.id) {
-      <tr (click)="goToDemonstration(demonstration.id)">
-        <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }}</td>
-        <td>{{ demonstration.title }}</td>
-        <td>{{ demonstration.startDate | date: 'HH:mm' }}</td>
-        <td>{{ demonstration.eventRoute[0] }}</td>
-      </tr>
-    }
-  </tbody>
-</table>
-
-<button (click)="showModal = true">Ouvrir modal</button>
+    <div class="content">
+      <table>
+        <thead>
+        <tr>
+          <th scope="col">Date</th>
+          <th scope="col">Nom</th>
+          <th scope="col">Heure début</th>
+          <th scope="col">Lieu départ</th>
+          <th scope="col">Statut</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (demonstration of demonstrations; track demonstration.id) {
+            <tr (click)="goToDemonstration(demonstration.id)">
+              <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ demonstration.title }}</td>
+              <td>{{ demonstration.startDate | date: 'HH:mm' }}</td>
+              <td>{{ demonstration.eventRoute[0] }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 
 @if (showModal) {
   <div class="backdrop" (click)="showModal = false"></div>

@@ -1,4 +1,41 @@
-table {
+.all-demo-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 12px;
+}
+
+/* colonne filtre */
+.filters {
+  width: 280px; /* ajuster si besoin */
+}
+
+/* panneau droit contenant bouton + tableau */
+.right-panel {
+  flex: 1;
+}
+
+/* ligne du bouton Ajouter alignée à droite */
+.add-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgb(43, 214, 131);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Table existante adaptée au panneau droit */
+.content table {
+  width: 100%;
   border-collapse: collapse;
   border: 2px solid rgb(140 140 140);
   font-family: sans-serif;
@@ -6,40 +43,33 @@ table {
   letter-spacing: 1px;
 }
 
-thead {
+.content thead {
   background-color: rgb(43, 214, 131);
 }
 
-th,
-td {
+.content th,
+.content td {
   border: 1px solid rgb(160 160 160);
   padding: 8px 10px;
 }
 
-td:last-of-type {
+.content td:last-of-type {
   text-align: center;
 }
 
-tbody > tr:nth-of-type(odd) {
+.content tbody > tr:nth-of-type(odd) {
   background-color: rgb(31, 38, 46);
 }
 
-tbody > tr:nth-of-type(even) {
+.content tbody > tr:nth-of-type(even) {
   background-color: rgb(40, 47, 56);
 }
 
-tfoot th {
-  text-align: right;
+.content td{
+  color: white;
 }
 
-tfoot td {
-  font-weight: bold;
-}
-
-
-/* Modal */
-
-/* Fond sombre */
+/* Modal (inchangé) */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -47,23 +77,31 @@ tfoot td {
   z-index: 900;
 }
 
-/* Fenêtre modale centrée */
 .modal {
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-
   background: white;
   border-radius: 12px;
   padding: 20px;
-
-  width: 90%;          /* mobile */
-  max-width: 500px;    /* taille max */
-  max-height: 80vh;    /* si trop haute */
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
   overflow-y: auto;
-
   box-shadow: 0 10px 25px rgba(0,0,0,0.25);
   z-index: 1000;
 }
 
+/* Responsive: sur petits écrans, empiler filtre + contenu */
+@media (max-width: 800px) {
+  .all-demo-layout {
+    flex-direction: column;
+  }
+  .filters {
+    width: 100%;
+  }
+  .add-row {
+    justify-content: flex-start; /* bouton au-dessus à gauche sur mobile */
+  }
+}
