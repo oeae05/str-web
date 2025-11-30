@@ -2,15 +2,18 @@ import { Injectable, inject } from '@angular/core'
 import { ApiService } from '@services/API/api'
 import { IDemonstration } from '@interfaces/response-types'
 
+type DemonstrationFilters = Record<string, string | number | boolean>;
+
 @Injectable({
   providedIn: 'root',
 })
 export class DemonstrationService {
   apiService = inject(ApiService)
 
-  async getAllDemonstration(): Promise<IDemonstration[]> {
+  async getAllDemonstration(filters?: DemonstrationFilters): Promise<IDemonstration[]> {
     return new Promise<IDemonstration[]>((resolve, reject) => {
-      this.apiService.get<IDemonstration[]>('event').subscribe({
+      const options = { params: filters };
+      this.apiService.get<IDemonstration[]>('event', options).subscribe({
         next: response => {
           if (response.success && response.data !== null) {
             resolve(response.data)

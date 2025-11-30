@@ -5,10 +5,11 @@ import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/expo
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ApiService } from '@services/API/api'
-import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import {IDemonstration, IEquipment, IPointOfInterest} from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
+import {ActivatedRoute} from '@angular/router';
 
 @Component({
   selector: 'app-demonstration-tab',
@@ -21,7 +22,9 @@ export class DemonstrationTab implements OnInit {
   apiService = inject(ApiService)
   searchQuery = ''
   mapService = inject(MapService)
+  route = inject(ActivatedRoute)
   POIs: IPointOfInterest[] = []
+  routeId : string | null = null
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
@@ -37,15 +40,26 @@ export class DemonstrationTab implements OnInit {
   )
 
   async ngOnInit() {
+
+    this.routeId = this.route.snapshot.paramMap.get('id')
+    if (!this.routeId) {
+      toast.error('ID de route manquant')
+      return
+    }
+
     await this.loadPOIs()
     this.addPOIsToMap(this.POIs)
   }
 
   async loadPOIs() {
     return new Promise<void>(resolve => {
-      this.apiService.get<IPointOfInterest[]>('interest-points').subscribe(res => {
+      this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe(res => {
         if (res.success && res.data) {
-          this.POIs = res.data
+          console.log(res.data)
+          for (const eventIp of res.data.eventIps) {
+            this.POIs.push(eventIp.interestPoint)
+          }
+          this.POIs = res.data.eventIps.map(eventIp => eventIp.interestPoint)
         } else {
           toast.error('Erreur lors du chargement des POIs')
         }
@@ -64,7 +78,6 @@ export class DemonstrationTab implements OnInit {
         images: p.images,
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
-        equipmentPlacements: p.equipmentPlacements,
       }))
       this.mapService.addPOIMarkers(simple)
     } catch (err) {
