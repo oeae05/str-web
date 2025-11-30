@@ -65,9 +65,11 @@ export interface IEquipmentPlacement {
 export interface IAuthResponse {
   access_token: string
 }
+
 export interface IGeometry {
   coordinates: number[][]
 }
+
 export interface IDemonstration {
   id: number
   startDate: string

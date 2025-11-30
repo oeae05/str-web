@@ -39,7 +39,7 @@
                     type="checkbox"
                     [value]="member.id"
                     [checked]="selectedMembers.includes(member.id)"
-                    (change)="toggleTeams(member.id)"
+                    (change)="addMemberToTeam(member.id)"
                   />
                   {{ member.firstName }} {{ member.lastName }}
                 </label>
@@ -80,13 +80,12 @@
     <div class="list-display">
       @for (team of allTeams; track team.id) {
         <a
-          [href]="team.id"
           role="button"
           tabindex="0"
           [class.active]="team.id === selectedTeamId"
-          (click)="editTeam(team)"
-          (keydown.enter)="editTeam(team)"
-          (keydown.space)="$event.preventDefault(); editTeam(team)"
+          (click)="editTeam(team.id)"
+          (keydown.enter)="editTeam(team.id)"
+          (keydown.space)="$event.preventDefault(); editTeam(team.id)"
         >
 
         <div class="team-card">
@@ -106,11 +105,11 @@
           </div>
 
           <div class="team-actions">
-            <button class="btn-edit" (click)="editTeam(team)">
+            <button class="btn-edit" (click)="editTeam(team.id)">
               <lucide-icon [name]="EditIcon"></lucide-icon>
               Éditer
             </button>
-            <button class="btn-delete" (click)="deleteTeam(team)">
+            <button class="btn-delete" (click)="deleteTeam(team.id)">
               <lucide-icon [name]="TrashIcon"></lucide-icon>
               Supprimer
             </button>

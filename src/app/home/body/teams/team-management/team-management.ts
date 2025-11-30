@@ -1,4 +1,5 @@
 import { Component, inject, OnInit} from '@angular/core';
+import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms'
 import {
   Delete,
@@ -36,6 +37,7 @@ export class TeamManagement implements OnInit {
   readonly DeleteIcon = Delete;
 
   apiService = inject(ApiService);
+  router = inject(Router);
 
   allMembers: ITeamMember[] = [];
   allTeams: ITeam[] = [];
@@ -89,7 +91,7 @@ export class TeamManagement implements OnInit {
     this.dropdownOpen = !this.dropdownOpen
   }
 
-  toggleTeams(id: number) {
+  addMemberToTeam(id : number) {
     if (this.selectedMembers.includes(id)) {
       this.selectedMembers = this.selectedMembers.filter(e => e !== id)
     } else {
@@ -133,12 +135,12 @@ export class TeamManagement implements OnInit {
     );
   }
 
-  editTeam(team: ITeam) {
-    return team
+  editTeam(id: number) {
+    this.router.navigate(['/home/management/teams', id]);
   }
 
-  deleteTeam(team: ITeam) {
-    return team
+  deleteTeam(id: number) {
+    return id
   }
 
   onSearch($event: any) {

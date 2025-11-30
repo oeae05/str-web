@@ -35,7 +35,7 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'teams',
+        path: 'management',
         component: TeamsTab,
         title: 'Équipes - StrasTaRoute',
         children: [
@@ -49,9 +49,11 @@ export const routes: Routes = [
             path: 'teams',
             component: TeamManagement,
             title: 'Gestion des équipes - StrasTaRoute',
-            children: [
-              { path: ':id', component: TeamDetails, title: "Détails de l'équipe - StrasTaRoute" },
-            ],
+          },
+          {
+            path: 'teams/:id',
+            component: TeamDetails,
+            title: "Détails de l'équipe - StrasTaRoute"
           },
         ],
       },

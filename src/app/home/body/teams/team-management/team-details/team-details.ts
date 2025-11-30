@@ -1,21 +1,26 @@
 import { Component, inject, OnInit } from '@angular/core';
 import {ITeam} from '@interfaces/response-types';
-import {ActivatedRoute} from '@angular/router';
+import {ActivatedRoute, Router} from '@angular/router';
 import {ApiService} from '@services/API/api';
+import {EditTeamModal} from '@app/modals/edit-team-modal/edit-team-modal';
 
 @Component({
   selector: 'app-team-details',
-  imports: [],
+  imports: [
+    EditTeamModal
+  ],
   templateUrl: './team-details.html',
   styleUrl: './team-details.scss',
 })
 export class TeamDetails implements OnInit {
 
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private api = inject(ApiService);
 
   teamId = 0;
   team: ITeam | null = null;
+  editTeamModalClosed = true;
 
   ngOnInit(): void {
     this.route.paramMap.subscribe((params) => {
@@ -40,12 +45,24 @@ export class TeamDetails implements OnInit {
     });
   }
 
-  editTeam(): void {
-    // navigate or open edit UI
+  openEditTeamModal(): void {
+    this.editTeamModalClosed = false;
   }
 
   deleteTeam(): void {
-    // delete logic
+    this.api.delete(`teams/${this.teamId}`).subscribe({
+      next: (res) => {
+        console.log('Team deleted successfully', res);
+        this.router.navigate(['home/management/teams']);
+      },
+      error: (err) => {
+        console.error('Error deleting team:', err);
+      },
+    });
   }
 
+  protected closeEditTeamModal($event: boolean ): void {
+    this.editTeamModalClosed = $event;
+    this.fetchTeam(this.teamId);
+  }
 }
