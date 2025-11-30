@@ -63,11 +63,10 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         }
       }
 
+      // For other streets, make them transparent but clickable
       return {
-        weight: 0,
-        opacity: 0,
-        fill: false,
-        stroke: false,
+        weight: 5, // A wider clickable area
+        opacity: 0, // Invisible
       }
     }
   }
@@ -94,7 +93,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         housenumber: () => ({ stroke: false, fill: false }),
         landcover: () => ({ stroke: false, fill: false }),
         landuse: () => ({ stroke: false, fill: false }),
-        park: () => ({ stroke: false, fill: false }),
+        park: () => ({ stroke:false , fill: false }),
         place: () => ({ stroke: false, fill: false }),
         poi: () => ({ stroke: false, fill: false }),
         water: () => ({ stroke: false, fill: false }),
@@ -107,7 +106,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       },
       minZoom: 12,
       maxZoom: 18,
-      interactive: false,
+      interactive: true,
       maxNativeZoom: 15, // Native tiles stop at zoom level 15
       // Overzoom is automatically enabled for zoom levels 16, 17, and 18
       buffer: 200, // Buffer to render vector tiles outside the viewport
@@ -118,6 +117,14 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
     )
+
+    this.vectorLayer.on('click', (e: any) => {
+      const properties = e.layer.properties
+      console.log('Clicked feature properties:', properties)
+      if (properties?.name) {
+        console.log('Street clicked:', properties.name)
+      }
+    })
 
     this.vectorLayer.addTo(this.map)
 
