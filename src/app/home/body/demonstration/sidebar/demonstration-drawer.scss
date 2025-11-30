@@ -2,7 +2,8 @@
 @use 'sass:color';
 
 .main-drawer-content {
-  z-index: 10;
+  position: absolute;
+  z-index: 1000;
   color: $text-color-light;
   background-color: $secondary-color;
   box-shadow: $box-shadow;
@@ -10,7 +11,12 @@
   flex-direction: column;
   padding: 20px;
   font-family: $font-family;
-  width: 100%;
+  width: 15%;
+  border-radius: $border-radius;
+
+  h2[cdkDragHandle] {
+    cursor: move;
+  }
 
   h2 {
     font-size: 1.1rem;
