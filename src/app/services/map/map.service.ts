@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core'
 import * as L from 'leaflet'
 import { environment } from '@env/environment'
-import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import {IEquipment, IGeometry, IPointOfInterest} from '@interfaces/response-types'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
 import { ApiService } from '../API/api'
@@ -10,6 +10,7 @@ import { ApiService } from '../API/api'
 export class MapService {
   private map: L.Map | null = null
   private poiLayer: L.LayerGroup | null = null
+  private zoneLayer: L.LayerGroup | null = null
   private poiMarkers = new Map<number, L.Marker>()
 
   private readonly apiService = inject(ApiService)
@@ -39,6 +40,9 @@ export class MapService {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
         this.poiLayer.remove()
       }
+      if (this.zoneLayer && prevMap && prevMap.hasLayer(this.zoneLayer)) {
+        this.zoneLayer.remove()
+      }
       return
     }
 
@@ -46,6 +50,12 @@ export class MapService {
       this.poiLayer = L.layerGroup().addTo(this.map)
     } else if (!this.map.hasLayer(this.poiLayer)) {
       this.poiLayer.addTo(this.map)
+    }
+
+    if (!this.zoneLayer) {
+      this.zoneLayer = L.layerGroup().addTo(this.map)
+    } else if (!this.map.hasLayer(this.zoneLayer)) {
+      this.zoneLayer.addTo(this.map)
     }
 
     const currentPois = this.pois()
@@ -66,6 +76,18 @@ export class MapService {
     pois.forEach(poi => this.addSinglePOIMarker(poi))
 
     this.map.invalidateSize()
+  }
+
+  addZone(geometry: IGeometry) {
+    if (!this.map) return;
+
+    this.zoneLayer ??= L.layerGroup().addTo(this.map);
+    this.zoneLayer.clearLayers();
+
+    const latLngs = geometry.coordinates.map(c => L.latLng(c[1], c[0]));
+    const polygon = L.polygon(latLngs, { color: 'rgb(43, 214, 131)' }).addTo(this.zoneLayer);
+
+    this.map.fitBounds(polygon.getBounds());
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {
