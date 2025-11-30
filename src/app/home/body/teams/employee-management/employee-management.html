@@ -3,7 +3,7 @@
   </div>
   <div class="tab-content">
     <div class="create-employee">
-      <h3>Créer un nouveau personnel</h3>
+      <h3>Créer un nouveau profil</h3>
       <div class="input-field">
         <label for="firstname">Prénom</label>
         <input type="text" name="firstname" placeholder="Prénom" />
@@ -45,7 +45,7 @@
       </div>
 
       <div class="list-display">
-        @for (employee of employees; track employee.id) {
+        @for (employee of employeeList; track employee.id) {
 
           <div class="employee-card">
 
@@ -53,7 +53,7 @@
 
               <div class="employee-name">
                 <lucide-icon class="employee-avatar" [name]="UserIcon" ></lucide-icon>
-                <p>{{ employee.firstname }} {{ employee.lastname }}</p>
+                <p>{{ employee.firstName }} {{ employee.lastName }}</p>
               </div>
 
               <div class="employee-projects">

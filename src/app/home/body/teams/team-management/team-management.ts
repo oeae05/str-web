@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit} from '@angular/core';
+import { FormsModule } from '@angular/forms'
 import {
   Delete,
   Folder,
@@ -10,17 +11,20 @@ import {
   Trash2,
   User
 } from 'lucide-angular';
-import {ITeam, ITeamMember} from '@interfaces/response-types';
+import {ApiRequestOptions, ITeam, ITeamMember} from '@interfaces/response-types';
+import {ApiService} from '@services/API/api';
+import {toast} from 'ngx-sonner';
 
 @Component({
   selector: 'app-team-management',
   imports: [
-    LucideAngularModule
+    LucideAngularModule,
+    FormsModule
   ],
   templateUrl: './team-management.html',
   styleUrl: './team-management.scss',
 })
-export class TeamManagement {
+export class TeamManagement implements OnInit {
 
   readonly UserIcon = User;
   readonly SearchIcon = Search;
@@ -31,21 +35,54 @@ export class TeamManagement {
   readonly PlusIcon = Plus;
   readonly DeleteIcon = Delete;
 
-  teamList : ITeam[] = [
-    { id: 1, name: 'Alpha Team', createdAt: '2024-01-10T10:00:00Z', updatedAt: '202', members: [] },
-    { id: 2, name: 'Beta Team', createdAt: '2024-01-10T10:00:00Z', updatedAt: '202', members: [] },
-    { id: 3, name: 'Charlie Team', createdAt: '2024-01-10T10:00:00Z', updatedAt: '202', members: [] },
-  ];
-  allMembers: ITeamMember[] = [
-    { id: 1, firstname: 'Alice', lastname: 'Johnson', createdAt: '', updatedAt: '' },
-    { id: 2, firstname: 'Bob', lastname: 'Smith', createdAt: '', updatedAt: '' },
-    { id: 3, firstname: 'Charlie', lastname: 'Brown', createdAt: '', updatedAt: '' },
-  ];
+  apiService = inject(ApiService);
 
+  allMembers: ITeamMember[] = [];
+  allTeams: ITeam[] = [];
+
+  teamName = '';
   selectedMembers: number[] = [];
 
   dropdownOpen = false;
   searchQuery = '';
+  selectedTeamId = 0;
+
+  async ngOnInit() {
+    await this.fetchMemberList()
+    await this.fetchTeamList()
+  }
+
+  async fetchMemberList() {
+    this.apiService.get<ITeamMember[]>('members').subscribe(
+      {
+        next: (response) => {
+          if (response && response.data) {
+            this.allMembers = response.data
+            console.log("Member list fetched:", response.data);
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching member list:', error);
+        }
+      }
+    )
+  }
+
+  async fetchTeamList() {
+    this.apiService.get<ITeam[]>('teams').subscribe(
+      {
+        next: (response) => {
+          if (response && response.data) {
+            this.allTeams = response.data
+            console.log("Team list fetched:", response.data);
+          }
+        },
+        error: (error) => {
+          console.error('Error fetching member list:', error);
+        }
+      }
+    )
+  }
 
   toggleDropdown() {
     console.log("toggle activé")
@@ -61,11 +98,39 @@ export class TeamManagement {
   }
 
   cancelCreateTeam() {
-    return
+    this.teamName = ''
+    this.selectedMembers = []
+    this.searchQuery = ''
+
+    this.dropdownOpen = false
   }
 
   createTeam() {
-    return
+    console.log("Creating team:", this.teamName, this.selectedMembers);
+    const team = {
+      name: this.teamName,
+      memberIds: this.selectedMembers,
+      eventId: []
+    }
+
+    const payload: ApiRequestOptions = {
+      body: team
+    }
+
+    this.apiService.post<ITeam>('teams/single', payload).subscribe(
+      {
+        next: (response) => {
+          if (response && response.data) {
+            toast.success("Team created:", response.data);
+            this.allTeams.push(response.data)
+            this.cancelCreateTeam()
+          }
+        },
+        error: (error) => {
+          toast.error('Error creating team:', error);
+        }
+      }
+    );
   }
 
   editTeam(team: ITeam) {

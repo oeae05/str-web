@@ -199,6 +199,17 @@
 
     .list-display {
 
+      a {
+        text-decoration: none;
+
+
+        &:hover, &:focus {
+          .team-card {
+            background-color: color.adjust($secondary-color, $lightness: -5%);
+            filter: brightness(0.95);
+          }
+        }
+
       .team-card {
         color: $text-color-light;
         font-size: $font-size-large;
@@ -212,6 +223,7 @@
         border-radius: $border-radius-small;
         background-color: $secondary-color;
         margin-bottom: 10px;
+        transition: background-color 0.5s;
 
         .team-info {
           display: flex;
@@ -307,6 +319,7 @@
             }
           }
         }
+      }
       }
     }
 

@@ -90,8 +90,8 @@ export interface ITeam {
 
 export interface ITeamMember {
   id: number
-  firstname: string
-  lastname: string
+  firstName: string
+  lastName: string
   createdAt: string
   updatedAt: string
 }

@@ -1,0 +1,20 @@
+<div>
+  @if (team !== null) {
+    <h2>Détails de l'équipe : {{ team.name }}</h2>
+
+    <h3>Membres de l'équipe</h3>
+    <ul>
+      @for (member of team.members; track member.id) {
+        <li>
+          {{ member.firstName }} ({{ member.lastName }})
+        </li>
+      }
+    </ul>
+
+    <button (click)="editTeam()">Modifier l'équipe</button>
+    <button (click)="deleteTeam()">Supprimer l'équipe</button>
+  } @else {
+    <p>Erreur de chargement des données de l'équipe </p>
+  }
+
+</div>

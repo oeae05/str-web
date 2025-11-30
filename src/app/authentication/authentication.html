@@ -34,6 +34,8 @@
       <label for="confirm-password" class="user-label">Confirmer le mot de passe</label>
     </div>
 
+    <p class="info-mdp">Mot de passe de 8 caractères minimum</p>
+
     <button class="btn-submit" type="submit" [disabled]="authForm.invalid">Créer le compte</button>
   </form>
 } @else if (adminExist === 'true') {

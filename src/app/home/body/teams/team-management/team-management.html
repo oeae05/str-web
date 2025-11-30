@@ -6,7 +6,7 @@
     <h3>Créer une nouvelle équipe</h3>
     <div class="input-field">
       <label for="team-name">Nom de l'équipe</label>
-      <input type="text" name="team-name" placeholder="Nom de l'équipe" />
+      <input required type="text" [(ngModel)]="teamName" name="team-name" placeholder="Nom de l'équipe" />
     </div>
     <div class="input-field">
       <label for="team-member">Membres</label>
@@ -41,7 +41,7 @@
                     [checked]="selectedMembers.includes(member.id)"
                     (change)="toggleTeams(member.id)"
                   />
-                  {{ member.firstname }} {{ member.lastname }}
+                  {{ member.firstName }} {{ member.lastName }}
                 </label>
               </div>
             }
@@ -78,7 +78,16 @@
     </div>
 
     <div class="list-display">
-      @for (team of teamList; track team.id) {
+      @for (team of allTeams; track team.id) {
+        <a
+          [href]="team.id"
+          role="button"
+          tabindex="0"
+          [class.active]="team.id === selectedTeamId"
+          (click)="editTeam(team)"
+          (keydown.enter)="editTeam(team)"
+          (keydown.space)="$event.preventDefault(); editTeam(team)"
+        >
 
         <div class="team-card">
 
@@ -108,6 +117,7 @@
           </div>
 
         </div>
+        </a>
       }
     </div>
 

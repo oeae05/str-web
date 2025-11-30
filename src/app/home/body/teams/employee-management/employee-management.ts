@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {ITeamMember} from '@interfaces/response-types';
 import {LucideAngularModule, Search, User, LayoutList, GitPullRequest, Folder, SquarePen, Trash2, Plus, Delete} from 'lucide-angular';
+import {ApiService} from '@services/API/api';
+
 
 @Component({
   selector: 'app-employee-management',
@@ -10,7 +12,7 @@ import {LucideAngularModule, Search, User, LayoutList, GitPullRequest, Folder, S
   templateUrl: './employee-management.html',
   styleUrl: './employee-management.scss',
 })
-export class EmployeeManagement {
+export class EmployeeManagement implements OnInit {
 
   readonly UserIcon = User;
   readonly SearchIcon = Search;
@@ -22,12 +24,27 @@ export class EmployeeManagement {
   readonly PlusIcon = Plus;
   readonly DeleteIcon = Delete;
 
-  employees: ITeamMember[] = [
-    { id: 1, firstname: 'Alice', lastname: 'Johnson', createdAt: '', updatedAt: '' },
-    { id: 2, firstname: 'Bob', lastname: 'Smith', createdAt: '', updatedAt: '' },
-    { id: 3, firstname: 'Charlie', lastname: 'Brown', createdAt: '', updatedAt: '' },
-  ];
+  apiService = inject(ApiService);
 
+  employeeList: ITeamMember[] = [];
+
+  async ngOnInit() {
+    await this.fetchEmployeeList();
+  }
+
+  async fetchEmployeeList() {
+    this.apiService.get<ITeamMember[]>('members').subscribe({
+      next: (response) => {
+        if (response && response.data) {
+          console.log("Employee list fetched:", response.data);
+          this.employeeList = response.data;
+        }
+      },
+      error: (error) => {
+        console.error('Error fetching employee list:', error);
+      }
+    });
+  }
 
 
   createEmployee() {

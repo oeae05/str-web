@@ -8,6 +8,7 @@ import { TeamsTab } from '@app/home/body/teams/teams-tab'
 import { AllDemonstration } from '@app/home/body/demonstration/all-demonstration/all-demonstration'
 import {EmployeeManagement} from '@app/home/body/teams/employee-management/employee-management';
 import {TeamManagement} from '@app/home/body/teams/team-management/team-management';
+import {TeamDetails} from '@app/home/body/teams/team-management/team-details/team-details';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -39,8 +40,19 @@ export const routes: Routes = [
         title: 'Équipes - StrasTaRoute',
         children: [
           {path: '', redirectTo: 'employees', pathMatch: 'full'},
-          {path: 'employees', component: EmployeeManagement, title: 'Gestion des employés - StrasTaRoute'},
-          {path: 'teams', component: TeamManagement, title: 'Gestion des équipes - StrasTaRoute'},
+          {
+            path: 'employees',
+            component: EmployeeManagement,
+            title: 'Gestion des employés - StrasTaRoute',
+          },
+          {
+            path: 'teams',
+            component: TeamManagement,
+            title: 'Gestion des équipes - StrasTaRoute',
+            children: [
+              { path: ':id', component: TeamDetails, title: "Détails de l'équipe - StrasTaRoute" },
+            ],
+          },
         ],
       },
     ],
