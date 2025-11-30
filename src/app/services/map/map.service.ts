@@ -89,15 +89,10 @@ export class MapService {
 
     const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
 
-    const equipmentsHtml = (poi.equipmentPlacements ?? [])
-      .map(p => this.buildEquipmentRow(p.equipmentId, p.quantity ?? 0))
-      .join('')
-
     return `
       <div class="poi-popup">
         ${imagesHtml ? `<div class="poi-images">${imagesHtml}</div>` : ''}
         ${commentHtml}
-        ${equipmentsHtml}
       </div>
     `
   }

@@ -39,11 +39,11 @@ export interface IEquipment {
 export interface IPointOfInterest {
   id: number
   coordinates: ICoordinates
+  address?: string
   comment: string
   images: string[]
   createdAt: string
   updatedAt: string
-  equipmentPlacements?: IEquipmentPlacement[]
 }
 
 export interface ICoordinates {
@@ -89,7 +89,16 @@ export interface IDemonstration {
   updatedAt: string
   eventEquipments : IEquipmentPlacement[]
   teams : ITeam[]
-  eventIps : IPointOfInterest[]
+  eventIps : IPointOfInterestWrapper[]
+}
+
+export interface IPointOfInterestWrapper {
+  id: number;
+  eventId: number;
+  interestPointId: number;
+  createdAt: string;
+  updatedAt: string;
+  interestPoint: IPointOfInterest;
 }
 
 export interface ITeam {
