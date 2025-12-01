@@ -56,7 +56,8 @@ export class DemonstrationTab implements OnInit {
     await this.loadDemonstration()
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
-      this.addZoneToMap(this.demonstration.geometry)
+      this.addZoneToMap(this.demonstration.geometries)
+      this.addRouteToMap(this.demonstration.eventRoute)
     }
   }
 
@@ -87,6 +88,14 @@ export class DemonstrationTab implements OnInit {
       this.mapService.addZone(geometry)
     } catch (err) {
       console.warn('Could not add zone to map', err)
+    }
+  }
+
+  private addRouteToMap(route: ICoordinates[]) {
+    try {
+      this.mapService.drawPolyline(route)
+    } catch (err) {
+      console.warn('Could not add route to map', err)
     }
   }
 

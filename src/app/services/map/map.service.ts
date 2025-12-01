@@ -11,6 +11,7 @@ export class MapService {
   private map: L.Map | null = null
   private poiLayer: L.LayerGroup | null = null
   private zoneLayer: L.LayerGroup | null = null
+  private routeLayer: L.LayerGroup | null = null;
   private poiMarkers = new Map<number, L.Marker>()
 
   private readonly apiService = inject(ApiService)
@@ -43,6 +44,9 @@ export class MapService {
       if (this.zoneLayer && prevMap && prevMap.hasLayer(this.zoneLayer)) {
         this.zoneLayer.remove()
       }
+      if (this.routeLayer && prevMap && prevMap.hasLayer(this.routeLayer)) {
+        this.routeLayer.remove()
+      }
       return
     }
 
@@ -56,6 +60,12 @@ export class MapService {
       this.zoneLayer = L.layerGroup().addTo(this.map)
     } else if (!this.map.hasLayer(this.zoneLayer)) {
       this.zoneLayer.addTo(this.map)
+    }
+
+    if (!this.routeLayer) {
+      this.routeLayer = L.layerGroup().addTo(this.map);
+    } else if (!this.map.hasLayer(this.routeLayer)) {
+      this.routeLayer.addTo(this.map);
     }
 
     const currentPois = this.pois()
@@ -97,6 +107,18 @@ export class MapService {
     if (bounds.isValid()) {
       this.map.fitBounds(bounds);
     }
+  }
+
+  drawPolyline(coordinates: ICoordinates[]) {
+    if (!this.map || !coordinates || coordinates.length < 2) return;
+
+    this.routeLayer ??= L.layerGroup().addTo(this.map);
+    this.routeLayer.clearLayers();
+
+    const latLngs = coordinates.map(c => L.latLng(c.latitude, c.longitude));
+    const polyline = L.polyline(latLngs, { color: 'blue' }).addTo(this.routeLayer);
+
+    this.map.fitBounds(polyline.getBounds());
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {
