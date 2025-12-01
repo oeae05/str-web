@@ -82,7 +82,7 @@ export interface IDemonstration {
   title: string
   description: string
   eventRoute: ICoordinates[]
-  geometry: ICoordinates[][]
+  geometries: ICoordinates[][]
   createdAt: string
   updatedAt: string
   eventEquipments : IEquipmentPlacement[]
