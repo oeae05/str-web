@@ -29,22 +29,25 @@ export class AllDemonstration implements OnInit {
     description: '',
     startDate: '',
     endDate: '',
-    startTime: '',
-    endTime: ''
+    startTime: '00:00',
+    endTime: '00:00'
   };
 
   async ngOnInit() {
       this.allDemonstrations = await this.demonstationService.getAllDemonstration();
+      console.log("all demonstration" , this.allDemonstrations);
       this.demonstrations = this.allDemonstrations;
   }
 
   async addDemonstration() {
-    const newDemo: Partial<IDemonstration> = {
+    const startDate = new Date(this.newDemonstration.startDate);
+    const endDate = new Date(this.newDemonstration.endDate);
+
+    const newDemo = {
       title: this.newDemonstration.title,
       description: this.newDemonstration.description,
-      startDate: new Date(`${this.newDemonstration.startDate}T${this.newDemonstration.startTime}`).toISOString(),
-      endDate: new Date(`${this.newDemonstration.endDate}T${this.newDemonstration.endTime}`).toISOString(),
-      teams: []
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
     };
 
     try {

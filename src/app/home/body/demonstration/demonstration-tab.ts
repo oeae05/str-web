@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core'
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map'
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer'
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons'
-import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+//import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ApiService } from '@services/API/api'
 import {IDemonstration, IEquipment, ICoordinates, IPointOfInterest} from '@interfaces/response-types'
@@ -16,7 +16,7 @@ import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie
 
 @Component({
   selector: 'app-demonstration-tab',
-  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, PlaceEquipmentModal, LucideAngularModule, NgIf, AddGeometrieDrawer],
+  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
