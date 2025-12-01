@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core'
 import * as L from 'leaflet'
 import { environment } from '@env/environment'
-import {IEquipment, IGeometry, IPointOfInterest} from '@interfaces/response-types'
+import {ICoordinates, IEquipment, IPointOfInterest} from '@interfaces/response-types'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
 import { ApiService } from '../API/api'
@@ -78,16 +78,25 @@ export class MapService {
     this.map.invalidateSize()
   }
 
-  addZone(geometry: IGeometry) {
+  addZone(geometry: ICoordinates[][]) {
     if (!this.map) return;
 
     this.zoneLayer ??= L.layerGroup().addTo(this.map);
     this.zoneLayer.clearLayers();
 
-    const latLngs = geometry.coordinates.map(c => L.latLng(c[1], c[0]));
-    const polygon = L.polygon(latLngs, { color: 'rgb(43, 214, 131)' }).addTo(this.zoneLayer);
+    const bounds = L.latLngBounds([]);
 
-    this.map.fitBounds(polygon.getBounds());
+    geometry.forEach(zoneCoordinates => {
+      const latLngs = zoneCoordinates.map(c => L.latLng(c.latitude, c.longitude));
+      const polygon = L.polygon(latLngs, { color: 'rgb(43, 214, 131)' }).addTo(this.zoneLayer!);
+      if (latLngs.length > 0) {
+        bounds.extend(polygon.getBounds());
+      }
+    });
+
+    if (bounds.isValid()) {
+      this.map.fitBounds(bounds);
+    }
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {

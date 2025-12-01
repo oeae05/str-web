@@ -5,20 +5,25 @@ import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/expo
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ApiService } from '@services/API/api'
-import {IDemonstration, IEquipment, IGeometry, IPointOfInterest} from '@interfaces/response-types'
+import {IDemonstration, IEquipment, ICoordinates, IPointOfInterest} from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
 import {ActivatedRoute} from '@angular/router';
+import {LucideAngularModule, Search} from 'lucide-angular';
+import {NgIf} from "@angular/common";
+import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
 
 @Component({
   selector: 'app-demonstration-tab',
-  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, PlaceEquipmentModal],
+  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, PlaceEquipmentModal, LucideAngularModule, NgIf, AddGeometrieDrawer],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
 export class DemonstrationTab implements OnInit {
   displayModalFlag = false
+  displayFilterModalFlag = false
+  displayAddGeometrieModal = false;
   apiService = inject(ApiService)
   searchQuery = ''
   mapService = inject(MapService)
@@ -60,7 +65,7 @@ export class DemonstrationTab implements OnInit {
       this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe(res => {
         if (res.success && res.data) {
           this.demonstration = res.data
-          this.POIs = res.data.eventIps.map(eventIp => eventIp.interestPoint)
+          this.POIs = res.data.interestPoints
         } else {
           toast.error('Erreur lors du chargement de la démonstration')
         }
@@ -71,25 +76,28 @@ export class DemonstrationTab implements OnInit {
 
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
-      const simple: IPointOfInterest[] = pois.map(p => ({
-        id: p.id,
-        coordinates: p.coordinates,
-        comment: p.comment,
-        images: p.images,
-        createdAt: p.createdAt,
-        updatedAt: p.updatedAt,
-      }))
-      this.mapService.addPOIMarkers(simple)
+      this.mapService.addPOIMarkers(pois)
     } catch (err) {
       console.warn('Could not add POIs to map', err)
     }
   }
 
-  private addZoneToMap(geometry: IGeometry) {
+  private addZoneToMap(geometry: ICoordinates[][]) {
     try {
       this.mapService.addZone(geometry)
     } catch (err) {
       console.warn('Could not add zone to map', err)
     }
+  }
+
+  protected readonly SearchIcon = Search;
+
+  displayFilterModal() {
+    this.displayFilterModalFlag = !this.displayFilterModalFlag
+  }
+
+  addGeometrie() {
+    this.displayFilterModalFlag = false;
+    this.displayAddGeometrieModal = !this.displayAddGeometrieModal;
   }
 }
