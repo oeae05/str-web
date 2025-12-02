@@ -5,6 +5,7 @@ import {ICoordinates, IEquipment, IPointOfInterest} from '@interfaces/response-t
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
 import { ApiService } from '../API/api'
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
@@ -16,6 +17,8 @@ export class MapService {
 
   private readonly apiService = inject(ApiService)
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
+
+  private mapSubject = new BehaviorSubject<L.Map | null>(null);
 
   pois = toSignal(
     this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map(res => res.data ?? [])),
@@ -36,6 +39,7 @@ export class MapService {
 
     const prevMap = this.map
     this.map = map
+    this.mapSubject.next(this.map);
 
     if (!this.map) {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
@@ -74,6 +78,10 @@ export class MapService {
     } else {
       this.map.invalidateSize()
     }
+  }
+
+  getMap() {
+    return this.mapSubject.asObservable();
   }
 
   addPOIMarkers(pois: IPointOfInterest[]) {
