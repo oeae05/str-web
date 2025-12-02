@@ -111,20 +111,19 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       // Overzoom is automatically enabled for zoom levels 16, 17, and 18
       buffer: 200, // Buffer to render vector tiles outside the viewport
     }
-
-    //this.vectorLayer = L.vectorGrid.protobuf(
+    
     this.vectorLayer = vectorGridFactory.protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
     )
 
-    this.vectorLayer.on('click', (e: any) => {
+    /*this.vectorLayer.on('click', (e: any) => {
       const properties = e.layer.properties
       console.log('Clicked feature properties:', properties)
       if (properties?.name) {
         console.log('Street clicked:', properties.name)
       }
-    })
+    })*/
 
     this.vectorLayer.addTo(this.map)
 
