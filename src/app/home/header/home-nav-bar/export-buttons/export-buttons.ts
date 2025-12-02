@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core'
+import { Component, inject, Input } from '@angular/core'
 import { HttpClient } from '@angular/common/http'
 import { FileText, LucideAngularModule, Table2 } from 'lucide-angular'
 import { ApiService } from '@services/API/api'
@@ -14,6 +14,8 @@ import leafletImage from 'leaflet-image'
   styleUrl: './export-buttons.scss',
 })
 export class ExportButtons {
+  @Input() demonstrationId?: string | null
+
   private api = inject(ApiService)
   private http = inject(HttpClient)
   private mapService = inject(MapService)
@@ -23,47 +25,52 @@ export class ExportButtons {
     const map = this.mapService['map'] as L.Map | null
 
     if (!map) {
-      console.error('Map not found')
-      this.downloadFile('export/pdf')
+      this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`)
       return
     }
 
-    // Convert the map to an image
-    leafletImage(map, (err: Error | null, canvas: HTMLCanvasElement) => {
-      if (err) {
-        console.error('Error converting map to image:', err)
-        this.downloadFile('export/pdf')
-        return
-      }
+    // Store original map bounds to restore after export
+    const originalBounds = map.getBounds()
+    
+    // Fit to map bounds to remove black strips
+    map.fitBounds(map.getBounds(), { padding: [0, 0], animate: false })
+    
+    // Small delay to ensure map is fully rendered after fitBounds
+    setTimeout(() => {
+      // Convert the map to an image
+      leafletImage(map, (err: Error | null, canvas: HTMLCanvasElement) => {
+        // Restore original view
+        map.fitBounds(originalBounds, { animate: false })
+        
+        if (err) {
+          this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`)
+          return
+        }
 
-      // Convert the canvas to blob
-      canvas.toBlob(
-        blob => {
-          if (blob) {
-            console.log('Map image captured:', blob.size, 'bytes')
-            this.downloadFileWithMap('export/pdf', blob)
-          } else {
-            console.error('Failed to convert canvas to blob')
-            this.downloadFile('export/pdf')
-          }
-        },
-        'image/jpeg',
-        0.95,
-      )
-    })
+        // Convert the canvas to blob
+        canvas.toBlob(
+          blob => {
+            if (blob) {
+              this.downloadFileWithMap(`export/pdf?eventId=${this.demonstrationId}`, blob)
+            } else {
+              this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`)
+            }
+          },
+          'image/jpeg',
+          0.95,
+        )
+      })
+    }, 200)
   }
 
   exportAsCSV() {
-    this.downloadFile('export/excel')
+    this.downloadFile(`export/excel?eventId=${this.demonstrationId}`)
   }
 
-  private downloadFileWithMap(endpoint: string, mapImage: Blob) {
-    console.log('Sending map image:', mapImage.size, 'bytes')
 
+  private downloadFileWithMap(endpoint: string, mapImage: Blob) {
     const formData = new FormData()
     formData.append('mapImage', mapImage, 'map-snapshot.jpeg')
-
-    console.log('Sending to:', environment.apiUrl + endpoint)
 
     this.http
       .post(environment.apiUrl + endpoint, formData, {
@@ -72,26 +79,19 @@ export class ExportButtons {
       })
       .subscribe({
         next: httpResponse => {
-          console.log('PDF received successfully')
           const blob = httpResponse.body!
           const fileName = this.extractFileName(
             httpResponse.headers.get('Content-Disposition'),
             'export.pdf',
           )
           this.downloadBlob(blob, fileName)
-        },
-        error: err => {
-          console.error('Export error:', err)
-          console.error('Backend endpoint not found. Please create:', environment.apiUrl + endpoint)
-        },
+        }
       })
   }
 
   private downloadFile(endpoint: string) {
     this.api.getFile(endpoint).subscribe(res => {
       if (!res.success || !res.data) {
-        // @ts-expect-error -- error handled by api service
-        console.error('Export error:', res.error)
         return
       }
 
