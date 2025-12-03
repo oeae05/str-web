@@ -1,9 +1,10 @@
 <div class="box-container">
   <div class="column">
     <div class="tool-group-top">
+      <lucide-icon [name]="ChevronLeftIcon" (click)="goBack()" (keyup.enter)="goBack()" class="ChevronLeftIcon"></lucide-icon>
       <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()" class="mousePointer"></lucide-icon>
       <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"></lucide-icon>
-
+      <lucide-icon [name]="ChartIcon" (click)="openTimelineModal()" (keyup.enter)="openTimelineModal()" class="ChartIcon"></lucide-icon>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
@@ -39,4 +40,18 @@
       </button>
     </div>
   </div>
+}
+
+@if (isTimelineModalOpen) {
+  <div class="modal-overlay">
+    <div class="modal-content timeline-modal">
+      <h2>Timeline des modifications</h2>
+      <app-timeline  ></app-timeline>
+      <button class="btn" (click)="closeTimelineModal()">
+        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+        Fermer
+      </button>
+    </div>
+  </div>
+
 }

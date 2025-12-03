@@ -14,15 +14,16 @@ import {
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
-import {ActivatedRoute} from '@angular/router';
-import {LucideAngularModule, Search, MousePointer2, PenTool, QrCodeIcon, XIcon} from 'lucide-angular';
+import {ActivatedRoute, Router} from '@angular/router';
+import {LucideAngularModule, Search, MousePointer2, PenTool, QrCodeIcon, XIcon, ChevronLeft, ChartGantt} from 'lucide-angular';
 import {NgIf} from "@angular/common";
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
+import {Timeline} from '@app/modals/timeline/timeline';
 
 
 @Component({
   selector: 'app-demonstration-tab',
-  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer],
+  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer, Timeline],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
@@ -31,6 +32,7 @@ export class DemonstrationTab implements OnInit {
   displayFilterModalFlag = false
   displayAddGeometrieModal = false;
   apiService = inject(ApiService)
+  router = inject(Router)
   searchQuery = ''
   mapService = inject(MapService)
   route = inject(ActivatedRoute)
@@ -40,10 +42,15 @@ export class DemonstrationTab implements OnInit {
   protected readonly SearchIcon = Search;
   protected readonly mousePointer = MousePointer2
   protected readonly penTool = PenTool
+  protected readonly ChevronLeftIcon = ChevronLeft
+  protected readonly QrCodeIcon = QrCodeIcon;
+  protected readonly XIcon = XIcon;
+  protected readonly ChartIcon = ChartGantt
 
   isModalOpen = false
   qrCodeUrl = ''
   loading = false
+  isTimelineModalOpen = false;
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
@@ -143,6 +150,15 @@ export class DemonstrationTab implements OnInit {
     this.isModalOpen = false
   }
 
-  protected readonly QrCodeIcon = QrCodeIcon;
-  protected readonly XIcon = XIcon;
+  openTimelineModal() {
+    this.isTimelineModalOpen = true;
+  }
+
+  closeTimelineModal() {
+    this.isTimelineModalOpen = false;
+  }
+
+  goBack() {
+    this.router.navigate(['/home/demonstrations']);
+  }
 }

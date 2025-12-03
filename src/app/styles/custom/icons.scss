@@ -6,12 +6,25 @@
   display: inline-block;
 }
 
-
 .MapIcon {
   width: 1.2em;
   height: 1.2em;
   display: inline-block;
   margin-right: $small-spacing;
+}
+
+.ChevronLeftIcon {
+  width: 2em;
+  height: 2em;
+  display: inline-block;
+  margin-right: $small-spacing;
+  color: $text-color-light;
+  margin-bottom: $small-spacing;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
 }
 
 .QrCodeIcon {
@@ -40,7 +53,19 @@
     color: $accent-color;
     cursor: pointer;
   }
+}
 
+.ChartIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
 }
 
 .ExportPDFIcon {
