@@ -67,11 +67,20 @@ export class DemonstrationTab implements OnInit {
   protected readonly XIcon = XIcon
   protected readonly ChartIcon = ChartGantt
   protected readonly ConstructionIcon = Construction
+  selectedStreet: { street: string; city?: string; full?: string } | null = null
 
   isModalOpen = false
   qrCodeUrl = ''
   loading = false
   isTimelineModalOpen = false
+
+  onStreetSelected(sel: { street: string; city?: string; full?: string }) {
+    this.selectedStreet = sel
+    this.searchQuery = sel.street
+    this.mapService
+      .zoomToStreet(sel)
+      .catch(err => console.warn('zoomToStreet failed', err))
+  }
 
   safetyEquipments = toSignal(
     this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),

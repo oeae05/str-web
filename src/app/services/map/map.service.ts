@@ -20,6 +20,7 @@ export class MapService {
   private routeLayer: L.LayerGroup | null = null
   private equipmentLayer: L.LayerGroup | null = null
   private poiMarkers = new Map<number, L.Marker>()
+  private streetHighlightLayer: L.LayerGroup | null = null
 
   private readonly apiService = inject(ApiService)
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
@@ -51,6 +52,9 @@ export class MapService {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
         this.poiLayer.remove()
       }
+      if (this.streetHighlightLayer && prevMap && prevMap.hasLayer(this.streetHighlightLayer)) {
+        this.streetHighlightLayer.remove()
+      }
       if (this.zoneLayer && prevMap && prevMap.hasLayer(this.zoneLayer)) {
         this.zoneLayer.remove()
       }
@@ -67,6 +71,12 @@ export class MapService {
       this.poiLayer = L.layerGroup().addTo(this.map)
     } else if (!this.map.hasLayer(this.poiLayer)) {
       this.poiLayer.addTo(this.map)
+    }
+
+    if (!this.streetHighlightLayer) {
+      this.streetHighlightLayer = L.layerGroup().addTo(this.map)
+    } else if (!this.map.hasLayer(this.streetHighlightLayer)) {
+      this.streetHighlightLayer.addTo(this.map)
     }
 
     if (!this.zoneLayer) {
@@ -153,6 +163,299 @@ export class MapService {
     pois.forEach(poi => this.addSinglePOIMarker(poi))
 
     this.map.invalidateSize()
+  }
+  async zoomToStreet(target: { street: string; city?: string }): Promise<boolean> {
+    if (!this.map) return false
+
+    const pbfMod = await import('pbf')
+    const vtMod = await import('@mapbox/vector-tile')
+    const Pbf = pbfMod.default || pbfMod
+    const VectorTile = vtMod.VectorTile
+
+    const base = '/assets/tiles_strasbourg/14'
+    const manifest: { x: string; files: string[] }[] = await fetch(`${base}/tiles-manifest.json`)
+      .then(r => (r.ok ? r.json() : []))
+      .catch(() => [])
+
+    const targetStreetN = this.normalizeName(target.street)
+    const tokens = targetStreetN.split(' ').filter(Boolean)
+    const targetCityN = this.normalizeName(target.city || '')
+
+    const Z = 14
+    const worldSize = 4096 * Math.pow(2, Z) // extent * 2^z
+    const bounds = L.latLngBounds([])
+
+    const cityMatches = (cityCandidates: string[]): boolean => {
+      if (!targetCityN) return true
+      const any = cityCandidates
+        .map(c => this.normalizeName(c))
+        .some(cn => cn.includes(targetCityN) || targetCityN.includes(cn))
+      return any
+    }
+
+    const toLatLng = (px: number, py: number, x: number, y: number, extent: number) => {
+      const X = x * extent + px
+      const Y = y * extent + py
+      const lng = (X / worldSize) * 360 - 180
+      const n = Math.PI - (2 * Math.PI * Y) / worldSize
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)))
+      return L.latLng(lat, lng)
+    }
+
+    let found = false
+
+    for (const entry of manifest) {
+      const x = Number(entry.x)
+      if (!Number.isFinite(x)) continue
+
+      for (const file of entry.files || []) {
+        const yStr = String(file).replace(/\.pbf$/i, '')
+        const y = Number(yStr)
+        if (!Number.isFinite(y)) continue
+
+        try {
+          const buf = await fetch(`${base}/${x}/${file}`).then(r => r.arrayBuffer())
+          const tile = new VectorTile(new Pbf(buf))
+
+          // Tenter de déduire la ville via la couche "place"
+          const citiesInTile: string[] = []
+          const placeLayer = tile.layers['place']
+          if (placeLayer) {
+            for (let i = 0; i < placeLayer.length; i++) {
+              try {
+                const f = placeLayer.feature(i)
+                const props = f.properties || {}
+                const cls = (props['class'] ? String(props['class']).toLowerCase() : '')
+                if (['ville','city','town','village','hamlet','suburb','neighbourhood'].includes(cls)) {
+                  const nm = props['name'] || props['name:fr'] || props['name:en']
+                  if (nm) citiesInTile.push(String(nm))
+                }
+              } catch (err) {
+                console.debug('place layer feature error', err)
+              }
+            }
+          }
+
+          const scanLayer = async (layerName: string) => {
+            const layer = tile.layers[layerName]
+            if (!layer) return
+            const extent = layer.extent || 4096
+
+            for (let i = 0; i < layer.length; i++) {
+              try {
+                const feature = layer.feature(i)
+                const props = feature.properties || {}
+
+                // Récupérer le nom de voie
+                const rawName =
+                  props['name'] ||
+                  props['name:fr'] ||
+                  props['name:en'] ||
+                  props['ref'] ||
+                  props['label'] ||
+                  ''
+                const nm = String(rawName || '').trim()
+                if (!nm) continue
+
+                const norm = this.normalizeName(nm)
+                if (!tokens.every(t => norm.includes(t))) continue
+
+                // Filtre ville si renseignée
+                const cityRaw = props['addr:city'] ?? props['is_in:city'] ?? props['city']
+                const cityCandidates = [
+                  ...(cityRaw ? [String(cityRaw)] : []),
+                  ...citiesInTile,
+                ]
+                if (!cityMatches(cityCandidates)) continue
+
+                // Géométrie -> bounds
+                const lines: { x: number; y: number }[][] = feature.loadGeometry()
+                for (const line of lines) {
+                  for (const p of line) {
+                    const ll = toLatLng(p.x, p.y, x, y, extent)
+                    bounds.extend(ll)
+                  }
+                }
+                found = true
+              } catch (err) {
+                console.debug('scanLayer feature error', err)
+              }
+            }
+          }
+
+          // Les routes sont généralement dans "transportation"
+          await scanLayer('transportation')
+          // Selon le style, certains noms/segments peuvent aussi se trouver ici
+          await scanLayer('transportation_name')
+        } catch (err) {
+          console.debug('tile error', err)
+        }
+      }
+    }
+
+    if (found && bounds.isValid()) {
+      this.map.fitBounds(bounds.pad(0.1), { maxZoom: 17 })
+      return true
+    }
+    return false
+  }
+
+  /**
+   * Render only the selected street geometry as a dedicated highlight overlay.
+   * Clears any previous street highlight before drawing.
+   */
+  async renderStreetHighlight(target: { street: string; city?: string; full?: string }): Promise<boolean> {
+    if (!this.map) return false
+
+    // Prepare/clear layer
+    this.streetHighlightLayer ??= L.layerGroup().addTo(this.map)
+    this.streetHighlightLayer.clearLayers()
+
+    const pbfMod = await import('pbf')
+    const vtMod = await import('@mapbox/vector-tile')
+    const Pbf = pbfMod.default || pbfMod
+    const VectorTile = vtMod.VectorTile
+
+    const base = '/assets/tiles_strasbourg/14'
+    const manifest: { x: string; files: string[] }[] = await fetch(`${base}/tiles-manifest.json`)
+      .then(r => (r.ok ? r.json() : []))
+      .catch(() => [])
+
+    // Prefer exact match using the full suggestion string "Street, City" if provided
+    let streetExact = (target.street || '').trim()
+    let cityExact = (target.city || '').trim()
+    if (target.full && typeof target.full === 'string') {
+      const parts = target.full.split(',').map(s => s.trim())
+      if (parts.length >= 1 && parts[0]) streetExact = parts[0]
+      if (parts.length >= 2 && parts[1]) cityExact = parts[1]
+    }
+    const targetStreetN = this.normalizeName(streetExact)
+    const targetCityN = this.normalizeName(cityExact)
+
+    const Z = 14
+    const worldSize = 4096 * Math.pow(2, Z)
+    const bounds = L.latLngBounds([])
+
+    const cityMatches = (cityCandidates: string[]): boolean => {
+      if (!targetCityN) return true
+      const any = cityCandidates
+        .map(c => this.normalizeName(c))
+        .some(cn => cn === targetCityN)
+      return any
+    }
+
+    const toLatLng = (px: number, py: number, x: number, y: number, extent: number) => {
+      const X = x * extent + px
+      const Y = y * extent + py
+      const lng = (X / worldSize) * 360 - 180
+      const n = Math.PI - (2 * Math.PI * Y) / worldSize
+      const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)))
+      return L.latLng(lat, lng)
+    }
+
+    let found = false
+
+    for (const entry of manifest) {
+      const x = Number(entry.x)
+      if (!Number.isFinite(x)) continue
+
+      for (const file of entry.files || []) {
+        const yStr = String(file).replace(/\.pbf$/i, '')
+        const y = Number(yStr)
+        if (!Number.isFinite(y)) continue
+
+        try {
+          const buf = await fetch(`${base}/${x}/${file}`).then(r => r.arrayBuffer())
+          const tile = new VectorTile(new Pbf(buf))
+
+          const citiesInTile: string[] = []
+          const placeLayer = tile.layers['place']
+          if (placeLayer) {
+            for (let i = 0; i < placeLayer.length; i++) {
+              try {
+                const f = placeLayer.feature(i)
+                const props = f.properties || {}
+                const cls = (props['class'] ? String(props['class']).toLowerCase() : '')
+                if (['ville','city','town','village','hamlet','suburb','neighbourhood'].includes(cls)) {
+                  const nm = props['name'] || props['name:fr'] || props['name:en']
+                  if (nm) citiesInTile.push(String(nm))
+                }
+              } catch (err) {
+                console.debug('place layer feature error', err)
+              }
+            }
+          }
+
+          const drawLayer = async (layerName: string) => {
+            const layer = tile.layers[layerName]
+            if (!layer) return
+            const extent = layer.extent || 4096
+
+            for (let i = 0; i < layer.length; i++) {
+              try {
+                const feature = layer.feature(i)
+                const props = feature.properties || {}
+
+                const rawName =
+                  props['name'] ||
+                  props['name:fr'] ||
+                  props['name:en'] ||
+                  props['ref'] ||
+                  props['label'] ||
+                  ''
+                const nm = String(rawName || '').trim()
+                if (!nm) continue
+
+                const norm = this.normalizeName(nm)
+                // Exact street equality required
+                if (norm !== targetStreetN) continue
+
+                const cityRaw = props['addr:city'] ?? props['is_in:city'] ?? props['city']
+                const cityCandidates = [
+                  ...(cityRaw ? [String(cityRaw)] : []),
+                  ...citiesInTile,
+                ]
+                if (!cityMatches(cityCandidates)) continue
+
+                const lines: { x: number; y: number }[][] = feature.loadGeometry()
+                for (const line of lines) {
+                  const latlngs: L.LatLng[] = []
+                  for (const p of line) {
+                    const ll = toLatLng(p.x, p.y, x, y, extent)
+                    latlngs.push(ll)
+                    bounds.extend(ll)
+                  }
+                  L.polyline(latlngs, { color: '#1bccc9', weight: 3, opacity: 1 }).addTo(this.streetHighlightLayer!)
+                }
+                found = true
+              } catch (err) {
+                console.debug('drawLayer feature error', err)
+              }
+            }
+          }
+
+          await drawLayer('transportation')
+          await drawLayer('transportation_name')
+        } catch (err) {
+          console.debug('tile error', err)
+        }
+      }
+    }
+
+    if (found && bounds.isValid()) {
+      this.map.fitBounds(bounds.pad(0.1), { maxZoom: 17 })
+      return true
+    }
+    return false
+  }
+
+  private normalizeName(s: string): string {
+    return (s || '')
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase()
   }
 
   addZone(geometry: ICoordinates[][]) {

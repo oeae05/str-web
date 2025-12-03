@@ -21,6 +21,7 @@ import { IPointOfInterest } from '@interfaces/response-types'
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
   @Input() poiList: IPointOfInterest[] = []
+  @Input() selectedStreet: { street: string; city?: string; full?: string } | null = null
   private map!: L.Map
   private vectorLayer!: L.Layer
   private mapService = inject(MapService)
@@ -38,6 +39,12 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.createVectorLayer()
       this.mapService.addPOIMarkers(this.poiList)
     }
+
+    if (changes['selectedStreet'] && this.selectedStreet && this.map) {
+      // Render precise street highlight using MapService overlay
+      this.mapService.renderStreetHighlight(this.selectedStreet)
+        .catch(err => console.debug('renderStreetHighlight error', err))
+    }
   }
 
   ngAfterViewInit(): void {
@@ -51,11 +58,18 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private createStyleFunction() {
     const searchQuery = this.searchQuery.toLowerCase().trim()
+    const selectedStreetNorm = (this.selectedStreet?.street || '').toLowerCase().trim()
+    const selectedCityNorm = (this.selectedStreet?.city || '').toLowerCase().trim()
     // eslint-disable-next-line
     return (properties: any) => {
-      const streetName = (properties?.name || '').toLowerCase()
+      const streetName = (properties?.name || properties?.['name:fr'] || properties?.['name:en'] || '').toLowerCase()
+      const cityProp = (properties?.['addr:city'] || properties?.['is_in:city'] || properties?.['city'] || '').toLowerCase()
 
-      if (searchQuery && streetName && streetName.includes(searchQuery)) {
+      // Only highlight exactly the selected street (normalized) and, if available, matching city
+      const matchesStreet = selectedStreetNorm ? streetName === selectedStreetNorm : (searchQuery && streetName.includes(searchQuery))
+      const matchesCity = selectedCityNorm ? (cityProp && (cityProp === selectedCityNorm)) : true
+
+      if (matchesStreet && matchesCity) {
         return {
           weight: 1.5,
           color: '#1bccc9',
