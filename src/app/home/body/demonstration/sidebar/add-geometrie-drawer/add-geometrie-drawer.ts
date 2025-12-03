@@ -30,6 +30,8 @@ export class AddGeometrieDrawer implements OnInit {
   itineraireCoordinates: ICoordinates[] = [];
 
   private map: L.Map | null = null;
+  private tempZoneLayer: L.Polygon | null = null;
+  private tempItineraireLayer: L.Polyline | null = null;
 
   async ngOnInit() {
     this.routeId = this.route.snapshot.params['id'];
@@ -43,6 +45,8 @@ export class AddGeometrieDrawer implements OnInit {
   }
 
   closeDrawer() {
+    this.annulerItineraire();
+    this.annulerZone();
     this.closeAddGeometrie.emit();
   }
 
@@ -60,6 +64,7 @@ export class AddGeometrieDrawer implements OnInit {
   }
 
   ajouterZone() {
+    this.annulerItineraire();
     this.isRecordingZone = true;
     this.isRecordingItineraire = false;
     this.zoneCoordinates = [];
@@ -67,15 +72,30 @@ export class AddGeometrieDrawer implements OnInit {
 
   async enregistrerZone() {
     this.isRecordingZone = false;
+    if (this.tempZoneLayer && this.map) {
+      this.map.removeLayer(this.tempZoneLayer);
+      this.tempZoneLayer = null;
+    }
     const demonstrationTempo = this.demonstration;
-    if (demonstrationTempo) {
+    if (demonstrationTempo && this.zoneCoordinates.length > 0) {
       demonstrationTempo.geometries.push(this.zoneCoordinates);
-      const test = await this.demonstrationService.patchDemonstration(demonstrationTempo.id, { geometries: demonstrationTempo.geometries}) ;
-      console.log("test" , test);
+      await this.demonstrationService.patchDemonstration(demonstrationTempo.id, { geometries: demonstrationTempo.geometries });
+      window.location.reload();
+    }
+    this.zoneCoordinates = [];
+  }
+
+  annulerZone() {
+    this.isRecordingZone = false;
+    this.zoneCoordinates = [];
+    if (this.tempZoneLayer && this.map) {
+      this.map.removeLayer(this.tempZoneLayer);
+      this.tempZoneLayer = null;
     }
   }
 
   ajouterItineraire() {
+    this.annulerZone();
     this.isRecordingItineraire = true;
     this.isRecordingZone = false;
     this.itineraireCoordinates = [];
@@ -83,11 +103,25 @@ export class AddGeometrieDrawer implements OnInit {
 
   async enregistrerItineraire() {
     this.isRecordingItineraire = false;
+    if (this.tempItineraireLayer && this.map) {
+      this.map.removeLayer(this.tempItineraireLayer);
+      this.tempItineraireLayer = null;
+    }
     const demonstrationTempo = this.demonstration;
-    if (demonstrationTempo) {
+    if (demonstrationTempo && this.itineraireCoordinates.length > 0) {
       demonstrationTempo.eventRoute.push(this.itineraireCoordinates);
-      const test = await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {eventRoute: demonstrationTempo.eventRoute});
-      console.log("test", test);
+      await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {eventRoute: demonstrationTempo.eventRoute});
+      window.location.reload();
+    }
+    this.itineraireCoordinates = [];
+  }
+
+  annulerItineraire() {
+    this.isRecordingItineraire = false;
+    this.itineraireCoordinates = [];
+    if (this.tempItineraireLayer && this.map) {
+      this.map.removeLayer(this.tempItineraireLayer);
+      this.tempItineraireLayer = null;
     }
   }
 
@@ -97,13 +131,33 @@ export class AddGeometrieDrawer implements OnInit {
         latitude: e.latlng.lat,
         longitude: e.latlng.lng,
       });
+      this.drawTempZone();
     } else if (this.isRecordingItineraire) {
-      // For now, we add the coordinate regardless of whether it's on a road or not.
-      // To check if the click is on a road, we would need a vector layer of roads and check for intersections.
       this.itineraireCoordinates.push({
         latitude: e.latlng.lat,
         longitude: e.latlng.lng,
       });
+      this.drawTempItineraire();
+    }
+  }
+
+  private drawTempZone() {
+    if (!this.map) return;
+    const latLngs = this.zoneCoordinates.map(coord => L.latLng(coord.latitude, coord.longitude));
+    if (this.tempZoneLayer) {
+      this.tempZoneLayer.setLatLngs(latLngs);
+    } else {
+      this.tempZoneLayer = L.polygon(latLngs, { color: 'grey' }).addTo(this.map);
+    }
+  }
+
+  private drawTempItineraire() {
+    if (!this.map) return;
+    const latLngs = this.itineraireCoordinates.map(coord => L.latLng(coord.latitude, coord.longitude));
+    if (this.tempItineraireLayer) {
+      this.tempItineraireLayer.setLatLngs(latLngs);
+    } else {
+      this.tempItineraireLayer = L.polyline(latLngs, { color: 'grey' }).addTo(this.map);
     }
   }
 }

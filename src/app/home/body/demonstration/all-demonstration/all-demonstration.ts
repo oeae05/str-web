@@ -64,6 +64,7 @@ export class AllDemonstration implements OnInit {
       this.demonstrations = this.allDemonstrations
       this.showModal = false
       this.router.navigate(['/home/demonstration', addedDemonstration.id])
+      window.location.reload();
     } catch (error) {
       console.error('Failed to add demonstration:', error)
     }

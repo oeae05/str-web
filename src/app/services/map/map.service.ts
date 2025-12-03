@@ -84,6 +84,12 @@ export class MapService {
     return this.mapSubject.asObservable();
   }
 
+  clearAllLayers() {
+    this.poiLayer?.clearLayers();
+    this.zoneLayer?.clearLayers();
+    this.routeLayer?.clearLayers();
+  }
+
   addPOIMarkers(pois: IPointOfInterest[]) {
     if (!this.map) return
 
@@ -101,6 +107,8 @@ export class MapService {
 
     this.zoneLayer ??= L.layerGroup().addTo(this.map);
     this.zoneLayer.clearLayers();
+
+    if (!geometry) return;
 
     const bounds = L.latLngBounds([]);
 
