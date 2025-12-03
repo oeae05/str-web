@@ -35,13 +35,12 @@ export class AllDemonstration implements OnInit {
 
   async ngOnInit() {
       this.allDemonstrations = await this.demonstationService.getAllDemonstration();
-      console.log("all demonstration" , this.allDemonstrations);
       this.demonstrations = this.allDemonstrations;
   }
 
   async addDemonstration() {
-    const startDate = new Date(this.newDemonstration.startDate);
-    const endDate = new Date(this.newDemonstration.endDate);
+    const startDate = new Date(this.newDemonstration.startDate + ' ' + this.newDemonstration.startTime);
+    const endDate = new Date(this.newDemonstration.endDate + ' ' + this.newDemonstration.endTime);
 
     const newDemo = {
       title: this.newDemonstration.title,
