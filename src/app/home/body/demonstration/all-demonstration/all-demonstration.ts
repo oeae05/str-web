@@ -4,14 +4,17 @@ import { OnInit, inject } from '@angular/core'
 import { DemonstrationService } from '@services/Demonstration/demonstration'
 import { CommonModule } from '@angular/common'
 import { DemonstrationFilter } from './demonstration-filter/demonstration-filter'
-import { FormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
-import { IDemonstrationFilter } from '@interfaces/demonstration-filter'
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
+import {LucideAngularModule , Plus} from 'lucide-angular';
+import { MapService } from '@services/map/map.service'
+
 
 @Component({
   selector: 'app-all-demonstration',
   standalone: true,
-  imports: [CommonModule, DemonstrationFilter, FormsModule],
+  imports: [CommonModule, DemonstrationFilter, FormsModule, LucideAngularModule],
   templateUrl: './all-demonstration.html',
   styleUrl: './all-demonstration.scss',
 })
@@ -22,16 +25,18 @@ export class AllDemonstration implements OnInit {
   private allDemonstrations: IDemonstration[] = []
   showModal = false
   demonstationService = inject(DemonstrationService)
-  private router = inject(Router)
+  private router = inject(Router);
+  readonly plusIcon = Plus;
+  private readonly mapService = inject(MapService);
 
   newDemonstration = {
     title: '',
     description: '',
     startDate: '',
     endDate: '',
-    startTime: '',
-    endTime: '',
-  }
+    startTime: '00:00',
+    endTime: '00:00'
+  };
 
   async ngOnInit() {
     this.allDemonstrations = await this.demonstationService.getAllDemonstration()
@@ -39,17 +44,15 @@ export class AllDemonstration implements OnInit {
   }
 
   async addDemonstration() {
-    const newDemo: Partial<IDemonstration> = {
+    const startDate = new Date(this.newDemonstration.startDate + ' ' + this.newDemonstration.startTime);
+    const endDate = new Date(this.newDemonstration.endDate + ' ' + this.newDemonstration.endTime);
+
+    const newDemo = {
       title: this.newDemonstration.title,
       description: this.newDemonstration.description,
-      startDate: new Date(
-        `${this.newDemonstration.startDate}T${this.newDemonstration.startTime}`,
-      ).toISOString(),
-      endDate: new Date(
-        `${this.newDemonstration.endDate}T${this.newDemonstration.endTime}`,
-      ).toISOString(),
-      teams: [],
-    }
+      startDate: startDate.toISOString(),
+      endDate: endDate.toISOString(),
+    };
 
     try {
       const addedDemonstration = await this.demonstationService.addDemonstration(
@@ -67,6 +70,14 @@ export class AllDemonstration implements OnInit {
   goToDemonstration(id: number) {
     this.router.navigate(['/home/demonstration', id])
   }
+
+  async showDemonstrationRoute(id: number) {
+    const demonstration = await this.demonstationService.getDemonstrationById(id);
+    if (demonstration && demonstration.eventRoute) {
+      this.mapService.drawPolyline(demonstration.eventRoute);
+    }
+  }
+
 
   onFilterChanged(filters: IDemonstrationFilter) {
     let filteredData = this.allDemonstrations

@@ -1,19 +1,24 @@
 import { inject, Injectable } from '@angular/core'
 import * as L from 'leaflet'
 import { environment } from '@env/environment'
-import { IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import {ICoordinates, IEquipment, IPointOfInterest} from '@interfaces/response-types'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
 import { ApiService } from '../API/api'
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
   private map: L.Map | null = null
   private poiLayer: L.LayerGroup | null = null
+  private zoneLayer: L.LayerGroup | null = null
+  private routeLayer: L.LayerGroup | null = null;
   private poiMarkers = new Map<number, L.Marker>()
 
   private readonly apiService = inject(ApiService)
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
+
+  private mapSubject = new BehaviorSubject<L.Map | null>(null);
 
   pois = toSignal(
     this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map(res => res.data ?? [])),
@@ -34,10 +39,17 @@ export class MapService {
 
     const prevMap = this.map
     this.map = map
+    this.mapSubject.next(this.map);
 
     if (!this.map) {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
         this.poiLayer.remove()
+      }
+      if (this.zoneLayer && prevMap && prevMap.hasLayer(this.zoneLayer)) {
+        this.zoneLayer.remove()
+      }
+      if (this.routeLayer && prevMap && prevMap.hasLayer(this.routeLayer)) {
+        this.routeLayer.remove()
       }
       return
     }
@@ -48,12 +60,28 @@ export class MapService {
       this.poiLayer.addTo(this.map)
     }
 
+    if (!this.zoneLayer) {
+      this.zoneLayer = L.layerGroup().addTo(this.map)
+    } else if (!this.map.hasLayer(this.zoneLayer)) {
+      this.zoneLayer.addTo(this.map)
+    }
+
+    if (!this.routeLayer) {
+      this.routeLayer = L.layerGroup().addTo(this.map);
+    } else if (!this.map.hasLayer(this.routeLayer)) {
+      this.routeLayer.addTo(this.map);
+    }
+
     const currentPois = this.pois()
     if (currentPois && currentPois.length) {
       this.addPOIMarkers(currentPois)
     } else {
       this.map.invalidateSize()
     }
+  }
+
+  getMap() {
+    return this.mapSubject.asObservable();
   }
 
   addPOIMarkers(pois: IPointOfInterest[]) {
@@ -66,6 +94,48 @@ export class MapService {
     pois.forEach(poi => this.addSinglePOIMarker(poi))
 
     this.map.invalidateSize()
+  }
+
+  addZone(geometry: ICoordinates[][]) {
+    if (!this.map) return;
+
+    this.zoneLayer ??= L.layerGroup().addTo(this.map);
+    this.zoneLayer.clearLayers();
+
+    const bounds = L.latLngBounds([]);
+
+    geometry.forEach(zoneCoordinates => {
+      const latLngs = zoneCoordinates.map(c => L.latLng(c.latitude, c.longitude));
+      const polygon = L.polygon(latLngs, { color: 'rgb(43, 214, 131)' }).addTo(this.zoneLayer!);
+      if (latLngs.length > 0) {
+        bounds.extend(polygon.getBounds());
+      }
+    });
+
+    if (bounds.isValid()) {
+      this.map.fitBounds(bounds);
+    }
+  }
+
+  drawPolyline(eventRoutes: ICoordinates[][]) {
+    if (!this.map || !eventRoutes) return;
+
+    this.routeLayer ??= L.layerGroup().addTo(this.map);
+    this.routeLayer.clearLayers();
+
+    const bounds = L.latLngBounds([]);
+
+    eventRoutes.forEach(route => {
+      if (route && route.length >= 2) {
+        const latLngs = route.map(c => L.latLng(c.latitude, c.longitude));
+        const polyline = L.polyline(latLngs, { color: 'blue' }).addTo(this.routeLayer!);
+        bounds.extend(polyline.getBounds());
+      }
+    });
+
+    if (bounds.isValid()) {
+      this.map.fitBounds(bounds);
+    }
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {

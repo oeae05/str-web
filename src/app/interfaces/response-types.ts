@@ -38,6 +38,7 @@ export interface IEquipment {
 
 export interface IPointOfInterest {
   id: number
+  eventId:number,
   coordinates: ICoordinates
   address?: string
   comment: string
@@ -65,33 +66,20 @@ export interface IEquipmentPlacement {
 export interface IAuthResponse {
   access_token: string
 }
-
-export interface IGeometry {
-  coordinates: number[][]
-}
-
 export interface IDemonstration {
   id: number
   startDate: string
   endDate: string
   title: string
   description: string
-  eventRoute: string[]
-  geometry: IGeometry
+  eventRoute: ICoordinates[][]
+  geometries: ICoordinates[][]
   createdAt: string
   updatedAt: string
-  eventEquipments: IEquipmentPlacement[]
-  teams: ITeam[]
-  eventIps: IPointOfInterestWrapper[]
-}
-
-export interface IPointOfInterestWrapper {
-  id: number
-  eventId: number
-  interestPointId: number
-  createdAt: string
-  updatedAt: string
-  interestPoint: IPointOfInterest
+  eventEquipments : IEquipmentPlacement[]
+  teams : ITeam[]
+  interestPoints : IPointOfInterest[]
+  status: 'VALIDEE' | 'EN_ATTENTE'
 }
 
 export interface ITeam {

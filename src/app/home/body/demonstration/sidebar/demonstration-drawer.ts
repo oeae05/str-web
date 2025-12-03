@@ -4,6 +4,7 @@ import { IEquipment } from '@interfaces/response-types'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MatSelectModule } from '@angular/material/select'
 import { MatFormFieldModule } from '@angular/material/form-field'
+import { DragDropModule } from '@angular/cdk/drag-drop'
 
 @Component({
   selector: 'app-demonstration-drawer',
@@ -13,6 +14,7 @@ import { MatFormFieldModule } from '@angular/material/form-field'
     MatFormFieldModule,
     FormsModule,
     ReactiveFormsModule,
+    DragDropModule,
   ],
   templateUrl: './demonstration-drawer.html',
   styleUrl: './demonstration-drawer.scss',

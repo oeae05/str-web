@@ -2,29 +2,39 @@ import { Component, inject, OnInit } from '@angular/core'
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map'
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer'
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons'
-import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+//import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ApiService } from '@services/API/api'
-import { IDemonstration, IEquipment, IPointOfInterest } from '@interfaces/response-types'
+import {IDemonstration, IEquipment, ICoordinates, IPointOfInterest} from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
-import { ActivatedRoute } from '@angular/router'
+import {ActivatedRoute} from '@angular/router';
+import {LucideAngularModule, Search , MousePointer2 , PenTool} from 'lucide-angular';
+import {NgIf} from "@angular/common";
+import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
+
 
 @Component({
   selector: 'app-demonstration-tab',
-  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, PlaceEquipmentModal],
+  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
 export class DemonstrationTab implements OnInit {
   displayModalFlag = false
+  displayFilterModalFlag = false
+  displayAddGeometrieModal = false;
   apiService = inject(ApiService)
   searchQuery = ''
   mapService = inject(MapService)
   route = inject(ActivatedRoute)
   POIs: IPointOfInterest[] = []
-  routeId: string | null = null
+  routeId : string | null = null
+  demonstration: IDemonstration | null = null
+  protected readonly SearchIcon = Search;
+  protected readonly mousePointer = MousePointer2
+  protected readonly penTool = PenTool
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
@@ -46,41 +56,58 @@ export class DemonstrationTab implements OnInit {
       return
     }
 
-    await this.loadPOIs()
-    this.addPOIsToMap(this.POIs)
+    await this.loadDemonstration()
+    if (this.demonstration) {
+      this.addPOIsToMap(this.POIs)
+      this.addZoneToMap(this.demonstration.geometries)
+      this.addRouteToMap(this.demonstration.eventRoute)
+    }
   }
 
-  async loadPOIs() {
+  async loadDemonstration() {
     return new Promise<void>(resolve => {
       this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe(res => {
         if (res.success && res.data) {
-          console.log(res.data)
-          for (const eventIp of res.data.eventIps) {
-            this.POIs.push(eventIp.interestPoint)
-          }
-          this.POIs = res.data.eventIps.map(eventIp => eventIp.interestPoint)
+          this.demonstration = res.data
+          this.POIs = res.data.interestPoints
         } else {
-          toast.error('Erreur lors du chargement des POIs')
+          toast.error('Erreur lors du chargement de la démonstration')
         }
         resolve()
       })
     })
   }
 
-  // When POIs change, add markers to the map
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
-      const simple: IPointOfInterest[] = pois.map(p => ({
-        id: p.id,
-        coordinates: p.coordinates,
-        comment: p.comment,
-        images: p.images,
-        createdAt: p.createdAt,
-        updatedAt: p.updatedAt,
-      }))
-      this.mapService.addPOIMarkers(simple)
+      this.mapService.addPOIMarkers(pois)
     } catch (err) {
       console.warn('Could not add POIs to map', err)
     }
+  }
+
+  private addZoneToMap(geometry: ICoordinates[][]) {
+    try {
+      this.mapService.addZone(geometry)
+    } catch (err) {
+      console.warn('Could not add zone to map', err)
+    }
+  }
+
+  private addRouteToMap(route: ICoordinates[][]) {
+    try {
+      this.mapService.drawPolyline(route)
+    } catch (err) {
+      console.warn('Could not add route to map', err)
+    }
+  }
+
+  displayFilterModal() {
+    this.displayFilterModalFlag = !this.displayFilterModalFlag
+  }
+
+  addGeometrie() {
+    this.displayFilterModalFlag = false;
+    this.displayAddGeometrieModal = !this.displayAddGeometrieModal;
   }
 }

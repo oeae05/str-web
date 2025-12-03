@@ -1,15 +1,14 @@
 <div class="box-container">
-  <div class="item">
-    <app-demonstration-drawer [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
-      @if (displayModalFlag) {
-        <app-place-equipment-modal
-          [ListOfEquipments]="safetyEquipments()"
-          (closed)="displayModal($event)"
-        ></app-place-equipment-modal>
-      }
+  <div class="column">
+
+    <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()"></lucide-icon>
+    <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()"></lucide-icon>
+    <app-export-buttons></app-export-buttons>
   </div>
-  <div class="item">
-    <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
+  <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
+  <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal" (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
+
+  <div class="map-container">
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
   </div>
 </div>
