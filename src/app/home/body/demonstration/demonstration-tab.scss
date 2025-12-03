@@ -1,5 +1,35 @@
 @use '../../../../globalVariables' as *;
 
+:host {
+  height: 100%;
+  display: flex;
+}
+
+.box-container {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 4%;
+  background-color: rgb(23, 27, 33);
+  height: 100%;
+}
+
+.tool-group-top, .tool-group-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: $small-spacing;
+  background-color: rgba(23, 27, 33, 0.8);
+  padding: $small-spacing;
+  border-radius: $border-radius-small;
+}
+
 #loading {
   position: fixed;
   top: 0;
@@ -13,8 +43,11 @@
   z-index: 9999;
 }
 
-.column{
-  height: 100%;
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
   min-width: 4%;
   background-color: rgb(23, 27, 33);
 }
@@ -22,7 +55,7 @@
 .box-container {
   display: flex;
   flex-direction: row;
-  height: 100vh;
+  height: 93vh;
 }
 
 .map-container {

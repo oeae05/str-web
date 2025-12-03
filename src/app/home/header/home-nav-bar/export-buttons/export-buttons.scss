@@ -5,20 +5,9 @@
   flex-direction: column;
   gap: 1.5rem;
   margin-right: $medium-spacing;
-  margin-top: $medium-spacing;
+  margin-top: $small-spacing;
   align-items: center;
 
-  .icon {
-    color: white;
-    cursor: pointer;
-    width: 28px;
-    height: 28px;
-    transition: transform 0.2s ease-in-out;
-
-    &:hover {
-      transform: scale(1.1);
-    }
-  }
 }
 
 /*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/

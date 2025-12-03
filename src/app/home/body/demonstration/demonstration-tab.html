@@ -1,11 +1,12 @@
 <div class="box-container">
   <div class="column">
-    <div>
+    <div class="tool-group-top">
       <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()" class="mousePointer"></lucide-icon>
       <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"></lucide-icon>
-      <app-export-buttons></app-export-buttons>
+
     </div>
-    <div>
+    <div class="tool-group-bottom">
+      <app-export-buttons></app-export-buttons>
       <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"></lucide-icon>
     </div>
   </div>

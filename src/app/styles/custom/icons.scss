@@ -20,20 +20,66 @@
   display: inline-block;
   margin-right: $small-spacing;
   color: $text-color-light;
+  margin-bottom: $small-spacing;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+
 }
 
 .mousePointer {
   width: 1.5em;
   height: 1.5em;
+  margin-bottom: $small-spacing;
   color: $text-color-light;
   display: inline-block;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+
+}
+
+.ExportPDFIcon {
+  width: 1.5em;
+  height: 1.5em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.ExportCSVIcon {
+  width: 1.5em;
+  height: 1.5em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
 }
 
 .penTool {
   width: 1.5em;
   height: 1.5em;
-  color: $text-color-light;
+  margin-bottom: $small-spacing;
   display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
 }
 
 .SearchIcon {
