@@ -5,10 +5,18 @@
   gap: 24px;
   align-items: flex-start;
   padding: 12px;
+
+  @media (max-width: 800px) {
+    flex-direction: column;
+  }
 }
 
 .filters {
   width: 280px;
+
+  @media (max-width: 800px) {
+    width: 100%;
+  }
 }
 
 .right-panel {
@@ -19,6 +27,10 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: 12px;
+
+  @media (max-width: 800px) {
+    justify-content: flex-start;
+  }
 }
 
 .add-btn {
@@ -32,39 +44,45 @@
   cursor: pointer;
 }
 
-.content table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 2px solid rgb(140 140 140);
-  font-family: sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 1px;
-}
+.content {
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 2px solid rgb(140 140 140);
+    font-family: sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
 
-.content thead {
-  background: $accent-color;
-}
+  thead {
+    border-radius: 0 $border-radius-large 0 $border-radius-large;
+    background: $accent-color;
+  }
 
-.content th,
-.content td {
-  border: 1px solid rgb(160 160 160);
-  padding: 8px 10px;
-}
+  th,
+  td {
+    border: 1px solid rgb(160 160 160);
+    padding: 8px 10px;
 
-.content td:last-of-type {
-  text-align: center;
-}
+    &:last-of-type {
+      text-align: center;
+    }
+  }
 
-.content tbody > tr:nth-of-type(odd) {
-  background-color: rgb(31, 38, 46);
-}
+  tbody {
+    > tr {
+      &:nth-of-type(odd) {
+        background-color: rgb(31, 38, 46);
+      }
+      &:nth-of-type(even) {
+        background-color: rgb(40, 47, 56);
+      }
+    }
+  }
 
-.content tbody > tr:nth-of-type(even) {
-  background-color: rgb(40, 47, 56);
-}
-
-.content td {
-  color: white;
+  td {
+    color: white;
+  }
 }
 
 .backdrop {
@@ -86,123 +104,113 @@
   max-width: 680px;
   max-height: 80vh;
   overflow: hidden;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   z-index: 1000;
-}
 
-.modal form {
-  padding: 24px;
-}
-
-.modal h2 {
-  background: $accent-color;
-  color: $text-color-dark;
-  margin: 0;
-  padding: 20px 24px;
-  font-size: 20px;
-  font-weight: 600;
-}
-
-.modal > form > div {
-  margin-bottom: 20px;
-}
-
-.modal label {
-  display: block;
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
-  margin-bottom: 8px;
-}
-
-.modal input[type="text"],
-.modal input[type="date"],
-.modal input[type="time"],
-.modal textarea,
-.modal select {
-  width: 100%;
-  padding: 10px 12px;
-  border: none;
-  border-radius: 6px;
-  background: white;
-  color: rgb(31, 38, 46);
-  font-size: 14px;
-  box-sizing: border-box;
-}
-
-.modal textarea {
-  min-height: 80px;
-  resize: vertical;
-  font-family: inherit;
-}
-
-.modal select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232d3748' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 12px center;
-  padding-right: 36px;
-}
-
-.modal .form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.modal .button-group {
-  display: flex;
-  gap: 12px;
-  justify-content: flex-end;
-  margin-top: 24px;
-}
-
-.modal button[type="submit"] {
-  display: flex;
-  align-items: center;
-  gap: $small-spacing;
-  background: $accent-color;
-  color: $text-color-dark;
-  border: none;
-  padding: 10px 32px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.modal button[type="submit"]:hover {
-  background: $accent-color;
-}
-
-.modal button[type="button"] {
-  display: flex;
-  align-items: center;
-  gap: $small-spacing;
-  background: #f56565;
-  color: $text-color-dark;
-  border: none;
-  padding: 10px 32px;
-  border-radius: 6px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-
-.modal button[type="button"]:hover {
-  background: #e53e3e;
-}
-
-@media (max-width: 800px) {
-  .all-demo-layout {
-    flex-direction: column;
+  form {
+    padding: 24px;
   }
-  .filters {
+
+  h2 {
+    background: $accent-color;
+    color: $text-color-dark;
+    margin: 0;
+    padding: 20px 24px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  > form > div {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  input[type="time"],
+  textarea,
+  select {
     width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: white;
+    color: rgb(31, 38, 46);
+    font-size: 14px;
+    box-sizing: border-box;
   }
-  .add-row {
-    justify-content: flex-start;
+
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+    font-family: inherit;
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232d3748' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  button {
+    &[type="submit"] {
+      display: flex;
+      align-items: center;
+      gap: $small-spacing;
+      background: $accent-color;
+      color: $text-color-dark;
+      border: none;
+      padding: 10px 32px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: $accent-color;
+      }
+    }
+
+    &[type="button"] {
+      display: flex;
+      align-items: center;
+      gap: $small-spacing;
+      background: #f56565;
+      color: $text-color-dark;
+      border: none;
+      padding: 10px 32px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #e53e3e;
+      }
+    }
   }
 }
