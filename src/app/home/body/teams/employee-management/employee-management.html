@@ -41,26 +41,19 @@
 
         <div class="search-tool">
           <lucide-icon [name]="SearchIcon" ></lucide-icon>
-          <input class="employee-search" type="text" placeholder="Rechercher un employé..." (input)="onSearch($event)" />
+          <input class="employee-search" [(ngModel)]="doSearchEmp" type="text" placeholder="Rechercher un employé..." (input)="onSearch()" />
         </div>
       </div>
 
       <div class="list-display">
-        @for (employee of employeeList; track employee.id) {
-
+        @for (employee of filteredEmployeeList; track employee.id) {
           <div class="employee-card">
-
             <div class="employee-info">
-
               <div class="employee-name">
                 <lucide-icon class="employee-avatar" [name]="UserIcon" ></lucide-icon>
                 <p>{{ employee.firstName }} {{ employee.lastName }}</p>
               </div>
-
-
-
             </div>
-
             <div class="employee-actions">
               <button class="btn-edit" (click)="editEmployee(employee)">
                 <lucide-icon [name]="EditIcon"></lucide-icon>
@@ -71,7 +64,11 @@
                 Supprimer
               </button>
             </div>
-
+          </div>
+        }
+        @if (filteredEmployeeList.length === 0) {
+          <div class="no-results">
+            <p>Aucun employé trouvé pour "{{ doSearchEmp }}"</p>
           </div>
         }
       </div>

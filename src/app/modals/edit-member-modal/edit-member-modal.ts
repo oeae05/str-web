@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, Output } from '@angular/core'
+import { Component, EventEmitter, inject, Input, Output, OnInit } from '@angular/core'
 import { ITeamMember } from '@interfaces/response-types'
 import { LucideAngularModule, PlusIcon, XIcon } from 'lucide-angular'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
@@ -10,7 +10,7 @@ import { ApiService } from '@services/API/api'
   templateUrl: './edit-member-modal.html',
   styleUrl: './edit-member-modal.scss',
 })
-export class EditMemberModal {
+export class EditMemberModal implements OnInit {
   @Output() closed = new EventEmitter<boolean>()
 
   api = inject(ApiService)
@@ -25,6 +25,11 @@ export class EditMemberModal {
     lastName: '',
     createdAt: '',
     updatedAt: '',
+  }
+
+  ngOnInit() {
+    this.newFirstname = this.member.firstName
+    this.newLastname = this.member.lastName
   }
 
   protected cancelEditTeam() {

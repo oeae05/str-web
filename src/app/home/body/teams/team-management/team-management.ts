@@ -1,5 +1,6 @@
 import { Component, inject, OnChanges, OnInit } from '@angular/core'
 import { Router } from '@angular/router'
+import Fuse from 'fuse.js'
 import { FormsModule } from '@angular/forms'
 import {
   Delete,
@@ -26,6 +27,27 @@ import { DatePipe } from '@angular/common'
   standalone: true,
 })
 export class TeamManagement implements OnInit, OnChanges {
+
+  fuseOptions = {
+    isCaseSensitive: false,
+    // includeScore: false,
+    // ignoreDiacritics: false,
+    // shouldSort: true,
+    // includeMatches: true,
+    // findAllMatches: false,
+    minMatchCharLength: 1,
+    // location: 0,
+    threshold: 0.3,
+    // distance: 100,
+    // useExtendedSearch: false,
+    // ignoreLocation: false,
+    // ignoreFieldNorm: false,
+    // fieldNormWeight: 1,
+    keys: [
+      "name",
+    ]
+  };
+
   readonly UserIcon = User
   readonly SearchIcon = Search
   readonly ListIcon = LayoutList
@@ -41,6 +63,7 @@ export class TeamManagement implements OnInit, OnChanges {
 
   allMembers: ITeamMember[] = []
   allTeams: ITeam[] = []
+  filteredTeamList: ITeam[] = []
   allEvents: IDemonstration[] = []
 
   teamName = ''
@@ -51,6 +74,9 @@ export class TeamManagement implements OnInit, OnChanges {
   memberDropdownOpen = false
   searchQuery = ''
   selectedTeamId = 0
+
+  fuse = new Fuse<ITeam>([], this.fuseOptions);
+  doSearchTeam = '';
 
   async ngOnInit() {
     await this.fetchMemberList()
@@ -83,11 +109,12 @@ export class TeamManagement implements OnInit, OnChanges {
       next: response => {
         if (response && response.data) {
           this.allTeams = response.data
-          console.log('Team list fetched:', response.data)
+          this.filteredTeamList = response.data
+          this.fuse.setCollection(this.allTeams)
         }
       },
       error: error => {
-        console.error('Error fetching member list:', error)
+        console.error('Error fetching team list:', error)
       },
     })
   }
@@ -130,6 +157,7 @@ export class TeamManagement implements OnInit, OnChanges {
   cancelCreateTeam() {
     this.teamName = ''
     this.selectedMembers = []
+    this.selectedEventId = 0
     this.searchQuery = ''
 
     this.eventDropdownOpen = false
@@ -196,8 +224,13 @@ export class TeamManagement implements OnInit, OnChanges {
     })
   }
 
-  onSearch($event: never) {
-    return $event
+  onSearch() {
+    if (!this.doSearchTeam || this.doSearchTeam.trim() === '') {
+      this.filteredTeamList = this.allTeams;
+      return;
+    }
+    const result = this.fuse.search(this.doSearchTeam);
+    this.filteredTeamList = result.map(r => r.item);
   }
 
   getEventName(eventId: number) {

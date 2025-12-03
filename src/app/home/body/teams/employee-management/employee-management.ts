@@ -1,5 +1,6 @@
 import { Component, inject, OnInit } from '@angular/core'
 import { IDemonstration, ITeamMember } from '@interfaces/response-types'
+import Fuse from 'fuse.js'
 import {
   LucideAngularModule,
   Search,
@@ -26,6 +27,28 @@ import { Router } from '@angular/router'
   standalone: true,
 })
 export class EmployeeManagement implements OnInit {
+
+  fuseOptions = {
+    isCaseSensitive: false,
+    // includeScore: false,
+    // ignoreDiacritics: false,
+    // shouldSort: true,
+    // includeMatches: true,
+    // findAllMatches: false,
+    minMatchCharLength: 1,
+    // location: 0,
+    threshold: 0.3,
+    // distance: 100,
+    // useExtendedSearch: false,
+    // ignoreLocation: false,
+    // ignoreFieldNorm: false,
+    // fieldNormWeight: 1,
+    keys: [
+      "lastName",
+      "firstName"
+    ]
+  };
+
   readonly UserIcon = User
   readonly SearchIcon = Search
   readonly ListIcon = LayoutList
@@ -39,6 +62,7 @@ export class EmployeeManagement implements OnInit {
   apiService = inject(ApiService)
 
   employeeList: ITeamMember[] = []
+  filteredEmployeeList: ITeamMember[] = []
   eventList: IDemonstration[] = []
 
   firstname = ''
@@ -54,7 +78,10 @@ export class EmployeeManagement implements OnInit {
     updatedAt: '',
   }
 
+  fuse = new Fuse<ITeamMember>([], this.fuseOptions);
+
   editMemberModalClosed = true
+  doSearchEmp= '';
 
   async ngOnInit() {
     await this.fetchEmployeeList()
@@ -79,6 +106,8 @@ export class EmployeeManagement implements OnInit {
       next: response => {
         if (response && response.data) {
           this.employeeList = response.data
+          this.filteredEmployeeList = response.data
+          this.fuse.setCollection(this.employeeList)
         }
       },
       error: error => {
@@ -134,12 +163,23 @@ export class EmployeeManagement implements OnInit {
     })
   }
 
-  onSearch($event: never) {
-    return $event
+  onSearch() {
+    // 6. Si le champ est vide, on réaffiche tout le monde
+    if (!this.doSearchEmp || this.doSearchEmp.trim() === '') {
+      this.filteredEmployeeList = this.employeeList;
+      return;
+    }
+
+    // 7. On lance la recherche
+    const result = this.fuse.search(this.doSearchEmp);
+
+    // 8. Fuse renvoie un tableau d'objets { item, refIndex, score }.
+    // On doit extraire "item" pour récupérer notre objet ITeamMember.
+    this.filteredEmployeeList = result.map(r => r.item);
   }
 
   protected closeEditTeamModal($event: boolean) {
-    this.router.navigate(['/home/management/employees'])
+    this.fetchEmployeeList()
     this.editMemberModalClosed = $event
   }
 }

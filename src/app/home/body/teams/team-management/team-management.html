@@ -82,7 +82,7 @@
                     [checked]="selectedEventId === event.id"
                     (change)="setSelectedEvent(event.id)"
                   />
-                  {{ event.title }} - {{ event.startDate | date:'dd/MM/yyyy' }}
+                  {{ event.title }} - {{ event.startDate | date : 'dd/MM/yyyy' }}
                 </label>
               </div>
             }
@@ -103,7 +103,6 @@
   </div>
 
   <div class="list-teams">
-
     <div class="tool-bar">
       <div class="btn-tool-bar">
         <button>
@@ -114,12 +113,11 @@
 
       <div class="search-tool">
         <lucide-icon [name]="SearchIcon" ></lucide-icon>
-        <input class="team-search" type="text" placeholder="Rechercher une équipe..." (input)="onSearch($event)" />
+        <input class="team-search" [(ngModel)]="doSearchTeam" type="text" placeholder="Rechercher une équipe..." (input)="onSearch()" />
       </div>
     </div>
-
     <div class="list-display">
-      @for (team of allTeams; track team.id) {
+      @for (team of filteredTeamList; track team.id) {
         <a
           role="button"
           tabindex="0"
@@ -175,7 +173,11 @@
         </div>
         </a>
       }
+      @if (filteredTeamList.length === 0) {
+        <div class="no-results" style="padding: 20px; text-align: center; color: gray;">
+          <p>Aucune équipe trouvée pour "{{ doSearchTeam }}"</p>
+        </div>
+      }
     </div>
-
   </div>
 </div>
