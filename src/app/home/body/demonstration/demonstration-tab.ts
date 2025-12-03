@@ -20,7 +20,6 @@ import {NgIf} from "@angular/common";
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
 import {Timeline} from '@app/modals/timeline/timeline';
 
-
 @Component({
   selector: 'app-demonstration-tab',
   imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer, Timeline],
@@ -71,7 +70,6 @@ export class DemonstrationTab implements OnInit {
       toast.error('ID de route manquant')
       return
     }
-
     await this.loadDemonstration()
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
@@ -79,6 +77,7 @@ export class DemonstrationTab implements OnInit {
       this.addRouteToMap(this.demonstration.eventRoute)
     }
   }
+
 
   async loadDemonstration() {
     return new Promise<void>(resolve => {

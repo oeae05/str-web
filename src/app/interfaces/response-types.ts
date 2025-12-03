@@ -54,11 +54,13 @@ export interface ICoordinates {
 
 export interface IEquipmentPlacement {
   id: number
-  quantity: number
   equipmentId: number
   interestPointId: number
-  latitude: number
-  longitude: number
+  eventId: number
+  quantity: number
+  coordinates: ICoordinates[]
+  dropOffDate: string
+  removalDate: string
   createdAt: string
   updatedAt: string
 }

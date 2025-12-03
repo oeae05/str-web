@@ -43,15 +43,9 @@
 }
 
 @if (isTimelineModalOpen) {
-  <div class="modal-overlay">
-    <div class="modal-content timeline-modal">
-      <h2>Timeline des modifications</h2>
-      <app-timeline  ></app-timeline>
-      <button class="btn" (click)="closeTimelineModal()">
-        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
-        Fermer
-      </button>
-    </div>
-  </div>
-
+      <app-timeline
+        [event]="demonstration"
+        (closeModal)="closeTimelineModal()"
+      >
+      </app-timeline>
 }
