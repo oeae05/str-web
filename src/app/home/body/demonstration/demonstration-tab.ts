@@ -74,12 +74,64 @@ export class DemonstrationTab implements OnInit {
   loading = false
   isTimelineModalOpen = false
 
-  onStreetSelected(sel: { street: string; city?: string; full?: string }) {
+  async onStreetSelected(sel: { street: string; city?: string; full?: string }) {
     this.selectedStreet = sel
     this.searchQuery = sel.street
-    this.mapService
-      .zoomToStreet(sel)
-      .catch(err => console.warn('zoomToStreet failed', err))
+    // Render highlight and then zoom; this also records highlighted streets
+    try {
+      const ok = await this.mapService.renderStreetHighlight(sel)
+      if (!ok) await this.mapService.zoomToStreet(sel)
+      // Upstream filtering already avoids drawing wrong-city segments; get logical removals
+      const removed = this.mapService.getRemovedStreets()
+
+      // After filtering, generate the TXT including kept and removed streets
+      this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed)
+    } catch (err) {
+      console.warn('renderStreetHighlight failed', err)
+    }
+  }
+
+  private exportSelectionTxt(
+    query: { street: string; city?: string },
+    removed: { street: string; city?: string }[] = [],
+  ) {
+    try {
+      const highlighted = this.mapService.getHighlightedStreets()
+      const lines: string[] = []
+      const qCity = (query.city || '').trim()
+      lines.push(`Requête: ${query.street}${qCity ? ', ' + qCity : ''}`)
+      lines.push('Rues dessinées:')
+      if (highlighted.length === 0) {
+        lines.push('- (aucune)')
+      } else {
+        for (const s of highlighted) {
+          const city = (s.city || '').trim()
+          lines.push(`- ${s.street}${city ? ', ' + city : ''}`)
+        }
+      }
+
+      if (removed.length > 0) {
+        lines.push('')
+        lines.push('Rues effacées (hors ville sélectionnée):')
+        for (const s of removed) {
+          const city = (s.city || '').trim()
+          lines.push(`- ${s.street}${city ? ', ' + city : ''}`)
+        }
+      }
+      const content = lines.join('\n') + '\n'
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      const cityPart = qCity ? `_${qCity.replace(/\s+/g, '_')}` : ''
+      a.download = `selection_${query.street.replace(/\s+/g, '_')}${cityPart}.txt`
+      a.href = url
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      console.warn('exportSelectionTxt error', err)
+    }
   }
 
   safetyEquipments = toSignal(

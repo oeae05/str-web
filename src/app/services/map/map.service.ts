@@ -21,6 +21,8 @@ export class MapService {
   private equipmentLayer: L.LayerGroup | null = null
   private poiMarkers = new Map<number, L.Marker>()
   private streetHighlightLayer: L.LayerGroup | null = null
+  private highlightedStreets: { street: string; city?: string }[] = []
+  private removedStreets: { street: string; city?: string }[] = []
 
   private readonly apiService = inject(ApiService)
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
@@ -64,6 +66,8 @@ export class MapService {
       if (this.equipmentLayer && prevMap && prevMap.hasLayer(this.equipmentLayer)) {
         this.equipmentLayer.remove()
       }
+      this.highlightedStreets = []
+      this.removedStreets = []
       return
     }
 
@@ -310,6 +314,8 @@ export class MapService {
     // Prepare/clear layer
     this.streetHighlightLayer ??= L.layerGroup().addTo(this.map)
     this.streetHighlightLayer.clearLayers()
+    this.highlightedStreets = []
+    this.removedStreets = []
 
     const pbfMod = await import('pbf')
     const vtMod = await import('@mapbox/vector-tile')
@@ -336,12 +342,15 @@ export class MapService {
     const worldSize = 4096 * Math.pow(2, Z)
     const bounds = L.latLngBounds([])
 
-    const cityMatches = (cityCandidates: string[]): boolean => {
-      if (!targetCityN) return true
-      const any = cityCandidates
-        .map(c => this.normalizeName(c))
-        .some(cn => cn === targetCityN)
-      return any
+    const pickMatchingCity = (cityCandidates: string[]): string | undefined => {
+      const normalized = cityCandidates.map(c => this.normalizeName(c))
+      if (targetCityN) {
+        const idx = normalized.findIndex(cn => cn === targetCityN)
+        if (idx >= 0) return cityCandidates[idx]
+        return undefined
+      }
+      // If no specific city requested, prefer the first candidate
+      return cityCandidates[0]
     }
 
     const toLatLng = (px: number, py: number, x: number, y: number, extent: number) => {
@@ -415,7 +424,13 @@ export class MapService {
                   ...(cityRaw ? [String(cityRaw)] : []),
                   ...citiesInTile,
                 ]
-                if (!cityMatches(cityCandidates)) continue
+                const matchedCity = pickMatchingCity(cityCandidates)
+                // If a specific city was requested and none matched, mark as removed and skip drawing
+                if (targetCityN && !matchedCity) {
+                  const removedCity = cityCandidates[0]
+                  this.removedStreets.push({ street: nm, city: removedCity })
+                  continue
+                }
 
                 const lines: { x: number; y: number }[][] = feature.loadGeometry()
                 for (const line of lines) {
@@ -423,10 +438,14 @@ export class MapService {
                   for (const p of line) {
                     const ll = toLatLng(p.x, p.y, x, y, extent)
                     latlngs.push(ll)
-                    bounds.extend(ll)
                   }
-                  L.polyline(latlngs, { color: '#1bccc9', weight: 3, opacity: 1 }).addTo(this.streetHighlightLayer!)
+                  const poly = L.polyline(latlngs, { color: '#1bccc9', weight: 3, opacity: 1 }).addTo(this.streetHighlightLayer!)
+                  ;(poly as any).__streetInfo = { street: nm, city: matchedCity }
+                  // Extend bounds only for drawn segments
+                  for (const ll of latlngs) bounds.extend(ll)
                 }
+                // Track the highlighted street for later export (use matched city)
+                this.highlightedStreets.push({ street: nm, city: matchedCity })
                 found = true
               } catch (err) {
                 console.debug('drawLayer feature error', err)
@@ -447,6 +466,82 @@ export class MapService {
       return true
     }
     return false
+  }
+
+  /**
+   * After rendering, keep only segments whose city matches targetCity.
+   * Returns the list of segments (street, city) that were removed.
+   */
+  filterHighlightedByCity(targetCity?: string): { street: string; city?: string }[] {
+    if (!this.streetHighlightLayer || !targetCity) {
+      this.removedStreets = []
+      return []
+    }
+
+    const targetCityN = this.normalizeName(targetCity)
+    const removed: { street: string; city?: string }[] = []
+
+    this.streetHighlightLayer.eachLayer(layer => {
+      const info = (layer as any).__streetInfo as { street: string; city?: string } | undefined
+      if (!info) return
+      const cN = this.normalizeName(info.city || '')
+      if (cN !== targetCityN) {
+        removed.push({ street: info.street, city: info.city })
+        layer.remove()
+      }
+    })
+
+    // Recompute highlightedStreets from remaining layers (dedup)
+    const keptMap = new Map<string, { street: string; city?: string }>()
+    this.streetHighlightLayer.eachLayer(layer => {
+      const info = (layer as any).__streetInfo as { street: string; city?: string } | undefined
+      if (!info) return
+      const key = `${this.normalizeName(info.street)}||${this.normalizeName(info.city || '')}`
+      keptMap.set(key, { street: info.street, city: info.city })
+    })
+    this.highlightedStreets = Array.from(keptMap.values())
+    this.removedStreets = removed
+    return removed
+  }
+
+  /**
+   * Returns a de-duplicated list of currently highlighted streets (street + optional city).
+   */
+  getHighlightedStreets(): { street: string; city?: string }[] {
+    // Prefer reading from actual layers to ensure state is current
+    if (this.streetHighlightLayer) {
+      const keptMap = new Map<string, { street: string; city?: string }>()
+      this.streetHighlightLayer.eachLayer(layer => {
+        const info = (layer as any).__streetInfo as { street: string; city?: string } | undefined
+        if (!info) return
+        const key = `${this.normalizeName(info.street)}||${this.normalizeName(info.city || '')}`
+        keptMap.set(key, { street: info.street, city: info.city })
+      })
+      return Array.from(keptMap.values())
+    }
+    // Fallback to internal tracking if layer missing
+    const seen = new Set<string>()
+    const out: { street: string; city?: string }[] = []
+    for (const s of this.highlightedStreets) {
+      const key = `${(s.street || '').trim().toLowerCase()}||${(s.city || '').trim().toLowerCase()}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push(s)
+    }
+    return out
+  }
+
+  /** Returns the list of logically removed streets (not drawn because wrong city). */
+  getRemovedStreets(): { street: string; city?: string }[] {
+    const seen = new Set<string>()
+    const out: { street: string; city?: string }[] = []
+    for (const s of this.removedStreets) {
+      const key = `${(s.street || '').trim().toLowerCase()}||${(s.city || '').trim().toLowerCase()}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      out.push(s)
+    }
+    return out
   }
 
   private normalizeName(s: string): string {

@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core'
 import { CirclePlus, LucideAngularModule, RefreshCw, Search } from 'lucide-angular'
 import { IEquipment } from '@interfaces/response-types'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { MatSelectModule } from '@angular/material/select'
 import { MatFormFieldModule } from '@angular/material/form-field'
 import { DragDropModule } from '@angular/cdk/drag-drop'
+import { MapService } from '@services/map/map.service'
 
 @Component({
   selector: 'app-demonstration-drawer',
@@ -43,6 +44,7 @@ export class DemonstrationDrawer {
   private streetsIndex: Map<string, { street: string; city?: string; count: number }> | null = null
   private buildingIndex = false
   private debounceTimer: number | undefined
+  private readonly mapService = inject(MapService)
 
   placeNewEquipment() {
     this.showEquipmentModal = true
