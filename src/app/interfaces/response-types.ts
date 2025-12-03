@@ -34,6 +34,8 @@ export interface IEquipment {
   width: number
   height: number
   image: string
+  createdAt: string
+  updatedAt: string
 }
 
 export interface IPointOfInterest {
@@ -55,10 +57,10 @@ export interface ICoordinates {
 export interface IEquipmentPlacement {
   id: number
   equipmentId: number
-  interestPointId: number
+  interestPointId: number | null
   eventId: number
   quantity: number
-  coordinates: ICoordinates[]
+  coordinates: ICoordinates
   dropOffDate: string
   removalDate: string
   createdAt: string
@@ -78,7 +80,7 @@ export interface IDemonstration {
   geometries: ICoordinates[][]
   createdAt: string
   updatedAt: string
-  eventEquipments : IEquipmentPlacement[]
+  equipmentPlacements : IEquipmentPlacement[]
   teams : ITeam[]
   interestPoints : IPointOfInterest[]
   status: 'VALIDEE' | 'EN_ATTENTE'

@@ -9,6 +9,7 @@ import {
   IEquipment,
   ICoordinates,
   IPointOfInterest,
+  IEquipmentPlacement,
 } from '@interfaces/response-types';
 import { map, switchMap } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -67,6 +68,7 @@ export class DemonstrationTab implements OnInit {
       this.addPOIsToMap(this.POIs)
       this.addZoneToMap(this.demonstration.geometries)
       this.addRouteToMap(this.demonstration.eventRoute)
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
     }
   }
 
@@ -98,6 +100,14 @@ export class DemonstrationTab implements OnInit {
       this.mapService.addPOIMarkers(pois);
     } catch (err) {
       console.warn('Could not add POIs to map', err);
+    }
+  }
+
+  private addEquipmentsToMap(equipments: IEquipmentPlacement[]) {
+    try {
+      this.mapService.addEquipmentMarkers(equipments);
+    } catch (err) {
+      console.warn('Could not add equipments to map', err);
     }
   }
 

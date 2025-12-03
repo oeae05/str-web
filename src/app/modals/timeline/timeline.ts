@@ -23,7 +23,7 @@ export class Timeline implements OnInit {
     geometries: [[]],
     createdAt: '',
     updatedAt: '',
-    eventEquipments: [],
+    equipmentPlacements: [],
     teams: [],
     interestPoints: [],
     status: "EN_ATTENTE"
