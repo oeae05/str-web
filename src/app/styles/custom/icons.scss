@@ -6,12 +6,34 @@
   display: inline-block;
 }
 
-.QrCodeIcon,
+
 .MapIcon {
   width: 1.5em;
   height: 1.5em;
   display: inline-block;
   margin-right: $small-spacing;
+}
+
+.QrCodeIcon {
+  width: 1.5em;
+  height: 1.5em;
+  display: inline-block;
+  margin-right: $small-spacing;
+  color: $text-color-light;
+}
+
+.mousePointer {
+  width: 1.5em;
+  height: 1.5em;
+  color: $text-color-light;
+  display: inline-block;
+}
+
+.penTool {
+  width: 1.5em;
+  height: 1.5em;
+  color: $text-color-light;
+  display: inline-block;
 }
 
 .SearchIcon {

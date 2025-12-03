@@ -1,9 +1,13 @@
 <div class="box-container">
   <div class="column">
-
-    <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()"></lucide-icon>
-    <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()"></lucide-icon>
-    <app-export-buttons></app-export-buttons>
+    <div>
+      <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()" class="mousePointer"></lucide-icon>
+      <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"></lucide-icon>
+      <app-export-buttons></app-export-buttons>
+    </div>
+    <div>
+      <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"></lucide-icon>
+    </div>
   </div>
   <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
   <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal" (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
@@ -12,3 +16,26 @@
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
   </div>
 </div>
+
+@if (isModalOpen) {
+  <div class="modal-overlay">
+    <div class="modal-content">
+      <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
+      @if (qrCodeUrl) {
+        <img
+          [src]="qrCodeUrl"
+          alt="QR Code"
+          width="300"
+        />
+      } @else {
+        <ng-template #loading>
+          <p>Génération du QR Code...</p>
+        </ng-template>
+      }
+      <button class="btn" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+        Fermer
+      </button>
+    </div>
+  </div>
+}

@@ -5,12 +5,17 @@ import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/expo
 //import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { ApiService } from '@services/API/api'
-import {IDemonstration, IEquipment, ICoordinates, IPointOfInterest} from '@interfaces/response-types'
+import {
+  IDemonstration,
+  IEquipment,
+  ICoordinates,
+  IPointOfInterest,
+} from '@interfaces/response-types'
 import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
 import {ActivatedRoute} from '@angular/router';
-import {LucideAngularModule, Search , MousePointer2 , PenTool} from 'lucide-angular';
+import {LucideAngularModule, Search, MousePointer2, PenTool, QrCodeIcon, XIcon} from 'lucide-angular';
 import {NgIf} from "@angular/common";
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
 
@@ -35,6 +40,10 @@ export class DemonstrationTab implements OnInit {
   protected readonly SearchIcon = Search;
   protected readonly mousePointer = MousePointer2
   protected readonly penTool = PenTool
+
+  isModalOpen = false
+  qrCodeUrl = ''
+  loading = false
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
@@ -110,4 +119,30 @@ export class DemonstrationTab implements OnInit {
     this.displayFilterModalFlag = false;
     this.displayAddGeometrieModal = !this.displayAddGeometrieModal;
   }
+
+  openModal() {
+    this.isModalOpen = true
+
+    if (this.qrCodeUrl || this.loading) return
+
+    this.loading = true
+
+    this.apiService.get<string>(`event/${this.demonstration?.id}/qrcode`).subscribe((res) => {
+      if (res.success && res.data) {
+        console.log('QR Code reçu :', res.data)
+        this.qrCodeUrl = res.data
+      } else {
+        console.error('Erreur API :', res.error)
+      }
+
+      this.loading = false
+    })
+  }
+
+  closeModal() {
+    this.isModalOpen = false
+  }
+
+  protected readonly QrCodeIcon = QrCodeIcon;
+  protected readonly XIcon = XIcon;
 }
