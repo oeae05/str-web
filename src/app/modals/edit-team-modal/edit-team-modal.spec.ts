@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-
+import { provideHttpClient } from '@angular/common/http'
 import { EditTeamModal } from './edit-team-modal'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
 
@@ -9,7 +9,11 @@ describe('EditTeamModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditTeamModal, provideHttpClientTesting()],
+      imports: [EditTeamModal],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents()
 
     fixture = TestBed.createComponent(EditTeamModal)

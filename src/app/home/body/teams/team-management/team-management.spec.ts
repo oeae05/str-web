@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
-
-import { TeamManagement } from './team-management'
+import { provideHttpClient } from '@angular/common/http'
 import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { TeamManagement } from './team-management'
 
 describe('TeamManagement', () => {
   let component: TeamManagement
@@ -9,7 +9,12 @@ describe('TeamManagement', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TeamManagement, provideHttpClientTesting()],
+      imports: [TeamManagement],
+
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
     }).compileComponents()
 
     fixture = TestBed.createComponent(TeamManagement)
