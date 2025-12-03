@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { TeamsTab } from './teams-tab'
-import {provideHttpClientTesting} from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing'
 
 describe('TeamsTab', () => {
   let component: TeamsTab

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { TeamManagement } from './team-management'
-import {provideHttpClientTesting} from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing'
 
 describe('TeamManagement', () => {
   let component: TeamManagement

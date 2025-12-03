@@ -27,7 +27,6 @@ import { Router } from '@angular/router'
   standalone: true,
 })
 export class EmployeeManagement implements OnInit {
-
   fuseOptions = {
     isCaseSensitive: false,
     // includeScore: false,
@@ -43,11 +42,8 @@ export class EmployeeManagement implements OnInit {
     // ignoreLocation: false,
     // ignoreFieldNorm: false,
     // fieldNormWeight: 1,
-    keys: [
-      "lastName",
-      "firstName"
-    ]
-  };
+    keys: ['lastName', 'firstName'],
+  }
 
   readonly UserIcon = User
   readonly SearchIcon = Search
@@ -78,10 +74,10 @@ export class EmployeeManagement implements OnInit {
     updatedAt: '',
   }
 
-  fuse = new Fuse<ITeamMember>([], this.fuseOptions);
+  fuse = new Fuse<ITeamMember>([], this.fuseOptions)
 
   editMemberModalClosed = true
-  doSearchEmp= '';
+  doSearchEmp = ''
 
   async ngOnInit() {
     await this.fetchEmployeeList()
@@ -166,16 +162,16 @@ export class EmployeeManagement implements OnInit {
   onSearch() {
     // 6. Si le champ est vide, on réaffiche tout le monde
     if (!this.doSearchEmp || this.doSearchEmp.trim() === '') {
-      this.filteredEmployeeList = this.employeeList;
-      return;
+      this.filteredEmployeeList = this.employeeList
+      return
     }
 
     // 7. On lance la recherche
-    const result = this.fuse.search(this.doSearchEmp);
+    const result = this.fuse.search(this.doSearchEmp)
 
     // 8. Fuse renvoie un tableau d'objets { item, refIndex, score }.
     // On doit extraire "item" pour récupérer notre objet ITeamMember.
-    this.filteredEmployeeList = result.map(r => r.item);
+    this.filteredEmployeeList = result.map(r => r.item)
   }
 
   protected closeEditTeamModal($event: boolean) {

@@ -27,7 +27,6 @@ import { DatePipe } from '@angular/common'
   standalone: true,
 })
 export class TeamManagement implements OnInit, OnChanges {
-
   fuseOptions = {
     isCaseSensitive: false,
     // includeScore: false,
@@ -43,10 +42,8 @@ export class TeamManagement implements OnInit, OnChanges {
     // ignoreLocation: false,
     // ignoreFieldNorm: false,
     // fieldNormWeight: 1,
-    keys: [
-      "name",
-    ]
-  };
+    keys: ['name'],
+  }
 
   readonly UserIcon = User
   readonly SearchIcon = Search
@@ -75,8 +72,8 @@ export class TeamManagement implements OnInit, OnChanges {
   searchQuery = ''
   selectedTeamId = 0
 
-  fuse = new Fuse<ITeam>([], this.fuseOptions);
-  doSearchTeam = '';
+  fuse = new Fuse<ITeam>([], this.fuseOptions)
+  doSearchTeam = ''
 
   async ngOnInit() {
     await this.fetchMemberList()
@@ -226,11 +223,11 @@ export class TeamManagement implements OnInit, OnChanges {
 
   onSearch() {
     if (!this.doSearchTeam || this.doSearchTeam.trim() === '') {
-      this.filteredTeamList = this.allTeams;
-      return;
+      this.filteredTeamList = this.allTeams
+      return
     }
-    const result = this.fuse.search(this.doSearchTeam);
-    this.filteredTeamList = result.map(r => r.item);
+    const result = this.fuse.search(this.doSearchTeam)
+    this.filteredTeamList = result.map(r => r.item)
   }
 
   getEventName(eventId: number) {

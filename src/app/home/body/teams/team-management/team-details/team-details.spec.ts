@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { TeamDetails } from './team-details'
-import {provideHttpClientTesting} from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing'
 
 describe('TeamDetails', () => {
   let component: TeamDetails

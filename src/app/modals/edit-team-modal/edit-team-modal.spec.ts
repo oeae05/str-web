@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { EditTeamModal } from './edit-team-modal'
-import {provideHttpClientTesting} from '@angular/common/http/testing';
+import { provideHttpClientTesting } from '@angular/common/http/testing'
 
 describe('EditTeamModal', () => {
   let component: EditTeamModal
