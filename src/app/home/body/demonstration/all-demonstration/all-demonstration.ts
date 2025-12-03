@@ -7,11 +7,14 @@ import { DemonstrationFilter } from './demonstration-filter/demonstration-filter
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
+import {LucideAngularModule , Plus} from 'lucide-angular';
+import { MapService } from '@services/map/map.service'
+
 
 @Component({
   selector: 'app-all-demonstration',
   standalone: true,
-  imports: [CommonModule, DemonstrationFilter, FormsModule],
+  imports: [CommonModule, DemonstrationFilter, FormsModule, LucideAngularModule],
   templateUrl: './all-demonstration.html',
   styleUrl: './all-demonstration.scss',
 })
@@ -23,6 +26,8 @@ export class AllDemonstration implements OnInit {
   showModal = false;
   demonstationService = inject(DemonstrationService)
   private router = inject(Router);
+  readonly plusIcon = Plus;
+  private readonly mapService = inject(MapService);
 
   newDemonstration = {
     title: '',
@@ -62,6 +67,13 @@ export class AllDemonstration implements OnInit {
 
   goToDemonstration(id: number) {
     this.router.navigate(['/home/demonstration', id]);
+  }
+
+  async showDemonstrationRoute(id: number) {
+    const demonstration = await this.demonstationService.getDemonstrationById(id);
+    if (demonstration && demonstration.eventRoute) {
+      this.mapService.drawPolyline(demonstration.eventRoute);
+    }
   }
 
 

@@ -10,9 +10,10 @@ import { map } from 'rxjs'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
 import {ActivatedRoute} from '@angular/router';
-import {LucideAngularModule, Search} from 'lucide-angular';
+import {LucideAngularModule, Search , MousePointer2 , PenTool} from 'lucide-angular';
 import {NgIf} from "@angular/common";
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
+
 
 @Component({
   selector: 'app-demonstration-tab',
@@ -31,6 +32,9 @@ export class DemonstrationTab implements OnInit {
   POIs: IPointOfInterest[] = []
   routeId : string | null = null
   demonstration: IDemonstration | null = null
+  protected readonly SearchIcon = Search;
+  protected readonly mousePointer = MousePointer2
+  protected readonly penTool = PenTool
 
   displayModal($event: boolean) {
     this.displayModalFlag = $event
@@ -91,15 +95,13 @@ export class DemonstrationTab implements OnInit {
     }
   }
 
-  private addRouteToMap(route: ICoordinates[]) {
+  private addRouteToMap(route: ICoordinates[][]) {
     try {
       this.mapService.drawPolyline(route)
     } catch (err) {
       console.warn('Could not add route to map', err)
     }
   }
-
-  protected readonly SearchIcon = Search;
 
   displayFilterModal() {
     this.displayFilterModalFlag = !this.displayFilterModalFlag

@@ -1,7 +1,8 @@
 <div class="box-container">
   <div class="column">
-    <svg (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()" tabindex="0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mouse-pointer2-icon lucide-mouse-pointer-2"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>
-    <svg (click)="addGeometrie()" (keyup.enter)="addGeometrie()" tabindex="0" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pen-tool-icon lucide-pen-tool"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"/><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"/><path d="m2.3 2.3 7.286 7.286"/><circle cx="11" cy="11" r="2"/></svg>
+
+    <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()"></lucide-icon>
+    <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()"></lucide-icon>
     <app-export-buttons></app-export-buttons>
   </div>
   <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>

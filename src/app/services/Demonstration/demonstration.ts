@@ -51,4 +51,21 @@ export class DemonstrationService {
       })
     })
   }
+
+  async getDemonstrationById(id: number): Promise<IDemonstration | null> {
+    return new Promise<IDemonstration | null>((resolve, reject) => {
+      this.apiService.get<IDemonstration>(`event/${id}`).subscribe({
+        next: response => {
+          if (response.success && response.data !== null) {
+            resolve(response.data)
+          } else {
+            resolve(null)
+          }
+        },
+        error: err => {
+          reject(err)
+        },
+      })
+      })
+  }
 }

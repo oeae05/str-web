@@ -117,16 +117,25 @@ export class MapService {
     }
   }
 
-  drawPolyline(coordinates: ICoordinates[]) {
-    if (!this.map || !coordinates || coordinates.length < 2) return;
+  drawPolyline(eventRoutes: ICoordinates[][]) {
+    if (!this.map || !eventRoutes) return;
 
     this.routeLayer ??= L.layerGroup().addTo(this.map);
     this.routeLayer.clearLayers();
 
-    const latLngs = coordinates.map(c => L.latLng(c.latitude, c.longitude));
-    const polyline = L.polyline(latLngs, { color: 'blue' }).addTo(this.routeLayer);
+    const bounds = L.latLngBounds([]);
 
-    this.map.fitBounds(polyline.getBounds());
+    eventRoutes.forEach(route => {
+      if (route && route.length >= 2) {
+        const latLngs = route.map(c => L.latLng(c.latitude, c.longitude));
+        const polyline = L.polyline(latLngs, { color: 'blue' }).addTo(this.routeLayer!);
+        bounds.extend(polyline.getBounds());
+      }
+    });
+
+    if (bounds.isValid()) {
+      this.map.fitBounds(bounds);
+    }
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {
