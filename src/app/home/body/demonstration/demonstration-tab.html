@@ -6,7 +6,7 @@
 
     </div>
     <div class="tool-group-bottom">
-      <app-export-buttons></app-export-buttons>
+      <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
       <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"></lucide-icon>
     </div>
   </div>
