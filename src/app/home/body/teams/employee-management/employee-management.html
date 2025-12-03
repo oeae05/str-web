@@ -6,11 +6,11 @@
       <h3>Créer un nouveau profil</h3>
       <div class="input-field">
         <label for="firstname">Prénom</label>
-        <input type="text" name="firstname" placeholder="Prénom" />
+        <input type="text" [(ngModel)]="firstname"  name="firstname" placeholder="Prénom" />
       </div>
       <div class="input-field">
         <label for="lastname">Nom de famille</label>
-        <input type="text" name="lastname" placeholder="Nom de famille" />
+        <input type="text" [(ngModel)]="lastname" name="lastname" placeholder="Nom de famille" />
       </div>
       <div class="form-btn">
         <button class="btn-cancel" (click)="cancelCreateEmployee()">
@@ -32,10 +32,11 @@
             <lucide-icon [name]="ListIcon" ></lucide-icon>
             Vue Liste
           </button>
+          <!-- Currently not functional
           <button>
             <lucide-icon [name]="GraphIcon" ></lucide-icon>
             Vue Graphe
-          </button>
+          </button> -->
         </div>
 
         <div class="search-tool">
@@ -56,10 +57,7 @@
                 <p>{{ employee.firstName }} {{ employee.lastName }}</p>
               </div>
 
-              <div class="employee-projects">
-                <lucide-icon class="folder-icon" [name]="FolderIcon" size="20" ></lucide-icon>
-                <p>5 Projets</p>
-              </div>
+
 
             </div>
 
@@ -80,3 +78,10 @@
 
     </div>
   </div>
+
+  @if (!editMemberModalClosed) {
+    <app-edit-member-modal
+      [member]="selectedEmployee"
+      (closed)="closeEditTeamModal($event)"
+    ></app-edit-member-modal>
+  }

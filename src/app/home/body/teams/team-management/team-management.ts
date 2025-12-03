@@ -1,5 +1,5 @@
-import { Component, inject, OnInit} from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, inject, OnChanges, OnInit } from '@angular/core'
+import { Router } from '@angular/router'
 import { FormsModule } from '@angular/forms'
 import {
   Delete,
@@ -10,88 +10,112 @@ import {
   Search,
   SquarePen,
   Trash2,
-  User
-} from 'lucide-angular';
-import {ApiRequestOptions, ITeam, ITeamMember} from '@interfaces/response-types';
-import {ApiService} from '@services/API/api';
-import {toast} from 'ngx-sonner';
+  User,
+  Users,
+} from 'lucide-angular'
+import { ApiRequestOptions, IDemonstration, ITeam, ITeamMember } from '@interfaces/response-types'
+import { ApiService } from '@services/API/api'
+import { toast } from 'ngx-sonner'
+import { DatePipe } from '@angular/common'
 
 @Component({
   selector: 'app-team-management',
-  imports: [
-    LucideAngularModule,
-    FormsModule
-  ],
+  imports: [LucideAngularModule, FormsModule, DatePipe],
   templateUrl: './team-management.html',
   styleUrl: './team-management.scss',
+  standalone: true,
 })
-export class TeamManagement implements OnInit {
+export class TeamManagement implements OnInit, OnChanges {
+  readonly UserIcon = User
+  readonly SearchIcon = Search
+  readonly ListIcon = LayoutList
+  readonly MemberIcon = Users
+  readonly FolderIcon = Folder
+  readonly EditIcon = SquarePen
+  readonly TrashIcon = Trash2
+  readonly PlusIcon = Plus
+  readonly DeleteIcon = Delete
 
-  readonly UserIcon = User;
-  readonly SearchIcon = Search;
-  readonly ListIcon = LayoutList;
-  readonly FolderIcon = Folder;
-  readonly EditIcon = SquarePen;
-  readonly TrashIcon = Trash2;
-  readonly PlusIcon = Plus;
-  readonly DeleteIcon = Delete;
+  apiService = inject(ApiService)
+  router = inject(Router)
 
-  apiService = inject(ApiService);
-  router = inject(Router);
+  allMembers: ITeamMember[] = []
+  allTeams: ITeam[] = []
+  allEvents: IDemonstration[] = []
 
-  allMembers: ITeamMember[] = [];
-  allTeams: ITeam[] = [];
+  teamName = ''
+  selectedMembers: number[] = []
+  selectedEventId = 0
 
-  teamName = '';
-  selectedMembers: number[] = [];
-
-  dropdownOpen = false;
-  searchQuery = '';
-  selectedTeamId = 0;
+  eventDropdownOpen = false
+  memberDropdownOpen = false
+  searchQuery = ''
+  selectedTeamId = 0
 
   async ngOnInit() {
     await this.fetchMemberList()
     await this.fetchTeamList()
+    await this.fetchEventList()
+  }
+
+  async ngOnChanges() {
+    await this.fetchMemberList()
+    await this.fetchTeamList()
+    await this.fetchEventList()
   }
 
   async fetchMemberList() {
-    this.apiService.get<ITeamMember[]>('members').subscribe(
-      {
-        next: (response) => {
-          if (response && response.data) {
-            this.allMembers = response.data
-            console.log("Member list fetched:", response.data);
-          }
-        },
-        error: (error) => {
-          console.error('Error fetching member list:', error);
+    this.apiService.get<ITeamMember[]>('members').subscribe({
+      next: response => {
+        if (response && response.data) {
+          this.allMembers = response.data
+          console.log('Member list fetched:', response.data)
         }
-      }
-    )
+      },
+      error: error => {
+        console.error('Error fetching member list:', error)
+      },
+    })
   }
 
   async fetchTeamList() {
-    this.apiService.get<ITeam[]>('teams').subscribe(
-      {
-        next: (response) => {
-          if (response && response.data) {
-            this.allTeams = response.data
-            console.log("Team list fetched:", response.data);
-          }
-        },
-        error: (error) => {
-          console.error('Error fetching member list:', error);
+    this.apiService.get<ITeam[]>('teams').subscribe({
+      next: response => {
+        if (response && response.data) {
+          this.allTeams = response.data
+          console.log('Team list fetched:', response.data)
         }
-      }
-    )
+      },
+      error: error => {
+        console.error('Error fetching member list:', error)
+      },
+    })
   }
 
-  toggleDropdown() {
-    console.log("toggle activé")
-    this.dropdownOpen = !this.dropdownOpen
+  async fetchEventList() {
+    this.apiService.get<IDemonstration[]>('event').subscribe({
+      next: response => {
+        if (response && response.data) {
+          this.allEvents = response.data
+          console.log('Event list fetched:', response.data)
+        }
+      },
+      error: error => {
+        console.error('Error fetching event list:', error)
+      },
+    })
   }
 
-  addMemberToTeam(id : number) {
+  toggleDropdown(type: 'event' | 'member') {
+    console.log('toggle activé')
+    if (type === 'event') {
+      this.eventDropdownOpen = !this.eventDropdownOpen
+    } else if (type === 'member') {
+      this.memberDropdownOpen = !this.memberDropdownOpen
+    }
+  }
+
+  addMemberToTeam(id: number) {
     if (this.selectedMembers.includes(id)) {
       this.selectedMembers = this.selectedMembers.filter(e => e !== id)
     } else {
@@ -99,51 +123,85 @@ export class TeamManagement implements OnInit {
     }
   }
 
+  setSelectedEvent(id: number) {
+    this.selectedEventId = id
+  }
+
   cancelCreateTeam() {
     this.teamName = ''
     this.selectedMembers = []
     this.searchQuery = ''
 
-    this.dropdownOpen = false
+    this.eventDropdownOpen = false
+    this.memberDropdownOpen = false
   }
 
   createTeam() {
-    console.log("Creating team:", this.teamName, this.selectedMembers);
+    if (this.teamName === '') {
+      toast.error("Veuillez renseigner un nom d'équipe.")
+      return
+    }
+
+    if (this.selectedMembers.length === 0) {
+      toast.error('Veuillez renseigner au moins un membre.')
+      return
+    }
+
+    if (this.selectedEventId === 0) {
+      toast.error('Veuillez renseigner un évènement.')
+      return
+    }
+
+    console.log('Creating team:', this.teamName, this.selectedMembers, this.selectedEventId)
     const team = {
       name: this.teamName,
       memberIds: this.selectedMembers,
-      eventId: []
+      eventId: this.selectedEventId,
     }
 
     const payload: ApiRequestOptions = {
-      body: team
+      body: team,
     }
 
-    this.apiService.post<ITeam>('teams/single', payload).subscribe(
-      {
-        next: (response) => {
-          if (response && response.data) {
-            toast.success("Team created:", response.data);
-            this.allTeams.push(response.data)
-            this.cancelCreateTeam()
-          }
-        },
-        error: (error) => {
-          toast.error('Error creating team:', error);
+    this.apiService.post<ITeam>('teams/single', payload).subscribe({
+      next: response => {
+        if (response && response.data) {
+          toast.success('Team created:', response.data)
+          this.allTeams.push(response.data)
+          this.cancelCreateTeam()
         }
-      }
-    );
+      },
+      error: error => {
+        toast.error('Error creating team:', error)
+      },
+    })
   }
 
   editTeam(id: number) {
-    this.router.navigate(['/home/management/teams', id]);
+    this.router.navigate(['/home/management/teams', id])
   }
 
-  deleteTeam(id: number) {
-    return id
+  async deleteTeam(id: number) {
+    this.apiService.delete(`teams/${id}`).subscribe({
+      next: async res => {
+        console.log('Team deleted successfully', res)
+        await this.fetchTeamList()
+        toast.success('Team deleted successfully')
+        await this.router.navigate(['/home/management/teams'])
+      },
+      error: err => {
+        console.error('Error deleting team:', err)
+        toast.error('Error deleting team:', err)
+      },
+    })
   }
 
-  onSearch($event: any) {
+  onSearch($event: never) {
     return $event
+  }
+
+  getEventName(eventId: number) {
+    const event = this.allEvents.find(e => e.id === eventId)
+    return event ? event.title : 'Unknown Event'
   }
 }

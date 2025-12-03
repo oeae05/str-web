@@ -1,68 +1,66 @@
-import { Component, inject, OnInit } from '@angular/core';
-import {ITeam} from '@interfaces/response-types';
-import {ActivatedRoute, Router} from '@angular/router';
-import {ApiService} from '@services/API/api';
-import {EditTeamModal} from '@app/modals/edit-team-modal/edit-team-modal';
+import { Component, inject, OnInit } from '@angular/core'
+import { ITeam } from '@interfaces/response-types'
+import { ActivatedRoute, Router } from '@angular/router'
+import { ApiService } from '@services/API/api'
+import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal'
 
 @Component({
   selector: 'app-team-details',
-  imports: [
-    EditTeamModal
-  ],
+  imports: [EditTeamModal],
   templateUrl: './team-details.html',
   styleUrl: './team-details.scss',
+  standalone: true,
 })
 export class TeamDetails implements OnInit {
+  private route = inject(ActivatedRoute)
+  private router = inject(Router)
+  private api = inject(ApiService)
 
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private api = inject(ApiService);
-
-  teamId = 0;
-  team: ITeam | null = null;
-  editTeamModalClosed = true;
+  teamId = 0
+  team: ITeam | null = null
+  editTeamModalClosed = true
 
   ngOnInit(): void {
-    this.route.paramMap.subscribe((params) => {
-      const id = params.get('id');
+    this.route.paramMap.subscribe(params => {
+      const id = params.get('id')
       if (id) {
-        this.teamId = +id;
-        this.fetchTeam(this.teamId);
+        this.teamId = +id
+        this.fetchTeam(this.teamId)
       }
-    });
+    })
   }
 
   fetchTeam(id: number): void {
     this.api.get<ITeam>(`teams/${id}`).subscribe({
-      next: (res) => {
+      next: res => {
         if (res && res.data) {
-          this.team = res.data;
+          this.team = res.data
         }
       },
-      error: (err) => {
-        console.error('Error fetching team:', err);
+      error: err => {
+        console.error('Error fetching team:', err)
       },
-    });
+    })
   }
 
   openEditTeamModal(): void {
-    this.editTeamModalClosed = false;
+    this.editTeamModalClosed = false
   }
 
   deleteTeam(): void {
     this.api.delete(`teams/${this.teamId}`).subscribe({
-      next: (res) => {
-        console.log('Team deleted successfully', res);
-        this.router.navigate(['home/management/teams']);
+      next: res => {
+        console.log('Team deleted successfully', res)
+        this.router.navigate(['home/management/teams'])
       },
-      error: (err) => {
-        console.error('Error deleting team:', err);
+      error: err => {
+        console.error('Error deleting team:', err)
       },
-    });
+    })
   }
 
-  protected closeEditTeamModal($event: boolean ): void {
-    this.editTeamModalClosed = $event;
-    this.fetchTeam(this.teamId);
+  protected closeEditTeamModal($event: boolean): void {
+    this.editTeamModalClosed = $event
+    this.fetchTeam(this.teamId)
   }
 }

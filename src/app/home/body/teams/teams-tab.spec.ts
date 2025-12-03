@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing'
 
 import { TeamsTab } from './teams-tab'
+import {provideHttpClientTesting} from '@angular/common/http/testing';
 
 describe('TeamsTab', () => {
   let component: TeamsTab
@@ -8,7 +9,7 @@ describe('TeamsTab', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TeamsTab],
+      imports: [TeamsTab, provideHttpClientTesting()],
     }).compileComponents()
 
     fixture = TestBed.createComponent(TeamsTab)

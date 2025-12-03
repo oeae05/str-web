@@ -81,7 +81,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.vectorLayer.addTo(this.map)
       setTimeout(() => this.map.invalidateSize(), 100)
       return
-   }
+    }
 
     const vectorTileOptions = {
       vectorTileLayerStyles: {
@@ -103,7 +103,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         mountain_peak: () => ({ stroke: false, fill: false }),
         boundary: () => ({ stroke: false, fill: false }),
         aerodrome_label: () => ({ stroke: false, fill: false }),
-
       },
       minZoom: 12,
       maxZoom: 18,

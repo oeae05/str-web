@@ -16,21 +16,21 @@
           tabindex="0"
           role="button"
           aria-haspopup="listbox"
-          [attr.aria-expanded]="dropdownOpen"
-          (click)="toggleDropdown()"
-          (keydown.enter)="toggleDropdown()"
-          (keydown.space)="$event.preventDefault(); toggleDropdown()"
+          [attr.aria-expanded]="memberDropdownOpen"
+          (click)="toggleDropdown('member')"
+          (keydown.enter)="toggleDropdown('member')"
+          (keydown.space)="$event.preventDefault(); toggleDropdown('member')"
         >
           <span class="dropdown-label">
             {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des membres' }}
           </span>
-          @if (dropdownOpen){
+          @if (memberDropdownOpen){
             <span class="arrow">▼</span>
           } @else {
             <span class="arrow">►</span>
           }
         </div>
-        @if (dropdownOpen) {
+        @if (memberDropdownOpen) {
           <div class="dropdown-panel">
             @for (member of allMembers; track member) {
               <div class="dropdown-item">
@@ -42,6 +42,47 @@
                     (change)="addMemberToTeam(member.id)"
                   />
                   {{ member.firstName }} {{ member.lastName }}
+                </label>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="input-field">
+      <label for="events">Evenement</label>
+      <div class="event-select">
+        <div
+          class="dropdown"
+          tabindex="0"
+          role="button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="eventDropdownOpen"
+          (click)="toggleDropdown('event')"
+          (keydown.enter)="toggleDropdown('event')"
+          (keydown.space)="$event.preventDefault(); toggleDropdown('event')"
+        >
+          <span class="dropdown-label">
+            {{ selectedEventId ? getEventName(selectedEventId) : 'Choisir un événement' }}
+          </span>
+          @if (eventDropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
+          }
+        </div>
+        @if (eventDropdownOpen) {
+          <div class="dropdown-panel">
+            @for (event of allEvents; track event) {
+              <div class="dropdown-item">
+                <label>
+                  <input
+                    type="checkbox"
+                    [value]="event.id"
+                    [checked]="selectedEventId === event.id"
+                    (change)="setSelectedEvent(event.id)"
+                  />
+                  {{ event.title }} - {{ event.startDate | date:'dd/MM/yyyy' }}
                 </label>
               </div>
             }
@@ -97,9 +138,25 @@
               <p>{{ team.name }}</p>
             </div>
 
-            <div class="team-members">
-              <lucide-icon class="folder-icon" [name]="FolderIcon" size="20" ></lucide-icon>
-              <p>5 Membres</p>
+            <div class="team-indicators">
+
+              <div class="team-members">
+                <lucide-icon class="folder-icon" [name]="MemberIcon" size="20" ></lucide-icon>
+                <p>
+                  @if (team.members.length === 1) {
+                    {{ team.members.length }} membre
+                  } @else {
+                    {{ team.members.length }} membres
+                  }
+                </p>
+              </div>
+
+              <div class="team-project">
+                <lucide-icon class="folder-icon" [name]="FolderIcon" size="20" ></lucide-icon>
+                <p>
+                  {{ getEventName(team.eventId) }}
+                </p>
+              </div>
             </div>
 
           </div>

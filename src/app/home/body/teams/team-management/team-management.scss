@@ -127,7 +127,6 @@
           color: $text-color-dark;
         }
       }
-
     }
   }
 
@@ -165,13 +164,11 @@
             background-color 0.3s,
             color 0.3s;
 
-
           &:hover {
             background-color: $accent-color;
             color: $text-color-dark;
           }
         }
-
       }
 
       .search-tool {
@@ -194,134 +191,143 @@
           }
         }
       }
-
     }
 
     .list-display {
-
       a {
         text-decoration: none;
 
-
-        &:hover, &:focus {
+        &:hover,
+        &:focus {
           .team-card {
             background-color: color.adjust($secondary-color, $lightness: -5%);
             filter: brightness(0.95);
           }
         }
 
-      .team-card {
-        color: $text-color-light;
-        font-size: $font-size-large;
-        font-weight: $font-weight-regular;
-        font-family: $font-family;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px;
-        border: 1px solid $text-color-light;
-        border-radius: $border-radius-small;
-        background-color: $secondary-color;
-        margin-bottom: 10px;
-        transition: background-color 0.5s;
-
-        .team-info {
+        .team-card {
+          color: $text-color-light;
+          font-size: $font-size-large;
+          font-weight: $font-weight-regular;
+          font-family: $font-family;
           display: flex;
-          flex-direction: column;
-          gap: 5px;
-          margin: 0.5rem 1rem;
-
-          .team-name {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 10px;
-            font-size: $font-size-large;
-            font-weight: $font-weight-bold;
-
-            .team-avatar {
-              color: $accent-color;
-            }
-          }
-
-          .team-members {
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            gap: 10px;
-            font-size: $font-size-small;
-            font-weight: $font-weight-bold;
-            background-color: $accent-color;
-            padding: 5px 10px;
-            border-radius: $border-radius-large;
-            color: $text-color-dark;
-            max-width: 120px;
-            width: fit-content;
-
-            .folder-icon {
-              align-items: center;
-              display: flex;
-            }
-
-            p {
-              margin: 0;
-            }
-          }
-        }
-
-        .team-actions {
-          display: flex;
-          flex-direction: row;
+          justify-content: space-between;
           align-items: center;
+          padding: 10px;
+          border: 1px solid $text-color-light;
+          border-radius: $border-radius-small;
+          background-color: $secondary-color;
+          margin-bottom: 10px;
+          transition: background-color 0.5s;
 
-          .btn-edit {
+          .team-info {
             display: flex;
-            align-items: center;
-            background-color: $accent-color;
-            color: $text-color-dark;
-            border: none;
-            padding: 8px 12px;
-            font-size: $font-size-base;
-            font-family: $font-family;
-            font-weight: $font-weight-bold;
-            cursor: pointer;
-            border-radius: $border-radius-small;
-            margin-right: 10px;
-            transition:
-              background-color 0.3s,
-              color 0.3s;
-            gap: 10px;
+            flex-direction: column;
+            gap: 5px;
+            margin: 0.5rem 1rem;
 
-            &:hover {
-              background-color: color.adjust($accent-color, $lightness: -10%);
+            .team-name {
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              gap: 10px;
+              font-size: $font-size-large;
+              font-weight: $font-weight-bold;
+
+              .team-avatar {
+                color: $accent-color;
+              }
+            }
+
+            .team-indicators {
+              display: flex;
+              flex-direction: row;
+              align-items: center;
+              gap: 10px;
+
+              .team-members,
+              .team-project {
+                display: flex;
+                flex-direction: row;
+                gap: 5px;
+                align-items: center;
+                background-color: $accent-color;
+                font-size: $font-size-small;
+                font-weight: $font-weight-bold;
+                padding: 5px 10px;
+                border-radius: $border-radius-large;
+                color: $text-color-dark;
+                width: fit-content;
+
+                .folder-icon {
+                  align-items: center;
+                  display: flex;
+                  flex-direction: column;
+                }
+
+                p {
+                  margin: 0;
+                }
+              }
+
+              .team-project {
+                background-color: $blue;
+              }
             }
           }
 
-          .btn-delete {
+          .team-actions {
             display: flex;
+            flex-direction: row;
             align-items: center;
-            background-color: $color-danger;
-            color: $text-color-light;
-            border: none;
-            padding: 8px 12px;
-            font-size: $font-size-base;
-            font-family: $font-family;
-            font-weight: $font-weight-bold;
-            cursor: pointer;
-            border-radius: $border-radius-small;
-            transition:
-              background-color 0.3s,
-              color 0.3s;
-            gap: 10px;
 
-            &:hover {
+            .btn-edit {
+              display: flex;
+              align-items: center;
+              background-color: $accent-color;
               color: $text-color-dark;
+              border: none;
+              padding: 8px 12px;
+              font-size: $font-size-base;
+              font-family: $font-family;
+              font-weight: $font-weight-bold;
+              cursor: pointer;
+              border-radius: $border-radius-small;
+              margin-right: 10px;
+              transition:
+                background-color 0.3s,
+                color 0.3s;
+              gap: 10px;
+
+              &:hover {
+                background-color: color.adjust($accent-color, $lightness: -10%);
+              }
+            }
+
+            .btn-delete {
+              display: flex;
+              align-items: center;
+              background-color: $color-danger;
+              color: $text-color-light;
+              border: none;
+              padding: 8px 12px;
+              font-size: $font-size-base;
+              font-family: $font-family;
+              font-weight: $font-weight-bold;
+              cursor: pointer;
+              border-radius: $border-radius-small;
+              transition:
+                background-color 0.3s,
+                color 0.3s;
+              gap: 10px;
+
+              &:hover {
+                color: $text-color-dark;
+              }
             }
           }
         }
-      }
       }
     }
-
   }
 }

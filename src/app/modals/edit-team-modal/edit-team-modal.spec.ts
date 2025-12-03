@@ -1,23 +1,23 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing'
 
-import { EditTeamModal } from './edit-team-modal';
+import { EditTeamModal } from './edit-team-modal'
+import {provideHttpClientTesting} from '@angular/common/http/testing';
 
 describe('EditTeamModal', () => {
-  let component: EditTeamModal;
-  let fixture: ComponentFixture<EditTeamModal>;
+  let component: EditTeamModal
+  let fixture: ComponentFixture<EditTeamModal>
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EditTeamModal]
-    })
-    .compileComponents();
+      imports: [EditTeamModal, provideHttpClientTesting()],
+    }).compileComponents()
 
-    fixture = TestBed.createComponent(EditTeamModal);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    fixture = TestBed.createComponent(EditTeamModal)
+    component = fixture.componentInstance
+    fixture.detectChanges()
+  })
 
   it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+    expect(component).toBeTruthy()
+  })
+})

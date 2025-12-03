@@ -88,7 +88,6 @@
           color: $text-color-dark;
         }
       }
-
     }
   }
 
@@ -126,13 +125,11 @@
             background-color 0.3s,
             color 0.3s;
 
-
           &:hover {
             background-color: $accent-color;
             color: $text-color-dark;
           }
         }
-
       }
 
       .search-tool {
@@ -155,11 +152,9 @@
           }
         }
       }
-
     }
 
     .list-display {
-
       .employee-card {
         color: $text-color-light;
         font-size: $font-size-large;
@@ -270,6 +265,5 @@
         }
       }
     }
-
   }
 }

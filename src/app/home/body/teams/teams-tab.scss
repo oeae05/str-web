@@ -18,7 +18,8 @@
   flex: 0 0 3%;
   min-height: 0;
 
-  .btn-employee, .btn-team {
+  .btn-employee,
+  .btn-team {
     flex: 1;
 
     display: flex;
@@ -32,7 +33,10 @@
     font-weight: $font-weight-bold;
     color: $text-color-light;
     font-size: 0.9rem;
-    transition: background-color 0.3s, color 0.3s, border-bottom 0.3s;
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      border-bottom 0.3s;
     border-bottom: 2px solid transparent;
 
     &:hover {

@@ -1,8 +1,8 @@
-.form{
+.form {
   background-color: rgb(31, 38, 46);
   border-radius: 10px;
   max-width: 23rem;
-  margin-top:2rem;
+  margin-top: 2rem;
   padding: 0.5rem;
 }
 .filter-header {
@@ -45,18 +45,18 @@ form input {
   max-width: 12rem;
 }
 
-h3 , h2 {
+h3,
+h2 {
   margin-top: 1rem;
   margin-bottom: 0.5rem;
   color: white;
 }
 
-label{
+label {
   color: white;
 }
-.first{
+.first {
   display: flex;
   flex-direction: row;
   align-items: center;
-
 }

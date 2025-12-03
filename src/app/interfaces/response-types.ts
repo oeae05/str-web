@@ -80,23 +80,24 @@ export interface IDemonstration {
   geometry: IGeometry
   createdAt: string
   updatedAt: string
-  eventEquipments : IEquipmentPlacement[]
-  teams : ITeam[]
-  eventIps : IPointOfInterestWrapper[]
+  eventEquipments: IEquipmentPlacement[]
+  teams: ITeam[]
+  eventIps: IPointOfInterestWrapper[]
 }
 
 export interface IPointOfInterestWrapper {
-  id: number;
-  eventId: number;
-  interestPointId: number;
-  createdAt: string;
-  updatedAt: string;
-  interestPoint: IPointOfInterest;
+  id: number
+  eventId: number
+  interestPointId: number
+  createdAt: string
+  updatedAt: string
+  interestPoint: IPointOfInterest
 }
 
 export interface ITeam {
   id: number
   name: string
+  eventId: number
   createdAt: string
   updatedAt: string
   members: ITeamMember[]

@@ -1,23 +1,22 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { EmployeeManagement } from './employee-management';
+import { ComponentFixture, TestBed } from '@angular/core/testing'
+import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { EmployeeManagement } from './employee-management'
 
 describe('EmployeeManagement', () => {
-  let component: EmployeeManagement;
-  let fixture: ComponentFixture<EmployeeManagement>;
+  let component: EmployeeManagement
+  let fixture: ComponentFixture<EmployeeManagement>
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EmployeeManagement]
-    })
-    .compileComponents();
+      imports: [EmployeeManagement, provideHttpClientTesting()],
+    }).compileComponents()
 
-    fixture = TestBed.createComponent(EmployeeManagement);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+    fixture = TestBed.createComponent(EmployeeManagement)
+    component = fixture.componentInstance
+    fixture.detectChanges()
+  })
 
   it('should create', () => {
-    expect(component).toBeTruthy();
-  });
-});
+    expect(component).toBeTruthy()
+  })
+})
