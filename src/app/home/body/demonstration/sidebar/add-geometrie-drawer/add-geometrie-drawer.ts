@@ -7,6 +7,7 @@ import { toast } from 'ngx-sonner';
 import { ApiService } from '@services/API/api';
 import { MapService } from '@services/map/map.service';
 import * as L from 'leaflet';
+import {DemonstrationService} from '@services/Demonstration/demonstration';
 
 @Component({
   selector: 'app-add-geometrie-drawer',
@@ -21,8 +22,8 @@ export class AddGeometrieDrawer implements OnInit {
   route = inject(ActivatedRoute);
   apiService = inject(ApiService);
   mapService = inject(MapService);
+  demonstrationService = inject(DemonstrationService);
   demonstration: IDemonstration | undefined;
-
   isRecordingZone = false;
   isRecordingItineraire = false;
   zoneCoordinates: ICoordinates[] = [];
@@ -64,9 +65,14 @@ export class AddGeometrieDrawer implements OnInit {
     this.zoneCoordinates = [];
   }
 
-  enregistrerZone() {
+  async enregistrerZone() {
     this.isRecordingZone = false;
-    console.log(this.zoneCoordinates);
+    const demonstrationTempo = this.demonstration;
+    if (demonstrationTempo) {
+      demonstrationTempo.geometries.push(this.zoneCoordinates);
+      const test = await this.demonstrationService.patchDemonstration(demonstrationTempo.id, { geometries: demonstrationTempo.geometries}) ;
+      console.log("test" , test);
+    }
   }
 
   ajouterItineraire() {
@@ -75,9 +81,14 @@ export class AddGeometrieDrawer implements OnInit {
     this.itineraireCoordinates = [];
   }
 
-  enregistrerItineraire() {
+  async enregistrerItineraire() {
     this.isRecordingItineraire = false;
-    console.log(this.itineraireCoordinates);
+    const demonstrationTempo = this.demonstration;
+    if (demonstrationTempo) {
+      demonstrationTempo.eventRoute.push(this.itineraireCoordinates);
+      const test = await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {eventRoute: demonstrationTempo.eventRoute});
+      console.log("test", test);
+    }
   }
 
   private onMapClick(e: L.LeafletMouseEvent) {

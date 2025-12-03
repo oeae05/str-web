@@ -68,4 +68,28 @@ export class DemonstrationService {
       })
       })
   }
+
+  async patchDemonstration(id: number, demonstration: Partial<IDemonstration>){
+    return new Promise<IDemonstration>((resolve, reject) => {
+      const options = {
+        body: demonstration,
+        params: {},
+        headers: {
+          'Content-Type': 'application/json',
+        },
+    }
+      this.apiService.patch<IDemonstration>(`event/${id}`, options).subscribe({
+        next: response => {
+          if (response.success && response.data !== null) {
+            resolve(response.data)
+          } else {
+            reject('Failed to update demonstration.')
+          }
+        },
+        error: err => {
+          reject(err)
+        },
+      })
+    })
+  }
 }
