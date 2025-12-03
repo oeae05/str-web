@@ -7,7 +7,7 @@ import { DemonstrationFilter } from './demonstration-filter/demonstration-filter
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
-import {LucideAngularModule , Plus} from 'lucide-angular';
+import {Check, LucideAngularModule, Plus, XIcon} from 'lucide-angular';
 import { MapService } from '@services/map/map.service'
 
 
@@ -37,6 +37,8 @@ export class AllDemonstration implements OnInit {
     startTime: '00:00',
     endTime: '00:00'
   };
+  readonly saveIcon = Check;
+  readonly closeIcon = XIcon;
 
   async ngOnInit() {
     this.allDemonstrations = await this.demonstationService.getAllDemonstration()

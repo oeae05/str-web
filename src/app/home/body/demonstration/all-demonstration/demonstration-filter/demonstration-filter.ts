@@ -1,9 +1,9 @@
 import { Component, EventEmitter, Output, inject } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms'
 import { CommonModule } from '@angular/common'
-import { FileText, LucideAngularModule } from 'lucide-angular'
-import { plusIcon } from '@cds/core/icon'
+import {LucideAngularModule, Plus, RotateCcw} from 'lucide-angular'
 import { IDemonstrationFilter } from '@interfaces/demonstration-filter'
+
 @Component({
   selector: 'app-demonstration-filter',
   standalone: true,
@@ -26,8 +26,8 @@ export class DemonstrationFilter {
     this.filterChanged.emit(this.filterForm.value)
   }
 
-  protected readonly FileTextIcon = FileText
-  protected readonly plusIcon = plusIcon
+  readonly ReloadIcon = RotateCcw
+  readonly plusIcon = Plus
 
   resetFilter() {
     this.filterForm.reset({

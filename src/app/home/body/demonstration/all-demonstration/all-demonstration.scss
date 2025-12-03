@@ -1,3 +1,5 @@
+@use '../../../../../globalVariables' as *;
+
 .all-demo-layout {
   display: flex;
   gap: 24px;
@@ -5,17 +7,14 @@
   padding: 12px;
 }
 
-/* colonne filtre */
 .filters {
-  width: 280px; /* ajuster si besoin */
+  width: 280px;
 }
 
-/* panneau droit contenant bouton + tableau */
 .right-panel {
   flex: 1;
 }
 
-/* ligne du bouton Ajouter alignée à droite */
 .add-row {
   display: flex;
   justify-content: flex-end;
@@ -26,14 +25,13 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgb(43, 214, 131);
+  background: $accent-color;
   border: none;
   padding: 8px 12px;
   border-radius: 6px;
   cursor: pointer;
 }
 
-/* Table existante adaptée au panneau droit */
 .content table {
   width: 100%;
   border-collapse: collapse;
@@ -44,7 +42,7 @@
 }
 
 .content thead {
-  background-color: rgb(43, 214, 131);
+  background: $accent-color;
 }
 
 .content th,
@@ -69,7 +67,6 @@
   color: white;
 }
 
-/* Modal (inchangé) */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -98,8 +95,8 @@
 }
 
 .modal h2 {
-  background: #1a5a4a;
-  color: white;
+  background: $accent-color;
+  color: $text-color-dark;
   margin: 0;
   padding: 20px 24px;
   font-size: 20px;
@@ -161,8 +158,11 @@
 }
 
 .modal button[type="submit"] {
-  background: #48bb78;
-  color: white;
+  display: flex;
+  align-items: center;
+  gap: $small-spacing;
+  background: $accent-color;
+  color: $text-color-dark;
   border: none;
   padding: 10px 32px;
   border-radius: 6px;
@@ -173,12 +173,15 @@
 }
 
 .modal button[type="submit"]:hover {
-  background: #38a169;
+  background: $accent-color;
 }
 
 .modal button[type="button"] {
+  display: flex;
+  align-items: center;
+  gap: $small-spacing;
   background: #f56565;
-  color: white;
+  color: $text-color-dark;
   border: none;
   padding: 10px 32px;
   border-radius: 6px;
@@ -192,7 +195,6 @@
   background: #e53e3e;
 }
 
-/* Responsive: sur petits écrans, empiler filtre + contenu */
 @media (max-width: 800px) {
   .all-demo-layout {
     flex-direction: column;
@@ -201,6 +203,6 @@
     width: 100%;
   }
   .add-row {
-    justify-content: flex-start; /* bouton au-dessus à gauche sur mobile */
+    justify-content: flex-start;
   }
 }
