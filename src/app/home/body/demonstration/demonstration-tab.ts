@@ -11,16 +11,14 @@ import {
   IPointOfInterest,
   IEquipmentPlacement,
 } from '@interfaces/response-types';
-import { map, switchMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
 import { toast } from 'ngx-sonner';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LucideAngularModule, Search, MousePointer2, PenTool, QrCodeIcon, XIcon, ChevronLeft, ChartGantt } from 'lucide-angular';
+import { LucideAngularModule, Search, MousePointer2, PenTool, QrCodeIcon, XIcon, ChevronLeft, ChartGantt, Construction } from 'lucide-angular';
 import { NgIf } from "@angular/common";
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
 import { Timeline } from '@app/modals/timeline/timeline';
-import { of } from 'rxjs';
-
 @Component({
   selector: 'app-demonstration-tab',
   imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer, Timeline],
@@ -46,6 +44,7 @@ export class DemonstrationTab implements OnInit {
   protected readonly QrCodeIcon = QrCodeIcon;
   protected readonly XIcon = XIcon;
   protected readonly ChartIcon = ChartGantt;
+  protected readonly ConstructionIcon = Construction;
 
   isModalOpen = false;
   qrCodeUrl = '';
