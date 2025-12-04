@@ -11,12 +11,14 @@ import { ApiService } from '@services/API/api'
 import { environment } from '@env/environment'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
+import { DragDropModule } from '@angular/cdk/drag-drop'
 
 @Component({
   selector: 'app-place-equipment-modal',
-  imports: [LucideAngularModule, FormsModule],
+  imports: [LucideAngularModule, FormsModule, DragDropModule],
   templateUrl: './place-equipment-modal.html',
   styleUrl: './place-equipment-modal.scss',
+  standalone: true,
 })
 export class PlaceEquipmentModal implements OnInit {
   @Input() ListOfEquipments: IEquipment[] = []

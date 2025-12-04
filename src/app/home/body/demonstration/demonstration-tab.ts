@@ -19,9 +19,10 @@ import { LucideAngularModule, Search, MousePointer2, PenTool, QrCodeIcon, XIcon,
 import { NgIf } from "@angular/common";
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
 import { Timeline } from '@app/modals/timeline/timeline';
+import {PlaceEquipmentModal} from '@app/modals/place-equipment-modal/place-equipment-modal';
 @Component({
   selector: 'app-demonstration-tab',
-  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer, Timeline],
+  imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer, Timeline, PlaceEquipmentModal],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
 })
@@ -29,6 +30,7 @@ export class DemonstrationTab implements OnInit {
   displayModalFlag = false;
   displayFilterModalFlag = false;
   displayAddGeometrieModal = false;
+  displayAddEquipmentModal = false;
   apiService = inject(ApiService);
   router = inject(Router);
   searchQuery = '';
@@ -128,11 +130,20 @@ export class DemonstrationTab implements OnInit {
 
   displayFilterModal() {
     this.displayFilterModalFlag = !this.displayFilterModalFlag;
+    this.displayAddGeometrieModal = false;
+    this.displayAddEquipmentModal = false;
   }
 
   addGeometrie() {
     this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
     this.displayAddGeometrieModal = !this.displayAddGeometrieModal;
+  }
+
+  addEquipment() {
+    this.displayFilterModalFlag = false;
+    this.displayAddGeometrieModal = false;
+    this.displayAddEquipmentModal = !this.displayAddEquipmentModal;
   }
 
   openModal() {
