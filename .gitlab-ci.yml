@@ -26,6 +26,9 @@ test:
     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
   script:
     - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
+  tags:
+    - docker
+    - prod
 
 format:
   extends: .format-template
