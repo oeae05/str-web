@@ -1,4 +1,5 @@
 @use '../../../../../../globalVariables' as *;
+@use 'sass:color';
 
 .drawer-container {
   position: absolute;
@@ -69,7 +70,7 @@
           transition: background-color 0.3s, color 0.3s;
 
           &:hover {
-            background-color: darken($accent-color, 10%);
+            background-color: color.adjust($accent-color, $lightness: -10%);
             color: $text-color-light;
             cursor: pointer;
           }
@@ -107,7 +108,7 @@
           transition: background-color 0.3s, color 0.3s;
 
           &:hover {
-            background-color: darken($accent-color, 10%);
+            background-color: color.adjust($accent-color, $lightness: -10%);
             color: $text-color-light;
             cursor: pointer;
           }
