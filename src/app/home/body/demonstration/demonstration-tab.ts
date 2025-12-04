@@ -68,6 +68,7 @@ export class DemonstrationTab implements OnInit {
   protected readonly ChartIcon = ChartGantt
   protected readonly ConstructionIcon = Construction
   selectedStreet: { street: string; city?: string; full?: string } | null = null
+  private lastExport: { query: { street: string; city?: string }; removed: { street: string; city?: string }[]; highlighted?: any[] } | null = null
 
   isModalOpen = false
   qrCodeUrl = ''
@@ -84,7 +85,7 @@ export class DemonstrationTab implements OnInit {
       // Upstream filtering already avoids drawing wrong-city segments; get logical removals
       const removed = this.mapService.getRemovedStreets()
 
-      // After filtering, generate the TXT including kept and removed streets
+      // After filtering, keep selection in memory but do not trigger a download
       this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed)
     } catch (err) {
       console.warn('renderStreetHighlight failed', err)
@@ -97,38 +98,8 @@ export class DemonstrationTab implements OnInit {
   ) {
     try {
       const highlighted = this.mapService.getHighlightedStreets()
-      const lines: string[] = []
-      const qCity = (query.city || '').trim()
-      lines.push(`Requête: ${query.street}${qCity ? ', ' + qCity : ''}`)
-      lines.push('Rues dessinées:')
-      if (highlighted.length === 0) {
-        lines.push('- (aucune)')
-      } else {
-        for (const s of highlighted) {
-          const city = (s.city || '').trim()
-          lines.push(`- ${s.street}${city ? ', ' + city : ''}`)
-        }
-      }
-
-      if (removed.length > 0) {
-        lines.push('')
-        lines.push('Rues effacées (hors ville sélectionnée):')
-        for (const s of removed) {
-          const city = (s.city || '').trim()
-          lines.push(`- ${s.street}${city ? ', ' + city : ''}`)
-        }
-      }
-      const content = lines.join('\n') + '\n'
-      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' })
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      const cityPart = qCity ? `_${qCity.replace(/\s+/g, '_')}` : ''
-      a.download = `selection_${query.street.replace(/\s+/g, '_')}${cityPart}.txt`
-      a.href = url
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      URL.revokeObjectURL(url)
+      // Store the last export in memory instead of triggering a file download.
+      this.lastExport = { query, removed, highlighted }
     } catch (err) {
       console.warn('exportSelectionTxt error', err)
     }
