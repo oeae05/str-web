@@ -3,6 +3,7 @@ import { ITeamMember } from '@interfaces/response-types'
 import { LucideAngularModule, PlusIcon, XIcon } from 'lucide-angular'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ApiService } from '@services/API/api'
+import {toast} from 'ngx-sonner';
 
 @Component({
   selector: 'app-edit-member-modal',
@@ -49,12 +50,12 @@ export class EditMemberModal implements OnInit {
     }
 
     this.api.patch(`members/${this.member.id}`, payload).subscribe({
-      next: res => {
-        console.log('Member edited successfully', res)
+      next: () => {
+        toast.success('Membre modifié avec succès')
         this.closed.emit(true)
       },
-      error: err => {
-        console.error('Error editing team:', err)
+      error: () => {
+        toast.error('Erreur lors de la modification du membre ')
       },
     })
   }

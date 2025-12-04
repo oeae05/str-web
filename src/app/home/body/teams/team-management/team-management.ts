@@ -92,11 +92,10 @@ export class TeamManagement implements OnInit, OnChanges {
       next: response => {
         if (response && response.data) {
           this.allMembers = response.data
-          console.log('Member list fetched:', response.data)
         }
       },
       error: error => {
-        console.error('Error fetching member list:', error)
+        toast.error('Error fetching member list ', error)
       },
     })
   }
@@ -121,17 +120,15 @@ export class TeamManagement implements OnInit, OnChanges {
       next: response => {
         if (response && response.data) {
           this.allEvents = response.data
-          console.log('Event list fetched:', response.data)
         }
       },
-      error: error => {
-        console.error('Error fetching event list:', error)
+      error: () => {
+        toast.error('Erreur lors du chargement des évènements')
       },
     })
   }
 
   toggleDropdown(type: 'event' | 'member') {
-    console.log('toggle activé')
     if (type === 'event') {
       this.eventDropdownOpen = !this.eventDropdownOpen
     } else if (type === 'member') {
@@ -166,28 +163,22 @@ export class TeamManagement implements OnInit, OnChanges {
       toast.error("Veuillez renseigner un nom d'équipe.")
       return
     }
-
     if (this.selectedMembers.length === 0) {
       toast.error('Veuillez renseigner au moins un membre.')
       return
     }
-
     if (this.selectedEventId === 0) {
       toast.error('Veuillez renseigner un évènement.')
       return
     }
-
-    console.log('Creating team:', this.teamName, this.selectedMembers, this.selectedEventId)
     const team = {
       name: this.teamName,
       memberIds: this.selectedMembers,
       eventId: this.selectedEventId,
     }
-
     const payload: ApiRequestOptions = {
       body: team,
     }
-
     this.apiService.post<ITeam>('teams/single', payload).subscribe({
       next: response => {
         if (response && response.data) {
@@ -208,8 +199,7 @@ export class TeamManagement implements OnInit, OnChanges {
 
   async deleteTeam(id: number) {
     this.apiService.delete(`teams/${id}`).subscribe({
-      next: async res => {
-        console.log('Team deleted successfully', res)
+      next: async () => {
         await this.fetchTeamList()
         toast.success('Team deleted successfully')
         await this.router.navigate(['/home/management/teams'])

@@ -12,20 +12,10 @@ export class AuthGuard implements CanActivate, CanActivateChild {
 
   private async check(): Promise<boolean | UrlTree> {
     const result = await firstValueFrom(this.apiService.get<IMe>('users/me'))
-
-    console.log('User info fetched successfully:', result)
-
     if (result.error) {
-      console.log('AuthGuard: erreur lors de la récupération des informations utilisateur:', result)
       localStorage.removeItem('access_token')
       return this.router.parseUrl('/auth')
     }
-
-    if (result.success && result.data) {
-      const apiSuccess = result.data?.success
-      console.log('AuthGuard: utilisateur authentifié via API, success:', apiSuccess)
-    }
-
     return true
   }
 

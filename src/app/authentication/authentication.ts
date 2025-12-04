@@ -22,7 +22,6 @@ export class Authentication implements OnInit {
   async ngOnInit() {
     const admin = await this.authService.isAdminExist()
     this.adminExist = admin.toString()
-    console.log('Admin exist:', this.adminExist)
   }
 
   onSubmit() {

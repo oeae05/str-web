@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms'
 import { LucideAngularModule, Plus, XIcon } from 'lucide-angular'
 import { ITeam, ITeamMember } from '@interfaces/response-types'
 import { ApiService } from '@services/API/api'
+import {toast} from 'ngx-sonner';
 
 @Component({
   selector: 'app-edit-team-modal',
@@ -63,12 +64,12 @@ export class EditTeamModal implements OnInit {
     }
 
     this.api.patch(`teams/${this.team.id}`, payload).subscribe({
-      next: res => {
-        console.log('Team edited successfully', res)
+      next: () => {
+        toast.success('Equipe modifiée avec succès')
         this.closed.emit(true)
       },
-      error: err => {
-        console.error('Error editing team:', err)
+      error: () => {
+        toast.error('Error editing team')
       },
     })
   }
@@ -78,7 +79,6 @@ export class EditTeamModal implements OnInit {
   }
 
   toggleDropdown() {
-    console.log('toggle activé')
     this.dropdownOpen = !this.dropdownOpen
   }
 

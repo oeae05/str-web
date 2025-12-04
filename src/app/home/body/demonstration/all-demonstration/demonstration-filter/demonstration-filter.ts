@@ -22,7 +22,6 @@ export class DemonstrationFilter {
   })
 
   applyFilter() {
-    console.log('Filtres appliqués :', this.filterForm.value)
     this.filterChanged.emit(this.filterForm.value)
   }
 

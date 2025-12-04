@@ -36,9 +36,6 @@ export class PlaceEquipmentModal implements OnInit {
   async ngOnInit() {
     await this.loadPOIs()
     await this.loadEquipments()
-
-    console.log('POIs chargés :', this.POIs)
-    console.log('Equipements chargés :', this.ListOfEquipments)
   }
 
   async loadPOIs() {

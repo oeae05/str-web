@@ -51,10 +51,9 @@ export class Timeline implements OnInit {
       toast.error('Aucun événement fourni pour la timeline.');
       return;
     }
-    console.log(this.event)
     this.timelineStartDate = new Date(this.event.startDate);
     this.timelineEndDate = new Date(this.event.endDate);
-    this.loadTimelineEvent(this.event);
+    await this.loadTimelineEvent(this.event);
     this.totalDurationMs = this.timelineEndDate.getTime() - this.timelineStartDate.getTime();
     this.timelineEvents.sort((a, b) => a.date.getTime() - b.date.getTime());
   }

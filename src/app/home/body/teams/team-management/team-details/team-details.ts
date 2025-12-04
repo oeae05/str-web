@@ -3,6 +3,7 @@ import { ITeam } from '@interfaces/response-types'
 import { ActivatedRoute, Router } from '@angular/router'
 import { ApiService } from '@services/API/api'
 import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal'
+import {toast} from 'ngx-sonner';
 
 @Component({
   selector: 'app-team-details',
@@ -49,12 +50,12 @@ export class TeamDetails implements OnInit {
 
   deleteTeam(): void {
     this.api.delete(`teams/${this.teamId}`).subscribe({
-      next: res => {
-        console.log('Team deleted successfully', res)
+      next: () => {
+        toast.success('Team deleted successfully')
         this.router.navigate(['home/management/teams'])
       },
       error: err => {
-        console.error('Error deleting team:', err)
+        toast.error('Error deleting team:', err)
       },
     })
   }
