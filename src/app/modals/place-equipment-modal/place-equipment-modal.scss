@@ -177,6 +177,22 @@
   }
 }
 
+.placement-coordinates {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: $medium-spacing;
+  margin-top: $medium-spacing;
+}
+
+.placement-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: $medium-spacing;
+  margin-top: $medium-spacing;
+}
+
 .scale-in-left {
   animation: scale-in-left 1s ease-out both;
 }
