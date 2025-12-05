@@ -1,79 +1,109 @@
+@use '../../../../../globalVariables' as *;
+
 .all-demo-layout {
   display: flex;
   gap: 24px;
   align-items: flex-start;
   padding: 12px;
+
+  @media (max-width: 800px) {
+    flex-direction: column;
+  }
 }
 
-/* colonne filtre */
 .filters {
-  width: 280px; /* ajuster si besoin */
+  width: 280px;
+
+  @media (max-width: 800px) {
+    width: 100%;
+  }
 }
 
-/* panneau droit contenant bouton + tableau */
 .right-panel {
   flex: 1;
 }
 
-/* ligne du bouton Ajouter alignée à droite */
 .add-row {
   display: flex;
   justify-content: flex-end;
   margin-bottom: 12px;
+
+  @media (max-width: 800px) {
+    justify-content: flex-start;
+  }
 }
 
 .add-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgb(43, 214, 131);
+  background: $accent-color;
   border: none;
   padding: 8px 12px;
   border-radius: 6px;
   cursor: pointer;
 }
 
-/* Table existante adaptée au panneau droit */
-.content table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 2px solid rgb(140 140 140);
-  font-family: sans-serif;
-  font-size: 0.8rem;
-  letter-spacing: 1px;
+.content {
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 2px solid rgb(140 140 140);
+    border-radius: $border-radius-large;
+    overflow: hidden;
+    font-family: sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+
+  thead {
+    font-family: $font-family;
+    font-size: $font-size-large;
+    background: $accent-color;
+  }
+
+  th,
+  td {
+    font-size: $font-size-base;
+    border: 1px solid $primary-color;
+    padding: $large-spacing;
+
+    &:last-of-type {
+      text-align: center;
+    }
+  }
+
+  tbody {
+    > tr {
+      &:nth-of-type(odd) {
+        background-color: rgb(31, 38, 46);
+
+        &:hover {
+          cursor: pointer;
+          background-color: rgb(56, 65, 77);
+        }
+      }
+      &:nth-of-type(even) {
+        background-color: rgb(40, 47, 56);
+
+        &:hover {
+          cursor: pointer;
+          background-color: rgb(56, 65, 77);
+        }
+      }
+    }
+  }
+
+  td {
+    color: white;
+  }
 }
 
-.content thead {
-  background-color: rgb(43, 214, 131);
-}
-
-.content th,
-.content td {
-  border: 1px solid rgb(160 160 160);
-  padding: 8px 10px;
-}
-
-.content td:last-of-type {
-  text-align: center;
-}
-
-.content tbody > tr:nth-of-type(odd) {
-  background-color: rgb(31, 38, 46);
-}
-
-.content tbody > tr:nth-of-type(even) {
-  background-color: rgb(40, 47, 56);
-}
-
-.content td{
-  color: white;
-}
-
-/* Modal (inchangé) */
 .backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.5);
+  background: rgba(0, 0, 0, 0.5);
   z-index: 900;
 }
 
@@ -82,26 +112,120 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: white;
-  border-radius: 12px;
-  padding: 20px;
+  background: rgb(31, 38, 46);
+  border-radius: 8px;
+  padding: 0;
   width: 90%;
-  max-width: 500px;
+  max-width: 680px;
   max-height: 80vh;
-  overflow-y: auto;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+  overflow: hidden;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   z-index: 1000;
-}
 
-/* Responsive: sur petits écrans, empiler filtre + contenu */
-@media (max-width: 800px) {
-  .all-demo-layout {
-    flex-direction: column;
+  form {
+    padding: 24px;
   }
-  .filters {
+
+  h2 {
+    background: $accent-color;
+    color: $text-color-dark;
+    margin: 0;
+    padding: 20px 24px;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  > form > div {
+    margin-bottom: 20px;
+  }
+
+  label {
+    display: block;
+    color: white;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  input[type='text'],
+  input[type='date'],
+  input[type='time'],
+  textarea,
+  select {
     width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 6px;
+    background: white;
+    color: rgb(31, 38, 46);
+    font-size: 14px;
+    box-sizing: border-box;
   }
-  .add-row {
-    justify-content: flex-start; /* bouton au-dessus à gauche sur mobile */
+
+  textarea {
+    min-height: 80px;
+    resize: vertical;
+    font-family: inherit;
+  }
+
+  select {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%232d3748' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .button-group {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  button {
+    &[type='submit'] {
+      display: flex;
+      align-items: center;
+      gap: $small-spacing;
+      background: $accent-color;
+      color: $text-color-dark;
+      border: none;
+      padding: 10px 32px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: $accent-color;
+      }
+    }
+
+    &[type='button'] {
+      display: flex;
+      align-items: center;
+      gap: $small-spacing;
+      background: #f56565;
+      color: $text-color-dark;
+      border: none;
+      padding: 10px 32px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #e53e3e;
+      }
+    }
   }
 }

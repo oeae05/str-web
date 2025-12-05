@@ -59,7 +59,7 @@
   .input:focus,
   .input:valid {
     outline: none;
-    border: 1.5px solid #1a73e8;
+    border: 1.5px solid $accent-color;
   }
 
   .input:focus ~ label,
@@ -67,7 +67,7 @@
     transform: translateY(-50%) scale(0.8);
     background-color: #212121;
     padding: 0 0.2em;
-    color: #2196f3;
+    color: $accent-color;
   }
 
   .btn-submit {
@@ -84,4 +84,11 @@
       background-color: color.adjust($accent-color, $lightness: -10%);
     }
   }
+}
+
+.info-mdp {
+  text-align: center;
+  margin-top: 1rem;
+  color: #b0b0b0;
+  font-size: 0.9rem;
 }

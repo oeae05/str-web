@@ -16,6 +16,7 @@ import { IPointOfInterest } from '@interfaces/response-types'
   selector: 'app-local-map',
   templateUrl: './local-map.html',
   styleUrls: ['./local-map.scss'],
+  standalone: true,
 })
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
@@ -63,11 +64,10 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         }
       }
 
+      // For other streets, make them transparent but clickable
       return {
-        weight: 0,
-        opacity: 0,
-        fill: false,
-        stroke: false,
+        weight: 5, // A wider clickable area
+        opacity: 0, // Invisible
       }
     }
   }
@@ -81,7 +81,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.vectorLayer.addTo(this.map)
       setTimeout(() => this.map.invalidateSize(), 100)
       return
-   }
+    }
 
     const vectorTileOptions = {
       vectorTileLayerStyles: {
@@ -103,17 +103,15 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         mountain_peak: () => ({ stroke: false, fill: false }),
         boundary: () => ({ stroke: false, fill: false }),
         aerodrome_label: () => ({ stroke: false, fill: false }),
-
       },
       minZoom: 12,
       maxZoom: 18,
-      interactive: false,
+      interactive: true,
       maxNativeZoom: 15, // Native tiles stop at zoom level 15
       // Overzoom is automatically enabled for zoom levels 16, 17, and 18
       buffer: 200, // Buffer to render vector tiles outside the viewport
     }
 
-    //this.vectorLayer = L.vectorGrid.protobuf(
     this.vectorLayer = vectorGridFactory.protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,

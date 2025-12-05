@@ -5,21 +5,39 @@ import {
   IEquipmentPlacement,
   IPointOfInterest,
   ApiRequestOptions,
+  IDemonstration,
 } from '@interfaces/response-types'
 import { FormsModule } from '@angular/forms'
 import { ApiService } from '@services/API/api'
 import { environment } from '@env/environment'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
+import { DragDropModule } from '@angular/cdk/drag-drop'
 
 @Component({
   selector: 'app-place-equipment-modal',
-  imports: [LucideAngularModule, FormsModule],
+  imports: [LucideAngularModule, FormsModule, DragDropModule],
   templateUrl: './place-equipment-modal.html',
   styleUrl: './place-equipment-modal.scss',
+  standalone: true,
 })
 export class PlaceEquipmentModal implements OnInit {
   @Input() ListOfEquipments: IEquipment[] = []
+  @Input() event: IDemonstration | null = {
+    id: 0,
+    startDate: '',
+    endDate: '',
+    title: '',
+    description: '',
+    eventRoute: [[]],
+    geometries: [[]],
+    createdAt: '',
+    updatedAt: '',
+    equipmentPlacements: [],
+    teams: [],
+    interestPoints: [],
+    status: 'EN_ATTENTE',
+  }
   @Output() closed = new EventEmitter<boolean>()
 
   readonly CheckIcon = Check
@@ -27,31 +45,27 @@ export class PlaceEquipmentModal implements OnInit {
   protected selectedPOIId = ''
   dropdownOpen = false
   selectedEquipments: Record<number, number> = {}
+  EventPois: IPointOfInterest[] = []
 
   apiService = inject(ApiService)
   mapService = inject(MapService)
 
-  POIs: IPointOfInterest[] = []
+  selectedDropOffDate = ''
+  selectedRemoveDate = ''
 
   async ngOnInit() {
-    await this.loadPOIs()
+    console.log(this.event)
+    await this.loadEventPois()
     await this.loadEquipments()
-
-    console.log('POIs chargés :', this.POIs)
-    console.log('Equipements chargés :', this.ListOfEquipments)
   }
 
-  async loadPOIs() {
-    return new Promise<void>(resolve => {
-      this.apiService.get<IPointOfInterest[]>('interest-points').subscribe(res => {
-        if (res.success && res.data) {
-          this.POIs = res.data
-        } else {
-          console.error('Erreur chargement POI', res.error)
-        }
-        resolve()
-      })
-    })
+  async loadEventPois() {
+    if (this.event?.interestPoints && this.event.interestPoints.length > 0) {
+      this.EventPois = this.event.interestPoints
+      if (this.EventPois.length > 0) {
+        this.selectedPOIId = String(this.EventPois[0].id)
+      }
+    }
   }
 
   async loadEquipments() {
@@ -81,7 +95,7 @@ export class PlaceEquipmentModal implements OnInit {
   onPOIChange() {
     const id = this.selectedPOIId
     if (!id) return
-    const poi = (this.POIs || []).find(p => String(p.id) === String(id))
+    const poi = (this.EventPois || []).find(p => String(p.id) === String(id))
     if (!poi) return
     const lat = poi.coordinates.latitude
     const lng = poi.coordinates.longitude
@@ -109,7 +123,7 @@ export class PlaceEquipmentModal implements OnInit {
       return
     }
 
-    const poi = (this.POIs || []).find(p => String(p.id) === String(this.selectedPOIId))
+    const poi = (this.EventPois || []).find(p => String(p.id) === String(this.selectedPOIId))
     if (!poi) {
       toast.error("Point d'intérets introuvable")
       return
@@ -118,12 +132,17 @@ export class PlaceEquipmentModal implements OnInit {
     const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
       .map(([equipmentId, quantity]) => ({
         equipmentId: Number(equipmentId),
+        eventId: poi.eventId,
         interestPointId: poi.id,
         quantity: Number(quantity),
-        latitude: poi.coordinates.latitude,
-        longitude: poi.coordinates.longitude,
+        coordinates: {
+          latitude: poi.coordinates.latitude,
+          longitude: poi.coordinates.longitude,
+        },
+        dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+        removalDate: new Date(this.selectedRemoveDate).toISOString(),
       }))
-      .filter(p => Number(p.quantity) > 0) // drop zero quantities if any
+      .filter(p => Number(p.quantity) > 0)
 
     if (payload.length === 0) {
       toast.error('Aucun équipement sélectionné')
@@ -136,25 +155,16 @@ export class PlaceEquipmentModal implements OnInit {
       headers: {},
     }
 
-    // Wait for POST result, then on success reload POIs, update map and close modal
     this.apiService
       .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
       .subscribe(async res => {
         if (res.success) {
-          // reset local selection
           this.selectedEquipments = {}
-
-          // reload POIs from server so modal has fresh data
-          await this.loadPOIs()
-
-          // update map markers with refreshed POIs
           try {
-            this.mapService.addPOIMarkers(this.POIs)
+            this.mapService.addPOIMarkers(this.EventPois)
           } catch (err) {
             console.warn('Failed to refresh map markers after saving placements', err)
           }
-
-          // notify parent to close modal
           this.closed.emit(false)
         } else {
           toast.error("Erreur lors de l'enregistrement des équipements")

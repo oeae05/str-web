@@ -12,6 +12,7 @@ import leafletImage from 'leaflet-image'
   imports: [LucideAngularModule],
   templateUrl: './export-buttons.html',
   styleUrl: './export-buttons.scss',
+  standalone: true,
 })
 export class ExportButtons {
   @Input() demonstrationId?: string | null
@@ -31,17 +32,17 @@ export class ExportButtons {
 
     // Store original map bounds to restore after export
     const originalBounds = map.getBounds()
-    
+
     // Fit to map bounds to remove black strips
     map.fitBounds(map.getBounds(), { padding: [0, 0], animate: false })
-    
+
     // Small delay to ensure map is fully rendered after fitBounds
     setTimeout(() => {
       // Convert the map to an image
       leafletImage(map, (err: Error | null, canvas: HTMLCanvasElement) => {
         // Restore original view
         map.fitBounds(originalBounds, { animate: false })
-        
+
         if (err) {
           this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`)
           return
@@ -67,7 +68,6 @@ export class ExportButtons {
     this.downloadFile(`export/excel?eventId=${this.demonstrationId}`)
   }
 
-
   private downloadFileWithMap(endpoint: string, mapImage: Blob) {
     const formData = new FormData()
     formData.append('mapImage', mapImage, 'map-snapshot.jpeg')
@@ -85,7 +85,7 @@ export class ExportButtons {
             'export.pdf',
           )
           this.downloadBlob(blob, fileName)
-        }
+        },
       })
   }
 

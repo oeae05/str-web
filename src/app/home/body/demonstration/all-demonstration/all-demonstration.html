@@ -1,5 +1,5 @@
-<!-- `src/app/home/body/demonstration/all-demonstration/all-demonstration.html` -->
 <div class="all-demo-layout">
+
   <aside class="filters">
     <app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
   </aside>
@@ -7,7 +7,7 @@
   <section class="right-panel">
     <div class="add-row">
       <button class="add-btn" (click)="showModal = true">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus-icon lucide-plus"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        <lucide-icon [name]="plusIcon"></lucide-icon>
         Ajouter
       </button>
     </div>
@@ -16,20 +16,23 @@
       <table>
         <thead>
         <tr>
-          <th scope="col">Date</th>
           <th scope="col">Nom</th>
-          <th scope="col">Heure début</th>
+          <th scope="col">Debut</th>
+          <th scope="col">Fin</th>
           <th scope="col">Lieu départ</th>
           <th scope="col">Statut</th>
         </tr>
         </thead>
         <tbody>
           @for (demonstration of demonstrations; track demonstration.id) {
-            <tr role="button" tabindex="0" (click)="goToDemonstration(demonstration.id)" (keydown.enter)="goToDemonstration(demonstration.id)">
-              <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }}</td>
+            <tr role="button" tabindex="0" (click)="goToDemonstration(demonstration.id); showDemonstrationRoute(demonstration.id)" (keydown.enter)="goToDemonstration(demonstration.id)">
               <td>{{ demonstration.title }}</td>
-              <td>{{ demonstration.startDate | date: 'HH:mm' }}</td>
-              <td>{{ demonstration.eventRoute[0] }}</td>
+              <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }} - {{ demonstration.startDate | date: 'HH:mm' }} </td>
+              <td>{{ demonstration.endDate | date: 'dd/MM/yyyy' }} - {{ demonstration.endDate | date: 'HH:mm' }}</td>
+              <td>lieu de départ</td>
+              <td>{{demonstration.status}}
+
+
             </tr>
           }
         </tbody>
@@ -42,34 +45,51 @@
   <div class="backdrop" role="button" tabindex="0" (click)="showModal = false" (keydown.escape)="showModal = false"></div>
 
   <div class="modal">
+    <h2>Création d'un évènement</h2>
+
     <form (ngSubmit)="addDemonstration()">
       <div>
-        <label for="nom">Nom</label>
+        <label for="nom">Nom :</label>
         <input type="text" id="nom" name="nom" [(ngModel)]="newDemonstration.title">
       </div>
-      <div>
-        <label for="description">Description</label>
-        <textarea id="description" name="description" [(ngModel)]="newDemonstration.description"></textarea>
-      </div>
-      <div>
-        <label for="date-debut">Date de début</label>
-        <input type="date" id="date-debut" name="date-debut" [(ngModel)]="newDemonstration.startDate">
-      </div>
-      <div>
-        <label for="date-fin">Date de fin</label>
-        <input type="date" id="date-fin" name="date-fin" [(ngModel)]="newDemonstration.endDate">
-      </div>
-      <div>
-        <label for="horaire-debut">Horaire de début</label>
-        <input type="time" id="horaire-debut" name="horaire-debut" [(ngModel)]="newDemonstration.startTime">
-      </div>
-      <div>
-        <label for="horaire-fin">Horaire de fin</label>
-        <input type="time" id="horaire-fin" name="horaire-fin" [(ngModel)]="newDemonstration.endTime">
-      </div>
-      <button type="submit">Ajouter</button>
-    </form>
 
-    <button (click)="showModal = false">Fermer</button>
+      <div class="form-row">
+        <div>
+          <label for="date-debut">Date de début :</label>
+          <input type="date" id="date-debut" name="date-debut" [(ngModel)]="newDemonstration.startDate">
+        </div>
+        <div>
+          <label for="date-fin">Date de fin :</label>
+          <input type="date" id="date-fin" name="date-fin" [(ngModel)]="newDemonstration.endDate">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="horaire-debut">Heure de début :</label>
+          <input type="time" id="horaire-debut" name="horaire-debut" [(ngModel)]="newDemonstration.startTime">
+        </div>
+        <div>
+          <label for="horaire-fin">Heure de fin :</label>
+          <input type="time" id="horaire-fin" name="horaire-fin" [(ngModel)]="newDemonstration.endTime">
+        </div>
+      </div>
+
+      <div>
+        <label for="commentaire">Commentaire :</label>
+        <textarea id="commentaire" name="commentaire" [(ngModel)]="newDemonstration.description"></textarea>
+      </div>
+
+      <div class="button-group">
+        <button type="button" (click)="showModal = false">
+          <lucide-icon [name]="closeIcon"></lucide-icon>
+          Annuler
+        </button>
+        <button type="submit">
+          <lucide-icon [name]="saveIcon"></lucide-icon>
+          Enregistrer
+        </button>
+      </div>
+    </form>
   </div>
 }

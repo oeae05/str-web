@@ -1,10 +1,4 @@
 <div class="export-buttons">
-  <button class="btn-export pdf" (click)="exportAsPDF()">
-    <lucide-icon [name]="FileTextIcon" class="FileTextIcon"></lucide-icon>
-    Exporter en PDF
-  </button>
-  <button class="btn-export csv" (click)="exportAsCSV()">
-    <lucide-icon [name]="Table2Icon" class="Table2Icon"></lucide-icon>
-    Exporter en CSV
-  </button>
+  <lucide-icon [name]="FileTextIcon" (click)="exportAsPDF()" class="ExportPDFIcon"></lucide-icon>
+  <lucide-icon [name]="Table2Icon" (click)="exportAsCSV()" class="ExportCSVIcon"></lucide-icon>
 </div>

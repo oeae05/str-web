@@ -13,17 +13,14 @@ export class AuthService {
       this.apiService.get<boolean>('users/admin/exist').subscribe({
         next: exist => {
           if (exist.success && exist.data !== null) {
-            console.log('Admin existing:', exist.data)
             localStorage.setItem('adminExist', exist.data ? 'true' : 'false')
             resolve(exist.data)
           } else {
-            console.log('Error checking existence of an admin.')
             localStorage.setItem('adminExist', 'false')
             resolve(false)
           }
         },
-        error: err => {
-          console.error(err)
+        error: () => {
           localStorage.setItem('adminExist', 'false')
           resolve(false)
         },
