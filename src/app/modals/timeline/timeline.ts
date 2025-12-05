@@ -38,7 +38,7 @@ export class Timeline implements OnInit {
   timelineStartDate = new Date()
   timelineEndDate = new Date()
 
-  timelineEvents: ITimelineEvent[] = [{ date: new Date(2026, 1, 15, 10), title: 'Test' }]
+  timelineEvents: ITimelineEvent[] = []
 
   equipmentsList: IEquipment[] = []
   apiServive = inject(ApiService)
