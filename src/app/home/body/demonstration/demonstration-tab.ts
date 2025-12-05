@@ -11,7 +11,7 @@ import {
   IPointOfInterest,
   IEquipmentPlacement,
 } from '@interfaces/response-types'
-import { map } from 'rxjs/operators'
+import {map} from 'rxjs/operators'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -159,7 +159,14 @@ export class DemonstrationTab implements OnInit {
     this.displayAddGeometrieModal = !this.displayAddGeometrieModal
   }
 
-  addEquipment() {
+  async addEquipment() {
+    await this.loadDemonstration()
+    if (this.demonstration) {
+      this.addPOIsToMap(this.POIs)
+      this.addZoneToMap(this.demonstration.geometries)
+      this.addRouteToMap(this.demonstration.eventRoute)
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
+    }
     this.displayFilterModalFlag = false
     this.displayAddGeometrieModal = false
     this.displayAddEquipmentModal = !this.displayAddEquipmentModal
