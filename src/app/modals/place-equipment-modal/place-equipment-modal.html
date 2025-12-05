@@ -1,8 +1,8 @@
-
-<div class="modal-overlay" cdkDrag>
-    <div class="equipment-content scale-in-left">
-      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
-      <h2>Ajouter des éléments de sécurité</h2>
+<div class="equipment-content scale-in-left" cdkDrag>
+      <div class="modal-header" cdkDragHandle>
+        <h2>Ajouter des éléments de sécurité</h2>
+        <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+      </div>
 
       <h3>Point d'intérêt : </h3>
       <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
@@ -58,6 +58,4 @@
         <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
         Valider
       </button>
-    </div>
-
 </div>
