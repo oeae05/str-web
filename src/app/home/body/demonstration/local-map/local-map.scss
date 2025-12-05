@@ -1,0 +1,31 @@
+@use '../../../../../globalVariables' as *;
+
+.map-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: $large-spacing;
+
+  #map {
+    position: absolute;
+    top: 80px;
+    right: 1%;
+    bottom: 1%;
+    left: 4%;
+    background-color: $primary-color;
+
+    .poi-equipments {
+    }
+
+    .poi-comment {
+    }
+    .poi-images {
+      img.poi-img {
+        width: 200px !important;
+        height: auto;
+        margin-right: 6px;
+      }
+    }
+  }
+}

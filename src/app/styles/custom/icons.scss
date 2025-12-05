@@ -6,12 +6,117 @@
   display: inline-block;
 }
 
-.QrCodeIcon,
 .MapIcon {
-  width: 1.5em;
-  height: 1.5em;
+  width: 1.2em;
+  height: 1.2em;
   display: inline-block;
   margin-right: $small-spacing;
+}
+
+.ChevronLeftIcon {
+  width: 2em;
+  height: 2em;
+  display: inline-block;
+  margin-right: $small-spacing;
+  color: $text-color-light;
+  margin-bottom: $small-spacing;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.QrCodeIcon {
+  width: 2em;
+  height: 2em;
+  display: inline-block;
+  margin-right: $small-spacing;
+  color: $text-color-light;
+  margin-bottom: $small-spacing;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.ConstructionIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.mousePointer {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  color: $text-color-light;
+  display: inline-block;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.ChartIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.ExportPDFIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.ExportCSVIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.penTool {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
 }
 
 .SearchIcon {

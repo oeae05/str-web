@@ -1,0 +1,68 @@
+@use '../../../../../../globalVariables' as *;
+
+.form {
+  padding: 1.5rem;
+  background-color: rgb(31, 38, 46);
+  border-radius: 10px;
+  max-width: 23rem;
+  margin-top: 2rem;
+}
+.filter-header {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.filter-header h2 {
+  margin: 0 1rem 0 0;
+}
+
+.filter-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  color: $text-color-light;
+
+  &:hover {
+    color: $accent-color;
+  }
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+}
+
+form div {
+  margin-bottom: 1rem;
+}
+
+form label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+form input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  max-width: 12rem;
+}
+
+h3,
+h2 {
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  color: white;
+}
+
+label {
+  color: white;
+}
+.first {
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,60 @@
+<div class="modal-overlay">
+  <div class="edit-team-modal">
+    <h3>Editer l'équipe : {{team?.name}}</h3>
+    <div class="input-field">
+      <label for="team-name">Nom de l'équipe</label>
+      <input required type="text" [(ngModel)]="newTeamName" name="team-name" placeholder="Nom de l'équipe" />
+    </div>
+    <div class="input-field">
+      <label for="team-member">Membres</label>
+      <div class="member-select">
+        <div
+          class="dropdown"
+          tabindex="0"
+          role="button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="dropdownOpen"
+          (click)="toggleDropdown()"
+          (keydown.enter)="toggleDropdown()"
+          (keydown.space)="$event.preventDefault(); toggleDropdown()"
+        >
+            <span class="dropdown-label">
+              {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des membres' }}
+            </span>
+          @if (dropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
+          }
+        </div>
+        @if (dropdownOpen) {
+          <div class="dropdown-panel">
+            @for (member of allMembers; track member) {
+              <div class="dropdown-item">
+                <label>
+                  <input
+                    type="checkbox"
+                    [value]="member.id"
+                    [checked]="selectedMembers.includes(member.id)"
+                    (change)="addMemberToTeam(member.id)"
+                  />
+                  {{ member.firstName }} {{ member.lastName }}
+                </label>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+    <div class="form-btn">
+      <button class="btn-cancel" (click)="cancelEditTeam()">
+        <lucide-icon [name]="XIcon" > </lucide-icon>
+        Annuler
+      </button>
+      <button class="btn-add" (click)="editTeam()">
+        <lucide-icon [name]="PlusIcon" > </lucide-icon>
+        Ajouter
+      </button>
+    </div>
+  </div>
+</div>

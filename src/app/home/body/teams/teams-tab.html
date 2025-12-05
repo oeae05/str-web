@@ -1,0 +1,15 @@
+<div class="team-tab-container">
+  <div class="item">
+    <button class="btn-employee" routerLink="employees" routerLinkActive="btn-active">
+      <lucide-icon [name]="UserIcon"></lucide-icon>
+    </button>
+    <button class="btn-team" routerLink="teams" routerLinkActive="btn-active">
+      <lucide-icon [name]="TeamIcon"></lucide-icon>
+    </button>
+  </div>
+  <div class="item">
+    <div class="tab-content">
+      <router-outlet></router-outlet>
+    </div>
+  </div>
+</div>

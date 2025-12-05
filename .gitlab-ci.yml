@@ -4,14 +4,37 @@ include:
       - '/.gitlab-ci-templates/lint.yml'
       - '/.gitlab-ci-templates/format.yml'
       - '/.gitlab-ci-templates/test.yml'
+      - '/.gitlab-ci-templates/build.yml'
+      - '/.gitlab-ci-templates/deploy.yml'
     ref: prod
 
 stages:
   - lint
   - test
+  - build
+  - deploy
 
 lint:
   extends: .lint-template
 
 test:
   extends: .test-template
+  image: mcr.microsoft.com/playwright:v1.49.1-jammy
+  before_script:
+    - npm ci
+    - npx playwright install --with-deps
+    - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+  script:
+    - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
+  tags:
+    - docker
+    - prod
+
+format:
+  extends: .format-template
+
+build:
+  extends: .build-template
+
+deploy:
+  extends: .deploy-template

@@ -1,4 +1,6 @@
-<app-header></app-header>
+@if (localStorage.getItem('access_token')) {
+  <app-header></app-header>
+}
 <div id="app-body" class="app-wrapper">
   <div class="main-content">
     <ngx-sonner-toaster position="top-right" richColors/>

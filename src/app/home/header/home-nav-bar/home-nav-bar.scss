@@ -1,0 +1,23 @@
+// home-nav-bar.scss
+
+@use '../../../../globalVariables' as *;
+
+.nav-container {
+  margin-right: $small-spacing;
+  display: flex;
+
+  button {
+    padding: 1rem 0;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-active {
+    color: $text-color-dark;
+    border-bottom: 2px solid #2ad783;
+    background-color: $accent-color;
+  }
+}

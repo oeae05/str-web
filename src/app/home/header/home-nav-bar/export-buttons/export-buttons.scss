@@ -1,0 +1,25 @@
+@use '../../../../../globalVariables' as *;
+
+.export-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-right: $medium-spacing;
+  margin-top: $small-spacing;
+  align-items: center;
+}
+
+/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+
+@media screen and (max-width: 1440px) {
+  .export-buttons {
+    margin-right: $small-spacing;
+    margin-top: $small-spacing;
+    gap: 1rem;
+
+    .icon {
+      width: 24px;
+      height: 24px;
+    }
+  }
+}

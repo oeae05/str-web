@@ -1,0 +1,88 @@
+<div class="main-drawer-content" cdkDrag>
+  <h2 cdkDragHandle>Rechercher une adresse</h2>
+
+  <div class="search-bar">
+    <div class="InputContainer">
+      <input
+        class="input"
+        id="search-input"
+        placeholder="Search..."
+        type="text"
+        [(ngModel)]="searchQuery"
+        (input)="onSearchChange($event)"
+        (keydown.enter)="onEnter()"
+      />
+      <button class="search-btn" (click)="onEnter()" aria-label="Rechercher">
+        <lucide-icon [img]="SearchIcon" class="SearchIcon"></lucide-icon>
+      </button>
+    </div>
+  </div>
+
+
+
+  <div class="filters-section">
+    <div class="filters-header">
+      <h2>Filtres</h2>
+      <button class="btn-accent">
+        <lucide-icon [img]="RefreshIcon" class="RefreshIcon"></lucide-icon>
+        Réinitialiser
+      </button>
+    </div>
+
+    <div>
+      <h3>Équipements</h3>
+      <div class="filter-option equipments">
+        <div
+          class="dropdown"
+          tabindex="0"
+          role="button"
+          aria-haspopup="listbox"
+          [attr.aria-expanded]="dropdownOpen"
+          (click)="toggleDropdown()"
+          (keydown.enter)="toggleDropdown()"
+          (keydown.space)="$event.preventDefault(); toggleDropdown()"
+        >
+          <span class="dropdown-label">
+            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+          </span>
+          @if (dropdownOpen){
+            <span class="arrow">▼</span>
+          } @else {
+            <span class="arrow">►</span>
+          }
+        </div>
+        @if (dropdownOpen) {
+          <div class="dropdown-panel">
+            @for (equipment of ListOfEquipments; track equipment) {
+              <div class="dropdown-item">
+                <label>
+                  <input
+                    type="checkbox"
+                    [value]="equipment.id"
+                    [checked]="selectedEquipments.includes(equipment.id)"
+                    (change)="toggleEquipment(equipment.id)"
+                  />
+                  {{ equipment.name }}
+                </label>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    <div>
+      <h3>Date de mise en place</h3>
+      <div class="filter-option dates">
+        <div class="date-fields">
+          <label for="start-date">Date de début</label>
+          <input type="date" id="start-date" name="start-date" />
+        </div>
+        <div class="date-fields">
+          <label for="end-date">Date de fin</label>
+          <input type="date" id="end-date" name="end-date" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

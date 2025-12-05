@@ -1,0 +1,77 @@
+@use '../../../../globalVariables' as *;
+
+:host {
+  height: 100%;
+  display: flex;
+}
+
+.box-container {
+  display: flex;
+  flex-direction: row;
+  height: 100%;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 4%;
+  background-color: rgb(23, 27, 33);
+  height: 100%;
+}
+
+.tool-group-top,
+.tool-group-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: $small-spacing;
+  background-color: rgba(23, 27, 33, 0.8);
+  padding: $small-spacing;
+  border-radius: $border-radius-small;
+  margin-left: $small-spacing;
+}
+
+#loading {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 4%;
+  background-color: rgb(23, 27, 33);
+}
+
+.box-container {
+  display: flex;
+  flex-direction: row;
+  height: 93vh;
+}
+
+.map-container {
+  flex-grow: 1;
+  height: 100%;
+}
+
+.demonstration-tab {
+  .demonstration-drawer {
+  }
+
+  .equipment-modal {
+  }
+
+  .map-display {
+  }
+}

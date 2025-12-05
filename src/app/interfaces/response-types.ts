@@ -1,9 +1,25 @@
-// typescript
-export interface APIResponse<T> {
+export interface ApiRequestOptions {
+  params?: Record<string, unknown>
+  body?: unknown
+  headers?: Record<string, string>
+}
+
+export interface ApiResponse<T> {
   success: boolean
   status: number
   data: T | null
-  error?: unknown
+  error?: IError
+}
+
+export interface IError {
+  message: string
+  statusCode: number
+  error?: string
+}
+
+export interface IMe {
+  success: boolean
+  data: boolean
 }
 
 export interface IQrCode {
@@ -18,26 +34,71 @@ export interface IEquipment {
   width: number
   height: number
   image: string
+  createdAt: string
+  updatedAt: string
 }
 
 export interface IPointOfInterest {
   id: number
-  latitude: number
-  longitude: number
+  eventId: number
+  coordinates: ICoordinates
+  address?: string
   comment: string
   images: string[]
   createdAt: string
   updatedAt: string
-  equipmentPlacements?: IEquipmentPlacement[]
+}
+
+export interface ICoordinates {
+  latitude: number
+  longitude: number
 }
 
 export interface IEquipmentPlacement {
   id: number
-  quantity: number
   equipmentId: number
-  interestPointId: number
-  latitude: number
-  longitude: number
+  interestPointId: number | null
+  eventId: number
+  quantity: number
+  coordinates: ICoordinates
+  dropOffDate: string
+  removalDate: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface IAuthResponse {
+  access_token: string
+}
+export interface IDemonstration {
+  id: number
+  startDate: string
+  endDate: string
+  title: string
+  description: string
+  eventRoute: ICoordinates[][]
+  geometries: ICoordinates[][]
+  createdAt: string
+  updatedAt: string
+  equipmentPlacements: IEquipmentPlacement[]
+  teams: ITeam[]
+  interestPoints: IPointOfInterest[]
+  status: 'VALIDEE' | 'EN_ATTENTE'
+}
+
+export interface ITeam {
+  id: number
+  name: string
+  eventId: number
+  createdAt: string
+  updatedAt: string
+  members: ITeamMember[]
+}
+
+export interface ITeamMember {
+  id: number
+  firstName: string
+  lastName: string
   createdAt: string
   updatedAt: string
 }
