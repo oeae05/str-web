@@ -45,7 +45,6 @@
 }
 
 .content {
-
   table {
     width: 100%;
     border-collapse: separate;
@@ -148,9 +147,9 @@
     margin-bottom: 8px;
   }
 
-  input[type="text"],
-  input[type="date"],
-  input[type="time"],
+  input[type='text'],
+  input[type='date'],
+  input[type='time'],
   textarea,
   select {
     width: 100%;
@@ -191,7 +190,7 @@
   }
 
   button {
-    &[type="submit"] {
+    &[type='submit'] {
       display: flex;
       align-items: center;
       gap: $small-spacing;
@@ -210,7 +209,7 @@
       }
     }
 
-    &[type="button"] {
+    &[type='button'] {
       display: flex;
       align-items: center;
       gap: $small-spacing;

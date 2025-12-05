@@ -16,7 +16,7 @@ import { IPointOfInterest } from '@interfaces/response-types'
   selector: 'app-local-map',
   templateUrl: './local-map.html',
   styleUrls: ['./local-map.scss'],
-  standalone: true
+  standalone: true,
 })
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
@@ -94,7 +94,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         housenumber: () => ({ stroke: false, fill: false }),
         landcover: () => ({ stroke: false, fill: false }),
         landuse: () => ({ stroke: false, fill: false }),
-        park: () => ({ stroke:false , fill: false }),
+        park: () => ({ stroke: false, fill: false }),
         place: () => ({ stroke: false, fill: false }),
         poi: () => ({ stroke: false, fill: false }),
         water: () => ({ stroke: false, fill: false }),

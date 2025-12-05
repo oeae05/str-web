@@ -11,10 +11,7 @@ describe('TeamManagement', () => {
     await TestBed.configureTestingModule({
       imports: [TeamManagement],
 
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents()
 
     fixture = TestBed.createComponent(TeamManagement)

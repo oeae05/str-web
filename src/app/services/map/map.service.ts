@@ -129,7 +129,7 @@ export class MapService {
 
           const marker = L.marker(
             [equipmentPlacement.coordinates.latitude, equipmentPlacement.coordinates.longitude],
-            { icon: customIcon }
+            { icon: customIcon },
           )
 
           const popupHtml = this.buildEquipmentPopupHtml(equipment, equipmentPlacement.quantity)

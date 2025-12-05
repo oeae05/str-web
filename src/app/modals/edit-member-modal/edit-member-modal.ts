@@ -3,7 +3,7 @@ import { ITeamMember } from '@interfaces/response-types'
 import { LucideAngularModule, PlusIcon, XIcon } from 'lucide-angular'
 import { FormsModule, ReactiveFormsModule } from '@angular/forms'
 import { ApiService } from '@services/API/api'
-import {toast} from 'ngx-sonner';
+import { toast } from 'ngx-sonner'
 
 @Component({
   selector: 'app-edit-member-modal',

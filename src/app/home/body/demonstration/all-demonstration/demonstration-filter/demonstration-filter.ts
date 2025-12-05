@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Output, inject } from '@angular/core'
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms'
 import { CommonModule } from '@angular/common'
-import {LucideAngularModule, Plus, RotateCcw} from 'lucide-angular'
+import { LucideAngularModule, Plus, RotateCcw } from 'lucide-angular'
 import { IDemonstrationFilter } from '@interfaces/demonstration-filter'
 
 @Component({

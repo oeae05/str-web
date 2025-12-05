@@ -1,4 +1,4 @@
-import { Component} from '@angular/core'
+import { Component } from '@angular/core'
 import { RouterLink, RouterLinkActive } from '@angular/router'
 import { LucideAngularModule, Map, Users, XIcon, QrCodeIcon, DoorOpen } from 'lucide-angular'
 
@@ -17,9 +17,6 @@ export class HomeNavBar {
   readonly XIcon = XIcon
   readonly QrCodeIcon = QrCodeIcon
   readonly DoorIcon = DoorOpen
-
-
-
 
   doDisconnect() {
     localStorage.removeItem('access_token')

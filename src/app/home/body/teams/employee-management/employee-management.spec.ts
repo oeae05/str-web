@@ -11,10 +11,7 @@ describe('EmployeeManagement', () => {
     await TestBed.configureTestingModule({
       imports: [EmployeeManagement],
 
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents()
 
     fixture = TestBed.createComponent(EmployeeManagement)

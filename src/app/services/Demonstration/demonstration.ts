@@ -66,10 +66,10 @@ export class DemonstrationService {
           reject(err)
         },
       })
-      })
+    })
   }
 
-  async patchDemonstration(id: number, demonstration: Partial<IDemonstration>){
+  async patchDemonstration(id: number, demonstration: Partial<IDemonstration>) {
     return new Promise<IDemonstration>((resolve, reject) => {
       const options = {
         body: demonstration,
@@ -77,7 +77,7 @@ export class DemonstrationService {
         headers: {
           'Content-Type': 'application/json',
         },
-    }
+      }
       this.apiService.patch<IDemonstration>(`event/${id}`, options).subscribe({
         next: response => {
           if (response.success && response.data !== null) {

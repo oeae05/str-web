@@ -1,4 +1,3 @@
-
 .timeline-modal {
   width: 80%;
 }
@@ -20,7 +19,7 @@
 
 .timeline-line {
   position: relative;
-  width: 100%;       /* ensure the line fills the container */
+  width: 100%; /* ensure the line fills the container */
   height: 5px;
   background-color: #333;
   border-radius: 5px;
@@ -36,8 +35,12 @@
   z-index: 10;
 
   // Pour éviter que le point ne soit coupé aux extrémités
-  &:first-child { transform: translate(0, -50%); }
-  &:last-child { transform: translate(-100%, -50%); }
+  &:first-child {
+    transform: translate(0, -50%);
+  }
+  &:last-child {
+    transform: translate(-100%, -50%);
+  }
 }
 
 .event-dot {
@@ -69,7 +72,9 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s, visibility 0.3s;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
   pointer-events: none; /* Permet de cliquer à travers la bulle lorsqu'elle est cachée */
   z-index: 20;
 
@@ -85,7 +90,8 @@
   color: #007bff;
 }
 
-.event-date, .event-description {
+.event-date,
+.event-description {
   margin: 0;
   font-size: 0.85em;
 }

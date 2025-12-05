@@ -21,7 +21,8 @@
   height: 100%;
 }
 
-.tool-group-top, .tool-group-bottom {
+.tool-group-top,
+.tool-group-bottom {
   display: flex;
   flex-direction: column;
   gap: $small-spacing;

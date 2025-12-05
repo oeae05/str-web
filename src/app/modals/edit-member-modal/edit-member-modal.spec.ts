@@ -11,10 +11,7 @@ describe('EditMemberModal', () => {
     await TestBed.configureTestingModule({
       imports: [EditMemberModal],
 
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ]
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents()
 
     fixture = TestBed.createComponent(EditMemberModal)

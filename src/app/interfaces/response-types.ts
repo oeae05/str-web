@@ -40,7 +40,7 @@ export interface IEquipment {
 
 export interface IPointOfInterest {
   id: number
-  eventId:number,
+  eventId: number
   coordinates: ICoordinates
   address?: string
   comment: string
@@ -80,9 +80,9 @@ export interface IDemonstration {
   geometries: ICoordinates[][]
   createdAt: string
   updatedAt: string
-  equipmentPlacements : IEquipmentPlacement[]
-  teams : ITeam[]
-  interestPoints : IPointOfInterest[]
+  equipmentPlacements: IEquipmentPlacement[]
+  teams: ITeam[]
+  interestPoints: IPointOfInterest[]
   status: 'VALIDEE' | 'EN_ATTENTE'
 }
 

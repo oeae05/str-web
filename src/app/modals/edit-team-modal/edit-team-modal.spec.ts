@@ -10,10 +10,7 @@ describe('EditTeamModal', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [EditTeamModal],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents()
 
     fixture = TestBed.createComponent(EditTeamModal)

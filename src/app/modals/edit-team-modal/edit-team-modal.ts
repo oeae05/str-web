@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms'
 import { LucideAngularModule, Plus, XIcon } from 'lucide-angular'
 import { ITeam, ITeamMember } from '@interfaces/response-types'
 import { ApiService } from '@services/API/api'
-import {toast} from 'ngx-sonner';
+import { toast } from 'ngx-sonner'
 
 @Component({
   selector: 'app-edit-team-modal',

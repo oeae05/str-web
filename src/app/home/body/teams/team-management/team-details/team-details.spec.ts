@@ -11,11 +11,7 @@ describe('TeamDetails', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TeamDetails],
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([])
-      ],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
     }).compileComponents()
 
     fixture = TestBed.createComponent(TeamDetails)

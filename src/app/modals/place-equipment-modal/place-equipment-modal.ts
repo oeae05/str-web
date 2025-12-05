@@ -4,7 +4,8 @@ import {
   IEquipment,
   IEquipmentPlacement,
   IPointOfInterest,
-  ApiRequestOptions, IDemonstration,
+  ApiRequestOptions,
+  IDemonstration,
 } from '@interfaces/response-types'
 import { FormsModule } from '@angular/forms'
 import { ApiService } from '@services/API/api'
@@ -35,8 +36,8 @@ export class PlaceEquipmentModal implements OnInit {
     equipmentPlacements: [],
     teams: [],
     interestPoints: [],
-    status: "EN_ATTENTE"
-  };
+    status: 'EN_ATTENTE',
+  }
   @Output() closed = new EventEmitter<boolean>()
 
   readonly CheckIcon = Check
@@ -46,19 +47,17 @@ export class PlaceEquipmentModal implements OnInit {
   selectedEquipments: Record<number, number> = {}
   EventPois: IPointOfInterest[] = []
 
-
   apiService = inject(ApiService)
   mapService = inject(MapService)
 
-  selectedDropOffDate = '';
-  selectedRemoveDate = '';
+  selectedDropOffDate = ''
+  selectedRemoveDate = ''
 
   async ngOnInit() {
     console.log(this.event)
     await this.loadEventPois()
     await this.loadEquipments()
   }
-
 
   async loadEventPois() {
     if (this.event?.interestPoints && this.event.interestPoints.length > 0) {
