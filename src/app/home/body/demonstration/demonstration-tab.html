@@ -12,7 +12,7 @@
       <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"></lucide-icon>
     </div>
   </div>
-  <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
+  <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)" (streetSelected)="onStreetSelected($event)"></app-demonstration-drawer>
   <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal" (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
   <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration" (closed)="addEquipment()" ></app-place-equipment-modal>
   <div class="map-container">

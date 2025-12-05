@@ -68,7 +68,7 @@ export class DemonstrationTab implements OnInit {
   protected readonly ChartIcon = ChartGantt
   protected readonly ConstructionIcon = Construction
   selectedStreet: { street: string; city?: string; full?: string } | null = null
-  private lastExport: { query: { street: string; city?: string }; removed: { street: string; city?: string }[]; highlighted?: any[] } | null = null
+  private lastExport: { query: { street: string; city?: string }; removed: { street: string; city?: string }[]; highlighted?: { street: string; city?: string }[] } | null = null
 
   isModalOpen = false
   qrCodeUrl = ''

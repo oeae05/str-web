@@ -11,6 +11,9 @@ import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
 import { ApiService } from '../API/api'
 import { BehaviorSubject } from 'rxjs'
+interface StreetInfoLayer extends L.Layer {
+  __streetInfo?: { street: string; city?: string }
+}
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
@@ -440,7 +443,7 @@ export class MapService {
                     latlngs.push(ll)
                   }
                   const poly = L.polyline(latlngs, { color: '#1bccc9', weight: 3, opacity: 1 }).addTo(this.streetHighlightLayer!)
-                  ;(poly as any).__streetInfo = { street: nm, city: matchedCity }
+                  ;(poly as StreetInfoLayer).__streetInfo = { street: nm, city: matchedCity }
                   // Extend bounds only for drawn segments
                   for (const ll of latlngs) bounds.extend(ll)
                 }
@@ -482,7 +485,7 @@ export class MapService {
     const removed: { street: string; city?: string }[] = []
 
     this.streetHighlightLayer.eachLayer(layer => {
-      const info = (layer as any).__streetInfo as { street: string; city?: string } | undefined
+      const info = (layer as unknown as StreetInfoLayer).__streetInfo as { street: string; city?: string } | undefined
       if (!info) return
       const cN = this.normalizeName(info.city || '')
       if (cN !== targetCityN) {
@@ -494,7 +497,7 @@ export class MapService {
     // Recompute highlightedStreets from remaining layers (dedup)
     const keptMap = new Map<string, { street: string; city?: string }>()
     this.streetHighlightLayer.eachLayer(layer => {
-      const info = (layer as any).__streetInfo as { street: string; city?: string } | undefined
+      const info = (layer as unknown as StreetInfoLayer).__streetInfo as { street: string; city?: string } | undefined
       if (!info) return
       const key = `${this.normalizeName(info.street)}||${this.normalizeName(info.city || '')}`
       keptMap.set(key, { street: info.street, city: info.city })
@@ -512,7 +515,7 @@ export class MapService {
     if (this.streetHighlightLayer) {
       const keptMap = new Map<string, { street: string; city?: string }>()
       this.streetHighlightLayer.eachLayer(layer => {
-        const info = (layer as any).__streetInfo as { street: string; city?: string } | undefined
+        const info = (layer as unknown as StreetInfoLayer).__streetInfo as { street: string; city?: string } | undefined
         if (!info) return
         const key = `${this.normalizeName(info.street)}||${this.normalizeName(info.city || '')}`
         keptMap.set(key, { street: info.street, city: info.city })
