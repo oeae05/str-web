@@ -12,6 +12,7 @@ import leafletImage from 'leaflet-image'
   imports: [LucideAngularModule],
   templateUrl: './export-buttons.html',
   styleUrl: './export-buttons.scss',
+  standalone: true
 })
 export class ExportButtons {
   @Input() demonstrationId?: string | null

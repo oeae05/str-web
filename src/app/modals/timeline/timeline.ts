@@ -11,6 +11,7 @@ import {ApiService} from '@services/API/api';
   imports: [LucideAngularModule, DatePipe],
   templateUrl: './timeline.html',
   styleUrl: './timeline.scss',
+  standalone: true
 })
 export class Timeline implements OnInit {
 

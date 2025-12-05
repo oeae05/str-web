@@ -25,6 +25,7 @@ import {PlaceEquipmentModal} from '@app/modals/place-equipment-modal/place-equip
   imports: [LocalMapComponent, DemonstrationDrawer, ExportButtons, LucideAngularModule, NgIf, AddGeometrieDrawer, Timeline, PlaceEquipmentModal],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
+  standalone: true
 })
 export class DemonstrationTab implements OnInit {
   displayModalFlag = false;

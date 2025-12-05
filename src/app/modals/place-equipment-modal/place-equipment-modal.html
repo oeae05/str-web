@@ -6,10 +6,16 @@
 
       <h3>Point d'intérêt : </h3>
       <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
-        @for (poi of POIs; track poi.id) {
+        @for (poi of EventPois; track poi.id) {
           <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
         }
       </select>
+
+      <h3>Date de pose</h3>
+      <input type="datetime-local" class="date-input" [(ngModel)]="selectedDropOffDate" />
+
+      <h3>Date de retrait</h3>
+      <input type="datetime-local" class="date-input" [(ngModel)]="selectedRemoveDate" />
 
       <h3> Equipements : </h3>
       <div class="filter-option equipments">

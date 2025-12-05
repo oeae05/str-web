@@ -42,6 +42,19 @@
 
 }
 
+.ConstructionIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
 .mousePointer {
   width: 2em;
   height: 2em;

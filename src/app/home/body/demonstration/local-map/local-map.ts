@@ -16,6 +16,7 @@ import { IPointOfInterest } from '@interfaces/response-types'
   selector: 'app-local-map',
   templateUrl: './local-map.html',
   styleUrls: ['./local-map.scss'],
+  standalone: true
 })
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
