@@ -1,0 +1,99 @@
+.timeline-container {
+  flex: 1;
+  width: 100%;
+  padding: 20px 0;
+  font-family: sans-serif;
+}
+
+.timeline-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 0.9em;
+  color: #aaa;
+}
+
+.timeline-line {
+  position: relative;
+  width: 100%;
+  /* ensure the line fills the container */
+  height: 5px;
+  background-color: #333;
+  border-radius: 5px;
+  margin-top: 10px;
+  margin-bottom: 20px;
+}
+
+.timeline-event {
+  position: absolute;
+  top: 50%;
+  /* Centre le point verticalement sur la ligne */
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 10;
+
+  // Pour éviter que le point ne soit coupé aux extrémités
+  &:first-child {
+    transform: translate(0, -50%);
+  }
+
+  &:last-child {
+    transform: translate(-100%, -50%);
+  }
+}
+
+.event-dot {
+  color: #007bff;
+  /* Couleur du point d'événement */
+  background: white;
+  border-radius: 50%;
+  border: 2px solid #007bff;
+  width: 16px;
+  height: 16px;
+  display: block;
+  transition: transform 0.2s;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+
+  .timeline-event:hover & {
+    transform: scale(1.2);
+  }
+}
+
+.event-details {
+  position: absolute;
+  bottom: 20px;
+  /* Positionne la bulle au-dessus du point */
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 200px;
+  background: #333;
+  color: white;
+  padding: 10px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    visibility 0.3s;
+  pointer-events: none;
+  /* Permet de cliquer à travers la bulle lorsqu'elle est cachée */
+  z-index: 20;
+
+  .timeline-event:hover & {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.event-title {
+  font-weight: bold;
+  margin: 0 0 5px 0;
+  color: #007bff;
+}
+
+.event-date,
+.event-description {
+  margin: 0;
+  font-size: 0.85em;
+}
