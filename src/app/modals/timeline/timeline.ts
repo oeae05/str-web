@@ -28,6 +28,7 @@ export class Timeline implements OnInit {
     teams: [],
     interestPoints: [],
     status: 'EN_ATTENTE',
+    warningPoints: [],
   }
   @Output() closeModal = new EventEmitter<boolean>()
 

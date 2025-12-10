@@ -112,11 +112,14 @@ export class MapService {
     this.equipmentLayer.clearLayers()
 
     equipments.forEach(equipmentPlacement => {
+      console.log('Processing placement:', equipmentPlacement)
       if (equipmentPlacement.coordinates) {
         const equipment = this.equipementList().find(e => e.id === equipmentPlacement.equipmentId)
+        console.log(`Looking for equipment ID ${equipmentPlacement.equipmentId}, found:`, equipment)
 
         if (equipment) {
           const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`
+          console.log('Creating marker with icon:', iconUrl)
           const customIcon = L.icon({
             iconUrl: iconUrl,
             iconSize: [40, 40],
@@ -206,6 +209,7 @@ export class MapService {
       if (poi.images && poi.images.length >= 2) {
         this.initCarousel(poi)
       }
+      this.initPopupButtons(poi, marker)
     })
 
     if (poi.id != null) {
@@ -263,7 +267,38 @@ export class MapService {
     })
   }
 
+  private initPopupButtons(poi: IPointOfInterest, marker: L.Marker) {
+    const deleteBtn = document.getElementById(`delete-poi-${poi.id}`)
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+
+        if (confirm('Êtes-vous sûr de vouloir supprimer ce point d\'intérêt ?')) {
+          try {
+            await this.apiService.delete(`interest-points/${poi.id}`).toPromise()
+
+            // Remove marker from map
+            if (this.poiMarkers.has(poi.id!)) {
+              const markerToRemove = this.poiMarkers.get(poi.id!)
+              markerToRemove?.remove()
+              this.poiMarkers.delete(poi.id!)
+            }
+
+            // Close popup
+            marker.closePopup()
+          } catch (error) {
+            console.error('Error deleting POI:', error)
+            alert('Erreur lors de la suppression du point d\'intérêt')
+          }
+        }
+      })
+    }
+  }
+
   private buildPopupHtml(poi: IPointOfInterest): string {
+    console.log('Building popup HTML for POI:', poi)
     const images = poi.images ?? []
     const hasImages = images.length > 0
     const carouselId = `carousel-${poi.id ?? Math.random()}`
@@ -304,7 +339,16 @@ export class MapService {
       imagesHtml = images.length ? `<div class="poi-images"><img src="${this.baseUrl}/uploads/${images[0]}" style="width:300px;height:auto;" alt="Image 1"/></div>` : ''
     }
     const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
-    return `<div class="poi-popup">${imagesHtml}${commentHtml}</div>`
+
+    const deleteButtonHtml = poi.id ? `
+      <div style="margin-top: 12px; text-align: center;">
+        <button id="delete-poi-${poi.id}" style="background-color: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">
+          🗑️ Supprimer
+        </button>
+      </div>
+    ` : ''
+
+    return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`
   }
 
   private buildEquipmentRow(id?: number, quantity = 0) {
