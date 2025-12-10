@@ -112,14 +112,11 @@ export class MapService {
     this.equipmentLayer.clearLayers()
 
     equipments.forEach(equipmentPlacement => {
-      console.log('Processing placement:', equipmentPlacement)
       if (equipmentPlacement.coordinates) {
         const equipment = this.equipementList().find(e => e.id === equipmentPlacement.equipmentId)
-        console.log(`Looking for equipment ID ${equipmentPlacement.equipmentId}, found:`, equipment)
 
         if (equipment) {
           const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`
-          console.log('Creating marker with icon:', iconUrl)
           const customIcon = L.icon({
             iconUrl: iconUrl,
             iconSize: [40, 40],
@@ -205,27 +202,109 @@ export class MapService {
 
     marker.bindPopup(popupHtml).addTo(this.poiLayer!)
 
+    marker.on('popupopen', () => {
+      if (poi.images && poi.images.length >= 2) {
+        this.initCarousel(poi)
+      }
+    })
+
     if (poi.id != null) {
       this.poiMarkers.set(poi.id, marker)
     }
   }
 
+  private initCarousel(poi: IPointOfInterest) {
+    const carouselId = `carousel-${poi.id ?? Math.random()}`
+    const carousel = document.getElementById(carouselId)
+    if (!carousel) {
+      return
+    }
+
+    const slides = carousel.querySelectorAll('.carousel-slide')
+    const indicators = carousel.querySelectorAll('.carousel-indicator')
+    const prevBtn = carousel.querySelector('.carousel-prev')
+    const nextBtn = carousel.querySelector('.carousel-next')
+    let currentIndex = 0
+
+    const showSlide = (index: number) => {
+      slides.forEach((slide, i) => {
+        (slide as HTMLElement).style.display = i === index ? 'block' : 'none'
+      })
+      indicators.forEach((indicator, i) => {
+        (indicator as HTMLElement).style.background = i === index ? '#333' : '#bbb'
+      })
+      currentIndex = index
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        const newIndex = (currentIndex - 1 + slides.length) % slides.length
+        showSlide(newIndex)
+      })
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        const newIndex = (currentIndex + 1) % slides.length
+        showSlide(newIndex)
+      })
+    }
+
+    indicators.forEach((indicator, index) => {
+      indicator.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        showSlide(index)
+      })
+    })
+  }
+
   private buildPopupHtml(poi: IPointOfInterest): string {
-    const imagesHtml = (poi.images ?? [])
-      .map(
-        img =>
-          `<img src="${this.baseUrl}/uploads/${img}" style="width:300px;height:auto;margin-bottom:6px;"  alt=""/>`,
-      )
-      .join('')
+    const images = poi.images ?? []
+    const hasImages = images.length > 0
+    const carouselId = `carousel-${poi.id ?? Math.random()}`
 
+    let imagesHtml: string
+    if (hasImages && images.length >= 2) {
+      const imageSlides = images
+        .map(
+          (img, index) =>
+            `<div class="carousel-slide" style="display:${index === 0 ? 'block' : 'none'};">
+              <img src="${this.baseUrl}/uploads/${img}" style="width:300px;height:auto;" alt="Image ${index + 1}"/>
+            </div>`,
+        )
+        .join('')
+
+      const indicators = images
+        .map(
+          (_, index) =>
+            `<span class="carousel-indicator" data-index="${index}" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${index === 0 ? '#333' : '#bbb'};margin:0 4px;cursor:pointer;"></span>`,
+        )
+        .join('')
+
+      imagesHtml = `
+        <div class="poi-carousel" id="${carouselId}" style="position:relative;width:300px;">
+          <div class="carousel-container">
+            ${imageSlides}
+          </div>
+          ${images.length > 1 ? `
+            <button class="carousel-btn carousel-prev" style="position:absolute;top:50%;left:5px;transform:translateY(-50%);background:rgba(255,255,255,0.8);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:18px;line-height:1;">‹</button>
+            <button class="carousel-btn carousel-next" style="position:absolute;top:50%;right:5px;transform:translateY(-50%);background:rgba(255,255,255,0.8);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:18px;line-height:1;">›</button>
+            <div class="carousel-indicators" style="text-align:center;padding:8px 0;">
+              ${indicators}
+            </div>
+          ` : ''}
+        </div>
+      `
+    } else {
+      imagesHtml = images.length ? `<div class="poi-images"><img src="${this.baseUrl}/uploads/${images[0]}" style="width:300px;height:auto;" alt="Image 1"/></div>` : ''
+    }
     const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
-
-    return `
-      <div class="poi-popup">
-        ${imagesHtml ? `<div class="poi-images">${imagesHtml}</div>` : ''}
-        ${commentHtml}
-      </div>
-    `
+    return `<div class="poi-popup">${imagesHtml}${commentHtml}</div>`
   }
 
   private buildEquipmentRow(id?: number, quantity = 0) {
