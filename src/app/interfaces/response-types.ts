@@ -83,6 +83,7 @@ export interface IDemonstration {
   equipmentPlacements: IEquipmentPlacement[]
   teams: ITeam[]
   interestPoints: IPointOfInterest[]
+  warningPoints: IWarningPoints[]
   status: 'VALIDEE' | 'EN_ATTENTE'
 }
 
@@ -99,6 +100,15 @@ export interface ITeamMember {
   id: number
   firstName: string
   lastName: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface IWarningPoints {
+  id: number
+  eventId: number
+  coordinates: ICoordinates
+  description: string
   createdAt: string
   updatedAt: string
 }
