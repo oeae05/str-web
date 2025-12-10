@@ -37,6 +37,7 @@ export class PlaceEquipmentModal implements OnInit {
     teams: [],
     interestPoints: [],
     status: 'EN_ATTENTE',
+    warningPoints: [],
   }
   @Output() closed = new EventEmitter<boolean>()
 
