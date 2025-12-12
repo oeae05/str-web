@@ -19,7 +19,7 @@
     <!-- Suggestions overlay window -->
     @if (suggestionsOpen && suggestions.length > 0) {
       <div class="suggestions-window" role="listbox" aria-label="Suggestions">
-        @for (s of suggestions; track s.street) {
+        @for (s of suggestions; track s.display) {
           <div
             class="suggestion-item"
             role="option"
@@ -41,7 +41,7 @@
   <div class="filters-section">
     <div class="filters-header">
       <h2>Filtres</h2>
-      <button class="btn-accent">
+      <button class="btn-accent" (click)="resetFilters()">
         <lucide-icon [img]="RefreshIcon" class="RefreshIcon"></lucide-icon>
         Réinitialiser
       </button>

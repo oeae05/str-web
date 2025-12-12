@@ -10,7 +10,9 @@ import {
 import * as L from 'leaflet'
 import 'leaflet.vectorgrid'
 import { MapService } from '@services/map/map.service'
+import { VectorTileService } from '@services/map/vector-tile.service'
 import { IPointOfInterest } from '@interfaces/response-types'
+import { IStreetSelection } from '@interfaces/street-types'
 
 @Component({
   selector: 'app-local-map',
@@ -21,10 +23,12 @@ import { IPointOfInterest } from '@interfaces/response-types'
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = ''
   @Input() poiList: IPointOfInterest[] = []
-  @Input() selectedStreet: { street: string; city?: string; full?: string } | null = null
+  @Input() selectedStreet: IStreetSelection | null = null
   private map!: L.Map
   private vectorLayer!: L.Layer
   private mapService = inject(MapService)
+  private vectorTileService = inject(VectorTileService)
+  private currentSelectedStreet: IStreetSelection | null = null
 
   LAT_MIN = 48.45
   LAT_MAX = 48.67
@@ -35,15 +39,24 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['searchQuery'] && this.vectorLayer && this.map) {
+      this.currentSelectedStreet = null
       this.map.removeLayer(this.vectorLayer)
       this.createVectorLayer()
       this.mapService.addPOIMarkers(this.poiList)
     }
 
-    if (changes['selectedStreet'] && this.selectedStreet && this.map) {
+    if (changes['selectedStreet'] && this.map) {
+      this.currentSelectedStreet = this.selectedStreet
+      // Recreate vector layer to apply city filter
+      if (this.vectorLayer) {
+        this.map.removeLayer(this.vectorLayer)
+      }
+      this.createVectorLayer()
+
       // Render precise street highlight using MapService overlay
-      this.mapService.renderStreetHighlight(this.selectedStreet)
-        .catch(err => console.debug('renderStreetHighlight error', err))
+      if (this.selectedStreet) {
+        this.mapService.renderStreetHighlight(this.selectedStreet)
+      }
     }
   }
 
@@ -58,18 +71,64 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private createStyleFunction() {
     const searchQuery = this.searchQuery.toLowerCase().trim()
-    const selectedStreetNorm = (this.selectedStreet?.street || '').toLowerCase().trim()
-    const selectedCityNorm = (this.selectedStreet?.city || '').toLowerCase().trim()
+
+    const selectedStreetNormalized = this.vectorTileService.normalizeName(
+      this.currentSelectedStreet?.street || '',
+    )
+    const selectedCityNormalized = this.vectorTileService.normalizeName(
+      this.currentSelectedStreet?.city || '',
+    )
+
     // eslint-disable-next-line
     return (properties: any) => {
-      const streetName = (properties?.name || properties?.['name:fr'] || properties?.['name:en'] || '').toLowerCase()
-      const cityProp = (properties?.['addr:city'] || properties?.['is_in:city'] || properties?.['city'] || '').toLowerCase()
+      const streetName = (
+        properties?.name ||
+        properties?.['name:fr'] ||
+        properties?.['name:en'] ||
+        ''
+      ).toLowerCase()
+      const cityProp = (
+        properties?.['addr:city'] ||
+        properties?.['is_in:city'] ||
+        properties?.['city'] ||
+        ''
+      ).toLowerCase()
 
-      // Only highlight exactly the selected street (normalized) and, if available, matching city
-      const matchesStreet = selectedStreetNorm ? streetName === selectedStreetNorm : (searchQuery && streetName.includes(searchQuery))
-      const matchesCity = selectedCityNorm ? (cityProp && (cityProp === selectedCityNorm)) : true
+      // If both street AND city are selected, show ONLY that combination
+      if (selectedStreetNormalized && selectedCityNormalized) {
+        const streetMatches =
+          this.vectorTileService.normalizeName(streetName) === selectedStreetNormalized
+        const cityMatches =
+          this.vectorTileService.normalizeName(cityProp) === selectedCityNormalized
 
-      if (matchesStreet && matchesCity) {
+        if (streetMatches && cityMatches) {
+          return {
+            weight: 1.5,
+            color: '#1bccc9',
+            opacity: 1,
+            fill: false,
+          }
+        }
+        // Do not display other streets
+        return {
+          weight: 0,
+          opacity: 0,
+          fill: false,
+        }
+      }
+
+      // If only street is selected (without city)
+      if (selectedStreetNormalized && this.vectorTileService.normalizeName(streetName) === selectedStreetNormalized) {
+        return {
+          weight: 1.5,
+          color: '#1bccc9',
+          opacity: 1,
+          fill: false,
+        }
+      }
+
+      // Simple search by query
+      if (!selectedStreetNormalized && searchQuery && streetName.includes(searchQuery)) {
         return {
           weight: 1.5,
           color: '#1bccc9',

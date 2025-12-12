@@ -11,7 +11,8 @@ import {
   IPointOfInterest,
   IEquipmentPlacement,
 } from '@interfaces/response-types'
-import {map} from 'rxjs/operators'
+import { IStreetSelection, IStreetExport, IStreet } from '@interfaces/street-types'
+import { map } from 'rxjs/operators'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
 import { ActivatedRoute, Router } from '@angular/router'
@@ -67,41 +68,48 @@ export class DemonstrationTab implements OnInit {
   protected readonly XIcon = XIcon
   protected readonly ChartIcon = ChartGantt
   protected readonly ConstructionIcon = Construction
-  selectedStreet: { street: string; city?: string; full?: string } | null = null
-  private lastExport: { query: { street: string; city?: string }; removed: { street: string; city?: string }[]; highlighted?: { street: string; city?: string }[] } | null = null
+  selectedStreet: IStreetSelection | null = null
+  private lastExport: IStreetExport | null = null
 
   isModalOpen = false
   qrCodeUrl = ''
   loading = false
   isTimelineModalOpen = false
 
-  async onStreetSelected(sel: { street: string; city?: string; full?: string }) {
+  async onStreetSelected(sel: IStreetSelection) {
     this.selectedStreet = sel
     this.searchQuery = sel.street
+
     // Render highlight and then zoom; this also records highlighted streets
     try {
       const ok = await this.mapService.renderStreetHighlight(sel)
+      // Extra safeguard: strictly keep only segments in the selected city (if provided)
+      if (sel.city) {
+        this.mapService.filterHighlightedByCity(sel.city)
+      }
       if (!ok) await this.mapService.zoomToStreet(sel)
       // Upstream filtering already avoids drawing wrong-city segments; get logical removals
       const removed = this.mapService.getRemovedStreets()
 
       // After filtering, keep selection in memory but do not trigger a download
       this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed)
-    } catch (err) {
-      console.warn('renderStreetHighlight failed', err)
+    } catch {
+      // Ignore render errors
     }
   }
 
-  private exportSelectionTxt(
-    query: { street: string; city?: string },
-    removed: { street: string; city?: string }[] = [],
-  ) {
+  onFiltersReset() {
+    this.selectedStreet = null
+    this.searchQuery = ''
+  }
+
+  private exportSelectionTxt(query: IStreet, removed: IStreet[] = []) {
     try {
       const highlighted = this.mapService.getHighlightedStreets()
       // Store the last export in memory instead of triggering a file download.
       this.lastExport = { query, removed, highlighted }
-    } catch (err) {
-      console.warn('exportSelectionTxt error', err)
+    } catch {
+      // Ignore export errors
     }
   }
 
@@ -117,6 +125,7 @@ export class DemonstrationTab implements OnInit {
       return
     }
     await this.loadDemonstration()
+
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
       this.addZoneToMap(this.demonstration.geometries)
@@ -150,32 +159,32 @@ export class DemonstrationTab implements OnInit {
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
       this.mapService.addPOIMarkers(pois)
-    } catch (err) {
-      console.warn('Could not add POIs to map', err)
+    } catch {
+      // Ignore POI errors
     }
   }
 
   private addEquipmentsToMap(equipments: IEquipmentPlacement[]) {
     try {
       this.mapService.addEquipmentMarkers(equipments)
-    } catch (err) {
-      console.warn('Could not add equipments to map', err)
+    } catch {
+      // Ignore equipment errors
     }
   }
 
   private addZoneToMap(geometry: ICoordinates[][]) {
     try {
       this.mapService.addZone(geometry)
-    } catch (err) {
-      console.warn('Could not add zone to map', err)
+    } catch {
+      // Ignore zone errors
     }
   }
 
   private addRouteToMap(route: ICoordinates[][]) {
     try {
       this.mapService.drawPolyline(route)
-    } catch (err) {
-      console.warn('Could not add route to map', err)
+    } catch {
+      // Ignore route errors
     }
   }
 
@@ -214,8 +223,6 @@ export class DemonstrationTab implements OnInit {
     this.apiService.get<string>(`event/${this.demonstration?.id}/qrcode`).subscribe(res => {
       if (res.success && res.data) {
         this.qrCodeUrl = res.data
-      } else {
-        console.error('Erreur API :', res.error)
       }
 
       this.loading = false
