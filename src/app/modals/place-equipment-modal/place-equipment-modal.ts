@@ -37,6 +37,7 @@ export class PlaceEquipmentModal implements OnInit {
     teams: [],
     interestPoints: [],
     status: 'EN_ATTENTE',
+    warningPoints: [],
   }
   @Output() closed = new EventEmitter<boolean>()
 
@@ -52,11 +53,24 @@ export class PlaceEquipmentModal implements OnInit {
 
   selectedDropOffDate = ''
   selectedRemoveDate = ''
+  latitude = 0
+  longitude = 0
+  equipmentCoordinate = [{
+    latitude: 0,
+    longitude: 0,
+  }];
+  isRecordingPoint = false;
+  private map: L.Map | null = null
 
   async ngOnInit() {
-    console.log(this.event)
     await this.loadEventPois()
     await this.loadEquipments()
+    this.mapService.getMap().subscribe(map => {
+      this.map = map
+      if (this.map) {
+        this.map.on('click', this.onMapClick.bind(this))
+      }
+    })
   }
 
   async loadEventPois() {
@@ -65,6 +79,27 @@ export class PlaceEquipmentModal implements OnInit {
       if (this.EventPois.length > 0) {
         this.selectedPOIId = String(this.EventPois[0].id)
       }
+    }
+  }
+
+  placerPoint() {
+    this.annulerPoint()
+    this.isRecordingPoint = true;
+    this.equipmentCoordinate = []
+  }
+
+  annulerPoint() {
+    this.equipmentCoordinate = []
+  }
+
+  private onMapClick(e: L.LeafletMouseEvent) {
+    if (this.isRecordingPoint) {
+      this.latitude = e.latlng.lat
+      this.longitude = e.latlng.lng
+      this.equipmentCoordinate.push({
+        latitude: this.latitude,
+        longitude: this.longitude,
+      })
     }
   }
 
@@ -123,53 +158,91 @@ export class PlaceEquipmentModal implements OnInit {
       return
     }
 
-    const poi = (this.EventPois || []).find(p => String(p.id) === String(this.selectedPOIId))
-    if (!poi) {
-      toast.error("Point d'intérets introuvable")
-      return
-    }
-
-    const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
-      .map(([equipmentId, quantity]) => ({
-        equipmentId: Number(equipmentId),
-        eventId: poi.eventId,
-        interestPointId: poi.id,
-        quantity: Number(quantity),
-        coordinates: {
-          latitude: poi.coordinates.latitude,
-          longitude: poi.coordinates.longitude,
-        },
-        dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
-        removalDate: new Date(this.selectedRemoveDate).toISOString(),
-      }))
-      .filter(p => Number(p.quantity) > 0)
-
-    if (payload.length === 0) {
-      toast.error('Aucun équipement sélectionné')
-      return
-    }
-
-    const apiRequestOptions: ApiRequestOptions = {
-      body: payload,
-      params: {},
-      headers: {},
-    }
-
-    this.apiService
-      .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
-      .subscribe(async res => {
-        if (res.success) {
-          this.selectedEquipments = {}
-          try {
-            this.mapService.addPOIMarkers(this.EventPois)
-          } catch (err) {
-            console.warn('Failed to refresh map markers after saving placements', err)
+    if (this.selectedPOIId !== '-1') {
+      const poi = (this.EventPois || []).find(p => String(p.id) === String(this.selectedPOIId))
+      if (!poi) {
+        toast.error("Point d'intérets introuvable")
+        return
+      }
+      const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
+        .map(([equipmentId, quantity]) => ({
+          equipmentId: Number(equipmentId),
+          eventId: poi.eventId,
+          interestPointId: poi.id,
+          quantity: Number(quantity),
+          coordinates: {
+            latitude: this.latitude,
+            longitude: this.longitude,
+          },
+          dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+          removalDate: new Date(this.selectedRemoveDate).toISOString(),
+        }))
+        .filter(p => Number(p.quantity) > 0)
+      if (payload.length === 0) {
+        toast.error('Aucun équipement sélectionné')
+        return
+      }
+      const apiRequestOptions: ApiRequestOptions = {
+        body: payload,
+        params: {},
+        headers: {},
+      }
+      this.apiService
+        .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
+        .subscribe(async res => {
+          if (res.success) {
+            this.selectedEquipments = {}
+            try {
+              this.mapService.addPOIMarkers(this.EventPois)
+            } catch (err) {
+              console.warn('Failed to refresh map markers after saving placements', err)
+            }
+            this.closed.emit(false)
+          } else {
+            toast.error("Erreur lors de l'enregistrement des équipements")
           }
-          this.closed.emit(false)
-        } else {
-          toast.error("Erreur lors de l'enregistrement des équipements")
-        }
-      })
+        })
+    } else {
+      const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
+        .map(([equipmentId, quantity]) => ({
+          equipmentId: Number(equipmentId),
+          eventId: this.event?.id,
+          quantity: Number(quantity),
+          coordinates: {
+            latitude: this.latitude,
+            longitude: this.longitude,
+          },
+          dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+          removalDate: new Date(this.selectedRemoveDate).toISOString(),
+        }))
+        .filter(p => Number(p.quantity) > 0)
+      if (payload.length === 0) {
+        toast.error('Aucun équipement sélectionné')
+        return
+      }
+      const apiRequestOptions: ApiRequestOptions = {
+        body: payload,
+        params: {},
+        headers: {},
+      }
+      this.apiService
+        .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
+        .subscribe(async res => {
+          if (res.success) {
+            this.selectedEquipments = {}
+            try {
+              this.mapService.addPOIMarkers(this.EventPois)
+            } catch (err) {
+              console.warn('Failed to refresh map markers after saving placements', err)
+            }
+            this.closed.emit(false)
+          } else {
+            toast.error("Erreur lors de l'enregistrement des équipements")
+          }
+        })
+    }
+
+
   }
 
   toggleDropdown() {

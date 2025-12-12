@@ -41,7 +41,7 @@ export class DemonstrationDrawer {
 
   readonly CirclePlus = CirclePlus
 
-  suggestions: { display: string; street: string; city?: string }[] = []
+  suggestions: (IStreet & { display: string })[] = []
   suggestionsOpen = false
   // composite key => { street, city, count }
   private streetsIndex: Map<string, IStreet & { count: number }> | null = null
@@ -110,7 +110,7 @@ export class DemonstrationDrawer {
     this.suggestionsOpen = false
   }
 
-  applySuggestion(s: { display: string; street: string; city?: string }) {
+  applySuggestion(s: IStreet & { display: string }) {
     this.searchQuery = s.street
     this.searchQueryChanged.emit(this.searchQuery)
     // Notify map to focus/zoom to this street
@@ -150,7 +150,7 @@ export class DemonstrationDrawer {
 
     await this.ensureStreetsIndex()
     const index =
-      this.streetsIndex || new Map<string, { street: string; city?: string; count: number }>()
+      this.streetsIndex || new Map<string, IStreet & { count: number }>()
     const entries = Array.from(index.values())
 
     const qTokens = q.split(' ').filter(t => t.length > 0)

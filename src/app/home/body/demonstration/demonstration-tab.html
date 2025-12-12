@@ -1,52 +1,54 @@
 <div class="box-container">
   <div class="column">
     <div class="tool-group-top">
-      <lucide-icon [name]="ChevronLeftIcon" (click)="goBack()" (keyup.enter)="goBack()" class="ChevronLeftIcon"></lucide-icon>
-      <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()" class="mousePointer"></lucide-icon>
-      <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"></lucide-icon>
-      <lucide-icon [name]="ConstructionIcon" (click)="addEquipment()" (keyup.enter)="addEquipment()" class="ConstructionIcon"></lucide-icon>
-      <lucide-icon [name]="ChartIcon" (click)="openTimelineModal()" (keyup.enter)="openTimelineModal()" class="ChartIcon"></lucide-icon>
+      <lucide-icon [name]="ChevronLeftIcon" (click)="goBack()" (keyup.enter)="goBack()" class="ChevronLeftIcon"
+        title="Retour"></lucide-icon>
+      <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()"
+        class="mousePointer" title="Filtrer"></lucide-icon>
+      <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"
+        title="Ajouter une géométrie"></lucide-icon>
+      <lucide-icon [name]="ConstructionIcon" (click)="addEquipment()" (keyup.enter)="addEquipment()"
+        class="ConstructionIcon" title="Ajouter un équipement"></lucide-icon>
+      <lucide-icon [name]="ChartIcon" (click)="openTimelineModal()" (keyup.enter)="openTimelineModal()"
+        class="ChartIcon" title="Ouvrir la timeline"></lucide-icon>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
-      <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"></lucide-icon>
+      <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"
+        title="Synchroniser avec QR Code"></lucide-icon>
     </div>
   </div>
-  <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()" (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)" (streetSelected)="onStreetSelected($event)" (filtersReset)="onFiltersReset()"></app-demonstration-drawer>
-  <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal" (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
-  <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration" (closed)="addEquipment()" ></app-place-equipment-modal>
+  <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()"
+    (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)" (streetSelected)="onStreetSelected($event)" (filtersReset)="onFiltersReset()"></app-demonstration-drawer>
+  <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal"
+    (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
+  <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration"
+    (closed)="addEquipment()"></app-place-equipment-modal>
   <div class="map-container">
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery" [selectedStreet]="selectedStreet"></app-local-map>
   </div>
 </div>
 
 @if (isModalOpen) {
-  <div class="modal-overlay">
-    <div class="modal-content">
-      <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
-      @if (qrCodeUrl) {
-        <img
-          [src]="qrCodeUrl"
-          alt="QR Code"
-          width="300"
-        />
-      } @else {
-        <ng-template #loading>
-          <p>Génération du QR Code...</p>
-        </ng-template>
-      }
-      <button class="btn" (click)="closeModal()">
-        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
-        Fermer
-      </button>
-    </div>
+<div class="modal-overlay">
+  <div class="modal-content">
+    <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
+    @if (qrCodeUrl) {
+    <img [src]="qrCodeUrl" alt="QR Code" width="300" />
+    } @else {
+    <ng-template #loading>
+      <p>Génération du QR Code...</p>
+    </ng-template>
+    }
+    <button class="btn" (click)="closeModal()">
+      <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+      Fermer
+    </button>
   </div>
+</div>
 }
 
 @if (isTimelineModalOpen) {
-      <app-timeline
-        [event]="demonstration"
-        (closeModal)="closeTimelineModal()"
-      >
-      </app-timeline>
+<app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()">
+</app-timeline>
 }
