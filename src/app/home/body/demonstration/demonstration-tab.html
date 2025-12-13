@@ -1,21 +1,39 @@
 <div class="box-container">
   <div class="column">
     <div class="tool-group-top">
-      <lucide-icon [name]="ChevronLeftIcon" (click)="goBack()" (keyup.enter)="goBack()" class="ChevronLeftIcon"
-        title="Retour"></lucide-icon>
-      <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()"
-        class="mousePointer" title="Filtrer"></lucide-icon>
-      <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"
-        title="Ajouter une géométrie"></lucide-icon>
-      <lucide-icon [name]="ConstructionIcon" (click)="addEquipment()" (keyup.enter)="addEquipment()"
-        class="ConstructionIcon" title="Ajouter un équipement"></lucide-icon>
-      <lucide-icon [name]="ChartIcon" (click)="openTimelineModal()" (keyup.enter)="openTimelineModal()"
-        class="ChartIcon" title="Ouvrir la timeline"></lucide-icon>
+      <div class="tool-item">
+        <lucide-icon [name]="ChevronLeftIcon" (click)="goBack()" (keyup.enter)="goBack()" class="ChevronLeftIcon"
+          title="Retour"></lucide-icon>
+        <span class="tool-label">Retour</span>
+      </div>
+      <div class="tool-item">
+        <lucide-icon [name]="mousePointer" (click)="displayFilterModal()" (keyup.enter)="displayFilterModal()"
+          class="mousePointer" title="Filtrer"></lucide-icon>
+        <span class="tool-label">Filtrer</span>
+      </div>
+      <div class="tool-item">
+        <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"
+          title="Ajouter une géométrie"></lucide-icon>
+        <span class="tool-label">Ajouter une géométrie</span>
+      </div>
+      <div class="tool-item">
+        <lucide-icon [name]="ConstructionIcon" (click)="addEquipment()" (keyup.enter)="addEquipment()"
+          class="ConstructionIcon" title="Ajouter un équipement"></lucide-icon>
+        <span class="tool-label">Ajouter un équipement</span>
+      </div>
+      <div class="tool-item">
+        <lucide-icon [name]="ChartIcon" (click)="openTimelineModal()" (keyup.enter)="openTimelineModal()"
+          class="ChartIcon" title="Ouvrir la timeline"></lucide-icon>
+        <span class="tool-label">Ouvrir la timeline</span>
+      </div>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
-      <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"
-        title="Synchroniser avec QR Code"></lucide-icon>
+      <div class="tool-item">
+        <lucide-icon [img]="QrCodeIcon" (click)="openModal()" class="QrCodeIcon"
+          title="Synchroniser avec QR Code"></lucide-icon>
+        <span class="tool-label">Synchroniser avec QR Code</span>
+      </div>
     </div>
   </div>
   <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()"
