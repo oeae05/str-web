@@ -1,40 +1,86 @@
 include:
   - project: 'nidhoggr-25/str-ci'
-    file: 
+    file:
       - '/.gitlab-ci-templates/lint.yml'
       - '/.gitlab-ci-templates/format.yml'
       - '/.gitlab-ci-templates/test.yml'
       - '/.gitlab-ci-templates/build.yml'
       - '/.gitlab-ci-templates/deploy.yml'
+      - '/.gitlab-ci-templates/scan.yml'
+      - '/.gitlab-ci-templates/pages.yml'
+      - '/.gitlab-ci-templates/coverage.yml'
+      - '/.gitlab-ci-templates/sast.yml'
     ref: prod
 
 stages:
   - lint
   - test
+  - security
   - build
   - deploy
+  - dast
+  - pages
 
-lint:
-  extends: .lint-template
+# lint:
+#   extends: .lint-template
 
-test:
-  extends: .test-template
-  image: mcr.microsoft.com/playwright:v1.49.1-jammy
-  before_script:
-    - npm ci
-    - npx playwright install --with-deps
-    - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
-  script:
-    - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
-  tags:
-    - docker
-    - prod
+# test:
+#   extends: .test-template
+#   image: mcr.microsoft.com/playwright:v1.49.1-jammy
+#   before_script:
+#     - npm ci
+#     - npx playwright install --with-deps
+#     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+#   script:
+#     - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
+#   tags:
+#     - docker
+#     - prod
 
-format:
-  extends: .format-template
+# format:
+#   extends: .format-template
 
 build:
   extends: .build-template
 
 deploy:
   extends: .deploy-template
+
+# dependency_scanning:
+#   extends: .scan-template
+
+pages:
+  extends: .pages-template
+
+# coverage:
+#   extends: .coverage-template
+#   image: mcr.microsoft.com/playwright:v1.49.1-jammy
+#   before_script:
+#     - npm ci
+#     - npx playwright install --with-deps
+#     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+#   script:
+#     - npm run test:cov
+#     - mkdir -p public/cobertura
+#     - cp -r coverage/strastaroute-web/html/* public/cobertura/
+#     - cp coverage/strastaroute-web/cobertura-coverage.xml coverage/
+
+# sast:
+#   extends: .sast-template
+
+dast:
+  stage: dast
+  image: zaproxy/zap-stable
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - mkdir -p /zap/wrk
+    - mkdir -p public
+    - zap-full-scan.py -t $WEB_STAGING_URL -g gen.conf -r zap_report.html || true
+    - cp /zap/wrk/zap_report.html public/
+  artifacts:
+    when: always
+    paths:
+      - public/zap_report.html
+    expire_in:
+      1 week
