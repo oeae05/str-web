@@ -25,11 +25,16 @@ import {
   ChevronLeft,
   ChartGantt,
   Construction,
+  SquareDashedMousePointer,
+  Route,
 } from 'lucide-angular'
 import { NgIf } from '@angular/common'
-import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+import { GeometryActionMenu, GeometryAction, GeometryType } from './geometry-action-menu/geometry-action-menu'
+import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons'
+import * as L from 'leaflet'
+import { DemonstrationService } from '@services/Demonstration/demonstration'
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -38,9 +43,10 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
     ExportButtons,
     LucideAngularModule,
     NgIf,
-    AddGeometrieDrawer,
     Timeline,
     PlaceEquipmentModal,
+    GeometryActionMenu,
+    GeometryActionButtons,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -49,7 +55,6 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
 export class DemonstrationTab implements OnInit {
   displayModalFlag = false
   displayFilterModalFlag = false
-  displayAddGeometrieModal = false
   displayAddEquipmentModal = false
   apiService = inject(ApiService)
   router = inject(Router)
@@ -67,11 +72,23 @@ export class DemonstrationTab implements OnInit {
   protected readonly XIcon = XIcon
   protected readonly ChartIcon = ChartGantt
   protected readonly ConstructionIcon = Construction
+  protected readonly shapeIcon = SquareDashedMousePointer
+  protected readonly routeIcon = Route
 
   isModalOpen = false
   qrCodeUrl = ''
   loading = false
   isTimelineModalOpen = false
+
+  // Geometry management state
+  currentGeometryType: GeometryType | null = null
+  currentGeometryAction: GeometryAction | null = null
+  isRecordingGeometry = false
+  geometryCoordinates: ICoordinates[] = []
+  demonstrationService = inject(DemonstrationService)
+
+  private map: L.Map | null = null
+  private tempGeometryLayer: L.Polygon | L.Polyline | null = null
 
   safetyEquipments = toSignal(
     this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),
@@ -91,6 +108,14 @@ export class DemonstrationTab implements OnInit {
       this.addRouteToMap(this.demonstration.eventRoute)
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
     }
+
+    // Subscribe to map instance
+    this.mapService.getMap().subscribe(map => {
+      this.map = map
+      if (this.map) {
+        this.map.on('click', this.onMapClick.bind(this))
+      }
+    })
   }
 
   async loadDemonstration() {
@@ -149,14 +174,7 @@ export class DemonstrationTab implements OnInit {
 
   displayFilterModal() {
     this.displayFilterModalFlag = !this.displayFilterModalFlag
-    this.displayAddGeometrieModal = false
     this.displayAddEquipmentModal = false
-  }
-
-  addGeometrie() {
-    this.displayFilterModalFlag = false
-    this.displayAddEquipmentModal = false
-    this.displayAddGeometrieModal = !this.displayAddGeometrieModal
   }
 
   async addEquipment() {
@@ -168,7 +186,6 @@ export class DemonstrationTab implements OnInit {
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
     }
     this.displayFilterModalFlag = false
-    this.displayAddGeometrieModal = false
     this.displayAddEquipmentModal = !this.displayAddEquipmentModal
   }
 
@@ -204,5 +221,123 @@ export class DemonstrationTab implements OnInit {
 
   goBack() {
     this.router.navigate(['/home/demonstrations'])
+  }
+
+  // Geometry action handlers
+  onZoneAction(action: GeometryAction) {
+    this.handleGeometryAction('zone', action)
+  }
+
+  onRouteAction(action: GeometryAction) {
+    this.handleGeometryAction('route', action)
+  }
+
+  private handleGeometryAction(type: GeometryType, action: GeometryAction) {
+    this.currentGeometryType = type
+    this.currentGeometryAction = action
+
+    // Close other modals
+    this.displayFilterModalFlag = false
+    this.displayAddEquipmentModal = false
+
+    switch (action) {
+      case 'create':
+        this.startCreatingGeometry()
+        break
+      case 'select':
+        toast.info('Mode sélection - Fonctionnalité à implémenter')
+        break
+      case 'edit':
+        toast.info('Mode modification - Fonctionnalité à implémenter')
+        break
+      case 'delete':
+        toast.info('Mode suppression - Fonctionnalité à implémenter')
+        break
+    }
+  }
+
+  private startCreatingGeometry() {
+    this.isRecordingGeometry = true
+    this.geometryCoordinates = []
+    toast.info(
+      `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : "l'itinéraire"}`,
+    )
+  }
+
+  async saveGeometry() {
+    this.isRecordingGeometry = false
+    if (this.tempGeometryLayer && this.map) {
+      this.map.removeLayer(this.tempGeometryLayer)
+      this.tempGeometryLayer = null
+    }
+
+    const demonstrationTempo = this.demonstration
+    if (demonstrationTempo && this.geometryCoordinates.length > 0) {
+      if (this.currentGeometryType === 'zone') {
+        demonstrationTempo.geometries.push(this.geometryCoordinates)
+        await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
+          geometries: demonstrationTempo.geometries,
+        })
+      } else if (this.currentGeometryType === 'route') {
+        demonstrationTempo.eventRoute.push(this.geometryCoordinates)
+        await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
+          eventRoute: demonstrationTempo.eventRoute,
+        })
+      }
+      window.location.reload()
+    }
+
+    this.resetGeometryState()
+  }
+
+  cancelGeometry() {
+    this.isRecordingGeometry = false
+    if (this.tempGeometryLayer && this.map) {
+      this.map.removeLayer(this.tempGeometryLayer)
+      this.tempGeometryLayer = null
+    }
+    this.resetGeometryState()
+    toast.info('Création annulée')
+  }
+
+  private resetGeometryState() {
+    this.currentGeometryType = null
+    this.currentGeometryAction = null
+    this.geometryCoordinates = []
+  }
+
+  private onMapClick(e: L.LeafletMouseEvent) {
+    if (this.isRecordingGeometry && this.currentGeometryType) {
+      this.geometryCoordinates.push({
+        latitude: e.latlng.lat,
+        longitude: e.latlng.lng,
+      })
+
+      if (this.currentGeometryType === 'zone') {
+        this.drawTempZone()
+      } else if (this.currentGeometryType === 'route') {
+        this.drawTempRoute()
+      }
+    }
+  }
+
+  private drawTempZone() {
+    if (!this.map) return
+    const latLngs = this.geometryCoordinates.map(coord => L.latLng(coord.latitude, coord.longitude))
+    if (this.tempGeometryLayer) {
+      ;(this.tempGeometryLayer as L.Polygon).setLatLngs(latLngs)
+    } else {
+      this.tempGeometryLayer = L.polygon(latLngs, { color: 'grey' }).addTo(this.map)
+    }
+  }
+
+  private drawTempRoute() {
+    if (!this.map) return
+    const latLngs = this.geometryCoordinates.map(coord => L.latLng(coord.latitude, coord.longitude))
+    if (this.tempGeometryLayer) {
+      ;(this.tempGeometryLayer as L.Polyline).setLatLngs(latLngs)
+    } else {
+      this.tempGeometryLayer = L.polyline(latLngs, { color: 'grey' }).addTo(this.map)
+    }
   }
 }

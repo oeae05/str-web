@@ -11,11 +11,18 @@
           class="mousePointer" title="Filtrer"></lucide-icon>
         <span class="tool-label">Filtrer</span>
       </div>
-      <div class="tool-item">
-        <lucide-icon [name]="penTool" (click)="addGeometrie()" (keyup.enter)="addGeometrie()" class="penTool"
-          title="Ajouter une géométrie"></lucide-icon>
-        <span class="tool-label">Ajouter une géométrie</span>
-      </div>
+      <app-geometry-action-menu geometryType="zone" (actionSelected)="onZoneAction($event)">
+        <div class="tool-item">
+          <lucide-icon [name]="shapeIcon" class="shapeIcon" title="Zones"></lucide-icon>
+          <span class="tool-label">Zones</span>
+        </div>
+      </app-geometry-action-menu>
+      <app-geometry-action-menu geometryType="route" (actionSelected)="onRouteAction($event)">
+        <div class="tool-item">
+          <lucide-icon [name]="routeIcon" class="routeIcon" title="Itinéraires"></lucide-icon>
+          <span class="tool-label">Itinéraires</span>
+        </div>
+      </app-geometry-action-menu>
       <div class="tool-item">
         <lucide-icon [name]="ConstructionIcon" (click)="addEquipment()" (keyup.enter)="addEquipment()"
           class="ConstructionIcon" title="Ajouter un équipement"></lucide-icon>
@@ -38,11 +45,15 @@
   </div>
   <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()"
     (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
-  <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal"
-    (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
   <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration"
     (closed)="addEquipment()"></app-place-equipment-modal>
   <div class="map-container">
+    <app-geometry-action-buttons
+      *ngIf="currentGeometryAction === 'create' && currentGeometryType"
+      [geometryType]="currentGeometryType"
+      (save)="saveGeometry()"
+      (cancel)="cancelGeometry()">
+    </app-geometry-action-buttons>
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
   </div>
 </div>
