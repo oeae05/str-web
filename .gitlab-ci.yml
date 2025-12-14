@@ -4,75 +4,80 @@ include:
       - '/.gitlab-ci-templates/lint.yml'
       - '/.gitlab-ci-templates/format.yml'
       - '/.gitlab-ci-templates/test.yml'
-      - '/.gitlab-ci-templates/build.yml'
-      - '/.gitlab-ci-templates/deploy.yml'
-      - '/.gitlab-ci-templates/scan.yml'
-      - '/.gitlab-ci-templates/pages.yml'
       - '/.gitlab-ci-templates/coverage.yml'
+      - '/.gitlab-ci-templates/deps.yml'
       - '/.gitlab-ci-templates/sast.yml'
-    ref: prod
+      - '/.gitlab-ci-templates/build.yml'
+      - '/.gitlab-ci-templates/quality-pages.yml'
+      - '/.gitlab-ci-templates/deploy.yml'
+      - '/.gitlab-ci-templates/runtime-pages.yml'
+    ref: release
 
-stages:
-  - lint
-  - test
-  - security
-  - build
-  - deploy
-  - dast
-  - pages
 
-# lint:
-#   extends: .lint-template
+# Jobs lancés sur les branches feat/*, fix/*, chore/*, hotfix/*
+format:
+  extends: .format-template
 
-# test:
-#   extends: .test-template
-#   image: mcr.microsoft.com/playwright:v1.49.1-jammy
-#   before_script:
-#     - npm ci
-#     - npx playwright install --with-deps
-#     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
-#   script:
-#     - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
-#   tags:
-#     - docker
-#     - prod
+lint:
+  extends: .lint-template
 
-# format:
-#   extends: .format-template
+test:
+  extends: .test-template
+  image: mcr.microsoft.com/playwright:v1.49.1-jammy
 
-build:
+  before_script:
+    - npm ci
+    - npx playwright install --with-deps
+    - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+  script:
+    - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
+  tags:
+    - raspi
+
+
+# Jobs lancés uniquement sur release
+test:coverage:
+  extends: .coverage-template
+  image: mcr.microsoft.com/playwright:v1.49.1-jammy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "release"'
+
+  before_script:
+    - npm ci
+    - npx playwright install --with-deps
+    - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+  script:
+    - npm run test:cov
+    - mkdir -p public/cobertura
+    - cp -r coverage/strastaroute-web/html/* public/cobertura/
+    - cp coverage/strastaroute-web/cobertura-coverage.xml coverage/
+
+sec:deps:
+  extends: .deps-template
+
+sec:sast:
+  extends: .sast-template
+
+build:app:
   extends: .build-template
 
-deploy:
+pages:quality:
+  extends: .quality-pages-template
+
+
+# Jobs lancés uniquement sur main/prod
+deploy:app:
   extends: .deploy-template
 
-# dependency_scanning:
-#   extends: .scan-template
-
-pages:
-  extends: .pages-template
-
-# coverage:
-#   extends: .coverage-template
-#   image: mcr.microsoft.com/playwright:v1.49.1-jammy
-#   before_script:
-#     - npm ci
-#     - npx playwright install --with-deps
-#     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
-#   script:
-#     - npm run test:cov
-#     - mkdir -p public/cobertura
-#     - cp -r coverage/strastaroute-web/html/* public/cobertura/
-#     - cp coverage/strastaroute-web/cobertura-coverage.xml coverage/
-
-# sast:
-#   extends: .sast-template
-
-dast:
-  stage: dast
+sec:dast:runtime:
   image: zaproxy/zap-stable
   variables:
     GIT_STRATEGY: none
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|prod)$/'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
   script:
     - mkdir -p /zap/wrk
     - mkdir -p public
@@ -84,3 +89,6 @@ dast:
       - public/zap_report.html
     expire_in:
       1 week
+
+pages:runtime:
+  extends: .runtime-pages-template
