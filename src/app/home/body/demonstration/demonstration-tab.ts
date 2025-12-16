@@ -11,7 +11,7 @@ import {
   IPointOfInterest,
   IEquipmentPlacement,
 } from '@interfaces/response-types'
-import {map} from 'rxjs/operators'
+import { map } from 'rxjs/operators'
 import { MapService } from '@services/map/map.service'
 import { toast } from 'ngx-sonner'
 import { ActivatedRoute, Router } from '@angular/router'

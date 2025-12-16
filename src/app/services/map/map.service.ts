@@ -232,16 +232,16 @@ export class MapService {
 
     const showSlide = (index: number) => {
       slides.forEach((slide, i) => {
-        (slide as HTMLElement).style.display = i === index ? 'block' : 'none'
+        ;(slide as HTMLElement).style.display = i === index ? 'block' : 'none'
       })
       indicators.forEach((indicator, i) => {
-        (indicator as HTMLElement).style.background = i === index ? '#333' : '#bbb'
+        ;(indicator as HTMLElement).style.background = i === index ? '#333' : '#bbb'
       })
       currentIndex = index
     }
 
     if (prevBtn) {
-      prevBtn.addEventListener('click', (e) => {
+      prevBtn.addEventListener('click', e => {
         e.preventDefault()
         e.stopPropagation()
         const newIndex = (currentIndex - 1 + slides.length) % slides.length
@@ -250,7 +250,7 @@ export class MapService {
     }
 
     if (nextBtn) {
-      nextBtn.addEventListener('click', (e) => {
+      nextBtn.addEventListener('click', e => {
         e.preventDefault()
         e.stopPropagation()
         const newIndex = (currentIndex + 1) % slides.length
@@ -259,7 +259,7 @@ export class MapService {
     }
 
     indicators.forEach((indicator, index) => {
-      indicator.addEventListener('click', (e) => {
+      indicator.addEventListener('click', e => {
         e.preventDefault()
         e.stopPropagation()
         showSlide(index)
@@ -271,11 +271,11 @@ export class MapService {
     const deleteBtn = document.getElementById(`delete-poi-${poi.id}`)
 
     if (deleteBtn) {
-      deleteBtn.addEventListener('click', async (e) => {
+      deleteBtn.addEventListener('click', async e => {
         e.preventDefault()
         e.stopPropagation()
 
-        if (confirm('Êtes-vous sûr de vouloir supprimer ce point d\'intérêt ?')) {
+        if (confirm("Êtes-vous sûr de vouloir supprimer ce point d'intérêt ?")) {
           try {
             await this.apiService.delete(`interest-points/${poi.id}`).toPromise()
 
@@ -290,7 +290,7 @@ export class MapService {
             marker.closePopup()
           } catch (error) {
             console.error('Error deleting POI:', error)
-            alert('Erreur lors de la suppression du point d\'intérêt')
+            alert("Erreur lors de la suppression du point d'intérêt")
           }
         }
       })
@@ -326,27 +326,35 @@ export class MapService {
           <div class="carousel-container">
             ${imageSlides}
           </div>
-          ${images.length > 1 ? `
+          ${
+            images.length > 1
+              ? `
             <button class="carousel-btn carousel-prev" style="position:absolute;top:50%;left:5px;transform:translateY(-50%);background:rgba(255,255,255,0.8);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:18px;line-height:1;">‹</button>
             <button class="carousel-btn carousel-next" style="position:absolute;top:50%;right:5px;transform:translateY(-50%);background:rgba(255,255,255,0.8);border:none;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:18px;line-height:1;">›</button>
             <div class="carousel-indicators" style="text-align:center;padding:8px 0;">
               ${indicators}
             </div>
-          ` : ''}
+          `
+              : ''
+          }
         </div>
       `
     } else {
-      imagesHtml = images.length ? `<div class="poi-images"><img src="${this.baseUrl}/uploads/${images[0]}" style="width:300px;height:auto;" alt="Image 1"/></div>` : ''
+      imagesHtml = images.length
+        ? `<div class="poi-images"><img src="${this.baseUrl}/uploads/${images[0]}" style="width:300px;height:auto;" alt="Image 1"/></div>`
+        : ''
     }
     const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
 
-    const deleteButtonHtml = poi.id ? `
+    const deleteButtonHtml = poi.id
+      ? `
       <div style="margin-top: 12px; text-align: center;">
         <button id="delete-poi-${poi.id}" style="background-color: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">
           🗑️ Supprimer
         </button>
       </div>
-    ` : ''
+    `
+      : ''
 
     return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`
   }

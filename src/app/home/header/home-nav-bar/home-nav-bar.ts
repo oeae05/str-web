@@ -1,6 +1,14 @@
-import { Component } from '@angular/core'
-import { RouterLink, RouterLinkActive } from '@angular/router'
-import { LucideAngularModule, Map, Users, XIcon, QrCodeIcon, DoorOpen } from 'lucide-angular'
+import { Component, inject } from '@angular/core'
+import { Router, RouterLink, RouterLinkActive } from '@angular/router'
+import {
+  LucideAngularModule,
+  Map,
+  Users,
+  XIcon,
+  QrCodeIcon,
+  DoorOpen,
+  UserCircle,
+} from 'lucide-angular'
 
 @Component({
   selector: 'app-home-nav-bar',
@@ -10,8 +18,10 @@ import { LucideAngularModule, Map, Users, XIcon, QrCodeIcon, DoorOpen } from 'lu
   standalone: true,
 })
 export class HomeNavBar {
+  protected router = inject(Router)
   readonly Map = Map
   readonly UsersIcon = Users
+  readonly UserCircleIcon = UserCircle
   protected readonly localStorage = localStorage
 
   readonly XIcon = XIcon

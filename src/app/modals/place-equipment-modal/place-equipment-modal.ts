@@ -55,11 +55,13 @@ export class PlaceEquipmentModal implements OnInit {
   selectedRemoveDate = ''
   latitude = 0
   longitude = 0
-  equipmentCoordinate = [{
-    latitude: 0,
-    longitude: 0,
-  }];
-  isRecordingPoint = false;
+  equipmentCoordinate = [
+    {
+      latitude: 0,
+      longitude: 0,
+    },
+  ]
+  isRecordingPoint = false
   private map: L.Map | null = null
 
   async ngOnInit() {
@@ -84,7 +86,7 @@ export class PlaceEquipmentModal implements OnInit {
 
   placerPoint() {
     this.annulerPoint()
-    this.isRecordingPoint = true;
+    this.isRecordingPoint = true
     this.equipmentCoordinate = []
   }
 
@@ -241,8 +243,6 @@ export class PlaceEquipmentModal implements OnInit {
           }
         })
     }
-
-
   }
 
   toggleDropdown() {

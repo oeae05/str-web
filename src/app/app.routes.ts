@@ -9,6 +9,7 @@ import { AllDemonstration } from '@app/home/body/demonstration/all-demonstration
 import { EmployeeManagement } from '@app/home/body/teams/employee-management/employee-management'
 import { TeamManagement } from '@app/home/body/teams/team-management/team-management'
 import { TeamDetails } from '@app/home/body/teams/team-management/team-details/team-details'
+import { Profile } from '@app/home/profile/profile'
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -21,6 +22,7 @@ export const routes: Routes = [
     canActivateChild: [AuthGuard],
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
+      { path: 'profile', component: Profile, title: 'Profil - StrasTaRoute' },
       { path: 'demonstration', component: AllDemonstration, title: 'Manifestation - StrasTaRoute' },
       {
         path: 'demonstration/:id',
