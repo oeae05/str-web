@@ -37,7 +37,7 @@ test:unit:
 test:coverage:
   extends: .coverage-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
-  
+
   before_script:
     - npm ci
     - npx playwright install --with-deps
@@ -69,6 +69,9 @@ sec:dast:runtime:
   image: zaproxy/zap-stable
   variables:
     GIT_STRATEGY: none
+  
+  needs:
+    - deploy:app
 
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(main|prod)$/'
