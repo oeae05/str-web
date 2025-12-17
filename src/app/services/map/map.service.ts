@@ -6,6 +6,7 @@ import {
   IEquipment,
   IEquipmentPlacement,
   IPointOfInterest,
+  ICourse,
 } from '@interfaces/response-types'
 import { toSignal } from '@angular/core/rxjs-interop'
 import { map } from 'rxjs'
@@ -20,6 +21,7 @@ export class MapService {
   private routeLayer: L.LayerGroup | null = null
   private equipmentLayer: L.LayerGroup | null = null
   private poiMarkers = new Map<number, L.Marker>()
+  private coursePolylines = new Map<number, L.Polyline[]>()
 
   private readonly apiService = inject(ApiService)
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
@@ -196,6 +198,70 @@ export class MapService {
 
     if (bounds.isValid()) {
       this.map.fitBounds(bounds)
+    }
+  }
+
+  drawCourses(courses: ICourse[]) {
+    console.log('drawCourses - courses reçues:', courses)
+    if (!this.map || !courses) {
+      console.log('drawCourses - map ou courses manquants', { map: !!this.map, courses: !!courses })
+      return
+    }
+
+    this.routeLayer ??= L.layerGroup().addTo(this.map)
+    this.routeLayer.clearLayers()
+    this.coursePolylines.clear()
+
+    const bounds = L.latLngBounds([])
+
+    courses.forEach(course => {
+      console.log('drawCourses - traitement de la course:', course.name, 'couleur:', course.color, 'route:', course.route)
+
+      if (!course.route || course.route.length < 2) {
+        console.warn('drawCourses - course sans route ou route trop courte:', course.name)
+        return
+      }
+
+      // Convertir les coordonnées en LatLng pour Leaflet
+      const latLngs = course.route.map(c => L.latLng(c.latitude, c.longitude))
+
+      // Créer la polyline avec la couleur de la course
+      const polyline = L.polyline(latLngs, {
+        color: course.color || 'blue',
+        weight: 4,
+        opacity: 0.7
+      }).addTo(this.routeLayer!)
+
+      polyline.bindPopup(`<div class="course-popup"><b>${course.name}</b></div>`)
+      bounds.extend(polyline.getBounds())
+
+      // Stocker la polyline pour le zoom ultérieur
+      this.coursePolylines.set(course.id, [polyline])
+
+      console.log(`drawCourses - polyline créée pour ${course.name} avec ${course.route.length} points`)
+    })
+
+    if (bounds.isValid()) {
+      this.map.fitBounds(bounds)
+      console.log('drawCourses - carte zoomée sur les courses')
+    } else {
+      console.warn('drawCourses - bounds invalides, pas de zoom')
+    }
+  }
+
+  zoomToCourse(courseId: number) {
+    if (!this.map) return
+
+    const polylines = this.coursePolylines.get(courseId)
+    if (!polylines || polylines.length === 0) return
+
+    const bounds = L.latLngBounds([])
+    polylines.forEach(polyline => {
+      bounds.extend(polyline.getBounds())
+    })
+
+    if (bounds.isValid()) {
+      this.map.fitBounds(bounds, { padding: [50, 50] })
     }
   }
 

@@ -14,22 +14,7 @@ import { ApiService } from '@services/API/api'
   standalone: true,
 })
 export class Timeline implements OnInit {
-  @Input() event: IDemonstration | null = {
-    id: 0,
-    startDate: '',
-    endDate: '',
-    title: '',
-    description: '',
-    eventRoute: [[]],
-    geometries: [[]],
-    createdAt: '',
-    updatedAt: '',
-    equipmentPlacements: [],
-    teams: [],
-    interestPoints: [],
-    status: 'EN_ATTENTE',
-    warningPoints: [],
-  }
+  @Input() event: IDemonstration | null = null
   @Output() closeModal = new EventEmitter<boolean>()
 
   readonly DotIcon = Dot
@@ -38,9 +23,7 @@ export class Timeline implements OnInit {
   totalDurationMs = 0
   timelineStartDate = new Date()
   timelineEndDate = new Date()
-
   timelineEvents: ITimelineEvent[] = []
-
   equipmentsList: IEquipment[] = []
   apiServive = inject(ApiService)
 

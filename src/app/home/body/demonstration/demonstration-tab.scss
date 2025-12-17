@@ -129,3 +129,114 @@
   .map-display {
   }
 }
+
+.course-selection-panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 300px;
+  max-height: 80%;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .course-selection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #f5f5f5;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+
+      lucide-icon {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  .course-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px;
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #fff;
+      border: 1px solid #e0e0e0;
+      border-left: 4px solid transparent;
+      transition: all 0.2s;
+
+      &:hover {
+        background-color: #f8f8f8;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transform: translateX(4px);
+      }
+
+      .course-color-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      .course-info {
+        flex: 1;
+        min-width: 0;
+
+        .course-name {
+          font-weight: 600;
+          font-size: 14px;
+          color: #333;
+          margin-bottom: 4px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .course-details {
+          display: flex;
+          gap: 12px;
+          font-size: 12px;
+          color: #666;
+
+          span {
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+  }
+}

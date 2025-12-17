@@ -10,6 +10,7 @@ import {
   ICoordinates,
   IPointOfInterest,
   IEquipmentPlacement,
+  ICourse,
 } from '@interfaces/response-types'
 import {map} from 'rxjs/operators'
 import { MapService } from '@services/map/map.service'
@@ -28,7 +29,7 @@ import {
   SquareDashedMousePointer,
   Route,
 } from 'lucide-angular'
-import { NgIf } from '@angular/common'
+import { NgIf, NgFor, DatePipe } from '@angular/common'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { GeometryActionMenu, GeometryAction, GeometryType } from './geometry-action-menu/geometry-action-menu'
@@ -43,6 +44,8 @@ import { DemonstrationService } from '@services/Demonstration/demonstration'
     ExportButtons,
     LucideAngularModule,
     NgIf,
+    NgFor,
+    DatePipe,
     Timeline,
     PlaceEquipmentModal,
     GeometryActionMenu,
@@ -105,7 +108,7 @@ export class DemonstrationTab implements OnInit {
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
       this.addZoneToMap(this.demonstration.geometries)
-      this.addRouteToMap(this.demonstration.eventRoute)
+      this.addCoursesToMap(this.demonstration.courses)
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
     }
 
@@ -124,6 +127,8 @@ export class DemonstrationTab implements OnInit {
         if (res.success && res.data) {
           this.demonstration = res.data
           this.POIs = res.data.interestPoints
+          console.log('Demonstration chargée:', this.demonstration)
+          console.log('Courses:', this.demonstration.courses)
         } else {
           toast.error('Erreur lors du chargement de la démonstration')
         }
@@ -164,11 +169,12 @@ export class DemonstrationTab implements OnInit {
     }
   }
 
-  private addRouteToMap(route: ICoordinates[][]) {
+  private addCoursesToMap(courses: ICourse[]) {
+    console.log('addCoursesToMap - courses:', courses)
     try {
-      this.mapService.drawPolyline(route)
+      this.mapService.drawCourses(courses)
     } catch (err) {
-      console.warn('Could not add route to map', err)
+      console.warn('Could not add courses to map', err)
     }
   }
 
@@ -182,7 +188,7 @@ export class DemonstrationTab implements OnInit {
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
       this.addZoneToMap(this.demonstration.geometries)
-      this.addRouteToMap(this.demonstration.eventRoute)
+      this.addCoursesToMap(this.demonstration.courses)
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
     }
     this.displayFilterModalFlag = false
@@ -233,8 +239,10 @@ export class DemonstrationTab implements OnInit {
   }
 
   private handleGeometryAction(type: GeometryType, action: GeometryAction) {
+    console.log('handleGeometryAction - type:', type, 'action:', action)
     this.currentGeometryType = type
     this.currentGeometryAction = action
+    console.log('currentGeometryType:', this.currentGeometryType, 'currentGeometryAction:', this.currentGeometryAction)
 
     // Close other modals
     this.displayFilterModalFlag = false
@@ -245,7 +253,12 @@ export class DemonstrationTab implements OnInit {
         this.startCreatingGeometry()
         break
       case 'select':
-        toast.info('Mode sélection - Fonctionnalité à implémenter')
+        if (type === 'route') {
+          console.log('Mode sélection pour route - affichage du panneau')
+          toast.info('Sélectionnez une course dans la liste')
+        } else {
+          toast.info('Mode sélection - Fonctionnalité à implémenter')
+        }
         break
       case 'edit':
         toast.info('Mode modification - Fonctionnalité à implémenter')
@@ -254,6 +267,16 @@ export class DemonstrationTab implements OnInit {
         toast.info('Mode suppression - Fonctionnalité à implémenter')
         break
     }
+  }
+
+  onCourseClick(course: ICourse) {
+    this.mapService.zoomToCourse(course.id)
+    toast.success(`Zoom sur ${course.name}`)
+  }
+
+  closeCourseSelection() {
+    this.currentGeometryAction = null
+    this.currentGeometryType = null
   }
 
   private startCreatingGeometry() {
@@ -279,10 +302,11 @@ export class DemonstrationTab implements OnInit {
           geometries: demonstrationTempo.geometries,
         })
       } else if (this.currentGeometryType === 'route') {
-        demonstrationTempo.eventRoute.push(this.geometryCoordinates)
-        await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
-          eventRoute: demonstrationTempo.eventRoute,
-        })
+        // Pour les routes, on doit créer une nouvelle course via l'API
+        // car les coordonnées sont maintenant dans les courses, pas dans eventRoute
+        toast.info('Création de course non implémentée - nécessite un appel API pour créer une nouvelle course')
+        this.resetGeometryState()
+        return
       }
       window.location.reload()
     }
