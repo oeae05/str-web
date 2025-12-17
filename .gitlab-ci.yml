@@ -6,21 +6,22 @@ include:
       - '/.gitlab-ci-templates/test.yml'
       - '/.gitlab-ci-templates/coverage.yml'
       - '/.gitlab-ci-templates/deps.yml'
+      - '/.gitlab-ci-templates/quality.yml'
       - '/.gitlab-ci-templates/sast.yml'
       - '/.gitlab-ci-templates/build.yml'
       - '/.gitlab-ci-templates/deploy.yml'
       - '/.gitlab-ci-templates/pages.yml'
-    ref: release
+    ref: prod
 
 
 # Jobs lancés sur les branches feat/*, fix/*, chore/*, hotfix/*
-format:
+code:format:
   extends: .format-template
 
-lint:
+code:lint:
   extends: .lint-template
 
-test:
+test:unit:
   extends: .test-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
 
@@ -30,17 +31,13 @@ test:
     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
   script:
     - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
-  tags:
-    - raspi
 
 
 # Jobs lancés uniquement sur release
 test:coverage:
   extends: .coverage-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "release"'
-
+  
   before_script:
     - npm ci
     - npx playwright install --with-deps
@@ -50,6 +47,9 @@ test:coverage:
     - mkdir -p public/cobertura
     - cp -r coverage/strastaroute-web/html/* public/cobertura/
     - cp coverage/strastaroute-web/cobertura-coverage.xml coverage/
+
+code:quality:
+  extends: .quality-template
 
 sec:deps:
   extends: .deps-template
