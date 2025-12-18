@@ -32,6 +32,7 @@ import {
 import { NgIf, NgFor, DatePipe } from '@angular/common'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+import { CreateCourseModal } from '@app/modals/create-course-modal/create-course-modal'
 import { GeometryActionMenu, GeometryAction, GeometryType } from './geometry-action-menu/geometry-action-menu'
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons'
 import * as L from 'leaflet'
@@ -48,6 +49,7 @@ import { DemonstrationService } from '@services/Demonstration/demonstration'
     DatePipe,
     Timeline,
     PlaceEquipmentModal,
+    CreateCourseModal,
     GeometryActionMenu,
     GeometryActionButtons,
   ],
@@ -82,6 +84,7 @@ export class DemonstrationTab implements OnInit {
   qrCodeUrl = ''
   loading = false
   isTimelineModalOpen = false
+  isCreateCourseModalOpen = false
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null
@@ -280,11 +283,18 @@ export class DemonstrationTab implements OnInit {
   }
 
   private startCreatingGeometry() {
-    this.isRecordingGeometry = true
-    this.geometryCoordinates = []
-    toast.info(
-      `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : "l'itinéraire"}`,
-    )
+    if (this.currentGeometryType === 'route') {
+      // Pour les routes, on ouvre le modal de création de course
+      this.isCreateCourseModalOpen = true
+      this.resetGeometryState()
+    } else {
+      // Pour les zones, on garde le comportement actuel de dessin sur la carte
+      this.isRecordingGeometry = true
+      this.geometryCoordinates = []
+      toast.info(
+        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : "l'itinéraire"}`,
+      )
+    }
   }
 
   async saveGeometry() {
@@ -362,6 +372,18 @@ export class DemonstrationTab implements OnInit {
       ;(this.tempGeometryLayer as L.Polyline).setLatLngs(latLngs)
     } else {
       this.tempGeometryLayer = L.polyline(latLngs, { color: 'grey' }).addTo(this.map)
+    }
+  }
+
+  closeCreateCourseModal() {
+    this.isCreateCourseModalOpen = false
+  }
+
+  async onCourseCreated() {
+    this.isCreateCourseModalOpen = false
+    await this.loadDemonstration()
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses)
     }
   }
 }

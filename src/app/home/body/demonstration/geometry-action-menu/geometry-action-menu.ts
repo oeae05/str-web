@@ -17,17 +17,29 @@ export class GeometryActionMenu {
   @Output() actionSelected = new EventEmitter<GeometryAction>()
 
   showMenu = false
+  private closeTimeout?: number
 
   onActionClick(action: GeometryAction) {
     this.actionSelected.emit(action)
     this.showMenu = false
+    if (this.closeTimeout) {
+      clearTimeout(this.closeTimeout)
+      this.closeTimeout = undefined
+    }
   }
 
   onMouseEnter() {
+    if (this.closeTimeout) {
+      clearTimeout(this.closeTimeout)
+      this.closeTimeout = undefined
+    }
     this.showMenu = true
   }
 
   onMouseLeave() {
-    this.showMenu = false
+    this.closeTimeout = window.setTimeout(() => {
+      this.showMenu = false
+      this.closeTimeout = undefined
+    }, 200)
   }
 }

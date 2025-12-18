@@ -107,3 +107,11 @@
 <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()">
 </app-timeline>
 }
+
+@if (isCreateCourseModalOpen && demonstration) {
+<app-create-course-modal
+  [eventId]="demonstration.id"
+  (closed)="closeCreateCourseModal()"
+  (courseCreated)="onCourseCreated()">
+</app-create-course-modal>
+}

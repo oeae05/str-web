@@ -11,7 +11,8 @@
       "@services/*": ["src/app/services/*"],
       "@interfaces/*": ["src/app/interfaces/*"],
       "@data/*": ["src/app/Data/*"],
-      "@pages/*": ["src/app/pages/*"]
+      "@pages/*": ["src/app/pages/*"],
+      "@utils/*": ["src/app/utils/*"]
     },
     "strict": true,
     "noImplicitOverride": true,
