@@ -24,9 +24,25 @@
     (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
   <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration"
     (closed)="addEquipment()"></app-place-equipment-modal>
-  <div class="map-container">
-    <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
-  </div>
+
+  @if (isTimelineModalOpen) {
+    <div class="duo-display-container">
+      <div class="map-container">
+        <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
+      </div>
+      <div class="timeline-container">
+        <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()">
+        </app-timeline>
+      </div>
+    </div>
+  } @else {
+    <div class="full-map-container">
+      <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
+    </div>
+  }
+
+
+
 </div>
 
 @if (isModalOpen) {
@@ -48,7 +64,3 @@
 </div>
 }
 
-@if (isTimelineModalOpen) {
-<app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()">
-</app-timeline>
-}

@@ -195,7 +195,7 @@ export class DemonstrationTab implements OnInit {
   }
 
   openTimelineModal() {
-    this.isTimelineModalOpen = true
+    this.isTimelineModalOpen = !this.isTimelineModalOpen
   }
 
   closeTimelineModal() {

@@ -57,7 +57,8 @@ export class Authentication implements OnInit {
           }
         })
       }
-    } else {
+    }
+    else {
       toast.error('Veuillez entrer un mot de passe de plus de 8 caractères.')
     }
   }

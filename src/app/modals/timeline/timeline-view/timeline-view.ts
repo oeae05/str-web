@@ -31,6 +31,7 @@ export class TimelineView implements OnInit {
     teams: [],
     interestPoints: [],
     status: 'EN_ATTENTE',
+    warningPoints: [],
   }
 
   readonly DotIcon = Dot

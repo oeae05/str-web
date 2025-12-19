@@ -87,12 +87,7 @@ export class MapService {
       this.equipmentLayer.addTo(this.map)
     }
 
-    const currentPois = this.pois()
-    if (currentPois && currentPois.length) {
-      this.addPOIMarkers(currentPois)
-    } else {
-      this.map.invalidateSize()
-    }
+    this.map.invalidateSize()
   }
 
   getMap() {
