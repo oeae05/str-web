@@ -288,5 +288,3 @@ Voir le fichier [INSTALL.md](INSTALL.md) pour plus de détails.
 - **UI Components** : Lucide Icons
 - **Styling** : SCSS
 - **Backend** : Typescript
-
-
