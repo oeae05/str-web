@@ -38,7 +38,6 @@ export class CreateCourseModal implements OnInit, OnDestroy {
   highSpeed = 0
   route: ICoordinates[] = []
 
-  // UI state
   isRecordingRoute = false
   private map: L.Map | null = null
   private routeMarkers: L.Marker[] = []

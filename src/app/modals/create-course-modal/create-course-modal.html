@@ -1,11 +1,13 @@
 <div class="course-modal-content scale-in-left" cdkDrag>
+  @if (!isRecordingRoute) {
   <div class="modal-header" cdkDragHandle>
     <h2>Créer une nouvelle course</h2>
     <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
   </div>
+  }
 
   <div class="modal-body">
-    <!-- Nom de la course -->
+    @if (!isRecordingRoute){
     <div class="form-group">
       <label for="course-name">Nom de la course *</label>
       <input
@@ -16,6 +18,22 @@
         placeholder="Ex: Marathon 10km"
       />
     </div>
+    }
+    <!-- Couleur -->
+    @if (!isRecordingRoute){
+      <div class="form-group">
+        <label for="course-color">Couleur *</label>
+        <div class="color-input-wrapper">
+          <input
+            id="course-color"
+            type="color"
+            class="color-input"
+            [(ngModel)]="color"
+          />
+          <span class="color-value">{{ color }}</span>
+        </div>
+      </div>
+    }
 
     <!-- Parcours -->
     <div class="form-group">
@@ -48,6 +66,7 @@
     </div>
 
     <!-- Dates -->
+    @if (!isRecordingRoute){
     <div class="form-row">
       <div class="form-group">
         <label for="start-date">Date de début *</label>
@@ -69,23 +88,11 @@
         />
       </div>
     </div>
-
-    <!-- Couleur -->
-    <div class="form-group">
-      <label for="course-color">Couleur *</label>
-      <div class="color-input-wrapper">
-        <input
-          id="course-color"
-          type="color"
-          class="color-input"
-          [(ngModel)]="color"
-        />
-        <span class="color-value">{{ color }}</span>
-      </div>
-    </div>
+    }
 
     <!-- Vitesses -->
-    <div class="form-row">
+    @if (!isRecordingRoute){
+    <div class="form-row" >
       <div class="form-group">
         <label for="min-speed">Vitesse minimale (km/h) *</label>
         <input
@@ -112,18 +119,21 @@
         />
       </div>
     </div>
+    }
 
-    <!-- Distance calculée (lecture seule) -->
+    @if (!isRecordingRoute){
     <div class="form-group">
       <label>Distance calculée</label>
       <div class="calculated-distance">
         {{ calculatedDistance.toFixed(2) }} km
       </div>
     </div>
+    }
   </div>
 
   <!-- Actions -->
-  <div class="modal-footer">
+  @if (!isRecordingRoute){
+  <div class="modal-footer" >
     <button class="btn-secondary" (click)="closeModal()">
       Annuler
     </button>
@@ -132,4 +142,5 @@
       Créer la course
     </button>
   </div>
+  }
 </div>
