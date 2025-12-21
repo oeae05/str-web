@@ -164,7 +164,7 @@ export class TeamManagement implements OnInit, OnChanges {
       return
     }
     if (this.selectedMembers.length === 0) {
-      toast.error('Veuillez renseigner au moins un membre.')
+      toast.error('Veuillez renseigner au moins un employé.')
       return
     }
     if (this.selectedEventId === 0) {
