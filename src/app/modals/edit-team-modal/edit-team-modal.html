@@ -6,7 +6,7 @@
       <input required type="text" [(ngModel)]="newTeamName" name="team-name" placeholder="Nom de l'équipe" />
     </div>
     <div class="input-field">
-      <label for="team-member">Membres</label>
+      <label for="team-member">Employés</label>
       <div class="member-select">
         <div
           class="dropdown"
@@ -19,7 +19,7 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
         >
             <span class="dropdown-label">
-              {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des membres' }}
+              {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des employés' }}
             </span>
           @if (dropdownOpen){
             <span class="arrow">▼</span>
