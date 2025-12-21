@@ -30,6 +30,7 @@ import { NgIf } from '@angular/common'
 import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -113,6 +114,19 @@ export class DemonstrationTab implements OnInit {
 
   onSearch(query: string) {
     this.searchQuery = query
+  }
+
+  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+    if (!this.demonstration) return
+
+    if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
+    } else {
+      const filteredEquipments = this.demonstration.equipmentPlacements.filter(placement =>
+        selectedEquipmentIds.includes(placement.equipmentId),
+      )
+      this.addEquipmentsToMap(filteredEquipments)
+    }
   }
 
   private addPOIsToMap(pois: IPointOfInterest[]) {

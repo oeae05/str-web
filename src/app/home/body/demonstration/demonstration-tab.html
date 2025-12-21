@@ -19,7 +19,8 @@
     </div>
   </div>
   <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()"
-    (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
+    (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"
+    (equipmentFilterChanged)="onEquipmentFilterChanged($event)"></app-demonstration-drawer>
   <app-add-geometrie-drawer *ngIf="displayAddGeometrieModal"
     (closeAddGeometrie)="addGeometrie()"></app-add-geometrie-drawer>
   <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration"
