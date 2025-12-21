@@ -51,7 +51,12 @@ app-gantt-view {
   flex-shrink: 0;
   transition: background 0.15s;
 
-  &:hover { background: #dc2626; }
+  &:hover {
+    background: #dc2626;
+  }
 
-  lucide-icon { width: 14px; height: 14px; }
+  lucide-icon {
+    width: 14px;
+    height: 14px;
+  }
 }

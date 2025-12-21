@@ -38,29 +38,27 @@
                   </div>
                   <div class="popup-row">
                     <span class="popup-label">Pose:</span>
-                    <span class="popup-value">{{ item.placement.dropOffDate | date:'dd/MM HH:mm' }}</span>
+                    <span class="popup-value">{{
+                      item.placement.dropOffDate | date: 'dd/MM HH:mm'
+                    }}</span>
                   </div>
                   <div class="popup-row">
                     <span class="popup-label">Retrait:</span>
-                    <span class="popup-value">{{ item.placement.removalDate | date:'dd/MM HH:mm' }}</span>
+                    <span class="popup-value">{{
+                      item.placement.removalDate | date: 'dd/MM HH:mm'
+                    }}</span>
                   </div>
                 </div>
               </div>
 
               <!-- Point de pose (vert) -->
-              <div
-                class="timeline-point drop-off"
-                [style.left.%]="item.dropOffPosition"
-              >
-                <span class="point-label">{{ item.placement.dropOffDate | date:'HH:mm' }}</span>
+              <div class="timeline-point drop-off" [style.left.%]="item.dropOffPosition">
+                <span class="point-label">{{ item.placement.dropOffDate | date: 'HH:mm' }}</span>
               </div>
 
               <!-- Point de retrait (rouge) -->
-              <div
-                class="timeline-point removal"
-                [style.left.%]="item.removalPosition"
-              >
-                <span class="point-label">{{ item.placement.removalDate | date:'HH:mm' }}</span>
+              <div class="timeline-point removal" [style.left.%]="item.removalPosition">
+                <span class="point-label">{{ item.placement.removalDate | date: 'HH:mm' }}</span>
               </div>
             </div>
           </div>
@@ -68,8 +66,6 @@
       </div>
     </div>
   } @else {
-    <div class="empty-state">
-      Aucun équipement à afficher
-    </div>
+    <div class="empty-state">Aucun équipement à afficher</div>
   }
 </div>

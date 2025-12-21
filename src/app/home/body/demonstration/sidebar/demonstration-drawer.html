@@ -18,8 +18,6 @@
     </div>
   </div>
 
-
-
   <div class="filters-section">
     <div class="filters-header">
       <h2>Filtres</h2>
@@ -43,9 +41,13 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
         >
           <span class="dropdown-label">
-            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+            {{
+              selectedEquipments.length > 0
+                ? selectedEquipments.length + ' sélectionnés'
+                : 'Choisir des équipements'
+            }}
           </span>
-          @if (dropdownOpen){
+          @if (dropdownOpen) {
             <span class="arrow">▼</span>
           } @else {
             <span class="arrow">►</span>

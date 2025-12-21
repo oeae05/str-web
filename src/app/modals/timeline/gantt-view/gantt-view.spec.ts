@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http'
-import { provideHttpClientTesting } from '@angular/common/http/testing'
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { GanttView } from './gantt-view';
 
 describe('GanttView', () => {
@@ -11,8 +11,7 @@ describe('GanttView', () => {
     await TestBed.configureTestingModule({
       imports: [GanttView],
       providers: [provideHttpClient(), provideHttpClientTesting()],
-    })
-    .compileComponents();
+    }).compileComponents();
 
     fixture = TestBed.createComponent(GanttView);
     component = fixture.componentInstance;

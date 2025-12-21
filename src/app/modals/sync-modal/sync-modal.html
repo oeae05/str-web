@@ -8,17 +8,12 @@
     <div class="modal-content">
       <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
       @if (qrCodeUrl) {
-        <img
-          [src]="qrCodeUrl"
-          alt="QR Code"
-          width="300"
-        />
+        <img [src]="qrCodeUrl" alt="QR Code" width="300" />
       } @else {
         <ng-template #loading>
           <p>Génération du QR Code...</p>
         </ng-template>
       }
-
 
       <button class="btn" (click)="closeModal()">
         <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>

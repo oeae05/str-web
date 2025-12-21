@@ -1,4 +1,8 @@
-:host { display: block; width: 100%; height: 100%; }
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 
 .gantt-container {
   overflow: auto;
@@ -7,7 +11,9 @@
   background: #1a1d23;
 }
 
-.gantt-content { min-width: 100%; }
+.gantt-content {
+  min-width: 100%;
+}
 
 // Header
 .timeline-header {
@@ -39,12 +45,16 @@
 
 // Equipment rows
 .equipment-list {
-  .equipment-row:not(:last-child) { border-bottom: 1px solid #2a2d33; }
+  .equipment-row:not(:last-child) {
+    border-bottom: 1px solid #2a2d33;
+  }
 }
 
 .equipment-row {
   display: flex;
-  &:hover { background: #22252b; }
+  &:hover {
+    background: #22252b;
+  }
 }
 
 .timeline-area {
@@ -74,7 +84,10 @@
   &:hover {
     background: #5a6578;
     z-index: 10;
-    .line-popup { opacity: 1; visibility: visible; }
+    .line-popup {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
   .line-popup {
@@ -89,7 +102,9 @@
     min-width: 140px;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.15s, visibility 0.15s;
+    transition:
+      opacity 0.15s,
+      visibility 0.15s;
     z-index: 100;
 
     .popup-title {
@@ -108,8 +123,13 @@
       margin-bottom: 2px;
     }
 
-    .popup-label { color: #a0aec0; }
-    .popup-value { color: #e2e8f0; font-weight: 500; }
+    .popup-label {
+      color: #a0aec0;
+    }
+    .popup-value {
+      color: #e2e8f0;
+      font-weight: 500;
+    }
   }
 }
 
@@ -126,11 +146,20 @@
 
   &:hover {
     transform: translate(-50%, -50%) scale(1.2);
-    .point-label { opacity: 1; visibility: visible; }
+    .point-label {
+      opacity: 1;
+      visibility: visible;
+    }
   }
 
-  &.drop-off { background: #48bb78; border: 2px solid #38a169; }
-  &.removal { background: #fc8181; border: 2px solid #f56565; }
+  &.drop-off {
+    background: #48bb78;
+    border: 2px solid #38a169;
+  }
+  &.removal {
+    background: #fc8181;
+    border: 2px solid #f56565;
+  }
 
   .point-label {
     position: absolute;

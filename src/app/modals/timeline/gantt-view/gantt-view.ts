@@ -36,7 +36,7 @@ export class GanttView implements OnInit {
   }
 
   ngOnInit() {
-    this.apiService.get<IEquipment[]>('equipments').subscribe(res => {
+    this.apiService.get<IEquipment[]>('equipments').subscribe((res) => {
       if (res.success && res.data) {
         this.equipmentsList = res.data;
       }
@@ -49,13 +49,13 @@ export class GanttView implements OnInit {
       return { start: new Date(), end: new Date(), duration: 0 };
     }
 
-    const dates = event.equipmentPlacements.flatMap(p => [
+    const dates = event.equipmentPlacements.flatMap((p) => [
       new Date(p.dropOffDate),
-      new Date(p.removalDate)
+      new Date(p.removalDate),
     ]);
 
-    const start = new Date(Math.min(...dates.map(d => d.getTime())));
-    const end = new Date(Math.max(...dates.map(d => d.getTime())));
+    const start = new Date(Math.min(...dates.map((d) => d.getTime())));
+    const end = new Date(Math.max(...dates.map((d) => d.getTime())));
 
     // Ajouter une marge de 5%
     const duration = end.getTime() - start.getTime();
@@ -94,7 +94,7 @@ export class GanttView implements OnInit {
       markers.push({
         date: new Date(current),
         label: this.formatMarkerLabel(current, intervalHours),
-        position
+        position,
       });
       current.setHours(current.getHours() + intervalHours);
     }
@@ -109,7 +109,7 @@ export class GanttView implements OnInit {
     const { start, duration } = this.timeRange();
     if (duration === 0) return [];
 
-    return event.equipmentPlacements.map(placement => {
+    return event.equipmentPlacements.map((placement) => {
       const dropOff = new Date(placement.dropOffDate);
       const removal = new Date(placement.removalDate);
 
@@ -120,7 +120,7 @@ export class GanttView implements OnInit {
         placement,
         dropOffPosition,
         removalPosition,
-        lineWidth: removalPosition - dropOffPosition
+        lineWidth: removalPosition - dropOffPosition,
       };
     });
   });
@@ -141,7 +141,7 @@ export class GanttView implements OnInit {
   }
 
   getEquipmentName(equipmentId: number): string {
-    const equipment = this.equipmentsList.find(e => e.id === equipmentId);
+    const equipment = this.equipmentsList.find((e) => e.id === equipmentId);
     return equipment?.name ?? `Équipement #${equipmentId}`;
   }
 }
