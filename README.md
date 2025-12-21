@@ -1,3 +1,5 @@
+[![pipeline status](https://git.unistra.fr/nidhoggr-25/str-web/badges/prod/pipeline.svg)](https://git.unistra.fr/nidhoggr-25/str-web/-/commits/prod) [![coverage report](https://git.unistra.fr/nidhoggr-25/str-web/badges/release/coverage.svg)](https://git.unistra.fr/nidhoggr-25/str-web/-/commits/release)
+
 # STR-Web
 
 **STR-Web** (StrasTaRoute Web) est une application web de gestion et de planification de manifestations routières. Elle permet aux organisateurs de créer, gérer et suivre des événements avec des fonctionnalités avancées de cartographie, de gestion d'équipements de sécurité et de coordination d'équipes.
