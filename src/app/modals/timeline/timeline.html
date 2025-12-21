@@ -1,19 +1,5 @@
 <div class="timeline-display">
-    <h2>Timeline de</h2>
-    <div class="choose-view-buttons">
-      <button class="btn" (click)="doChangeModalView()">
-        @if (!changeModalView) {
-        Afficher la vue Gantt
-        } @else {
-        Afficher la vue Timeline
-        }
-      </button>
-    </div>
-    @if (!changeModalView) {
-    <app-timeline-view [event]="event"></app-timeline-view>
-    } @else {
     <app-gantt-view [event]="event"></app-gantt-view>
-    }
     <button class="btn" (click)="closeTimelineModal()">
       <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
       Fermer
