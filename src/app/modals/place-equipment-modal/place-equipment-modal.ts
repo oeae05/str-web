@@ -43,7 +43,7 @@ export class PlaceEquipmentModal implements OnInit {
 
   readonly CheckIcon = Check
   isModalOpen = false
-  protected selectedPOIId = ''
+  protected selectedPOIId = '-1'
   dropdownOpen = false
   selectedEquipments: Record<number, number> = {}
   EventPois: IPointOfInterest[] = []
@@ -59,7 +59,7 @@ export class PlaceEquipmentModal implements OnInit {
     latitude: 0,
     longitude: 0,
   }];
-  isRecordingPoint = false;
+  isRecordingPoint = true;
   private map: L.Map | null = null
 
   async ngOnInit() {
