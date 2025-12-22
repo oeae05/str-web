@@ -43,7 +43,7 @@ export class PlaceEquipmentModal implements OnInit {
 
   readonly CheckIcon = Check
   isModalOpen = false
-  protected selectedPOIId = ''
+  protected selectedPOIId = '-1'
   dropdownOpen = false
   selectedEquipments: Record<number, number> = {}
   EventPois: IPointOfInterest[] = []
@@ -76,9 +76,6 @@ export class PlaceEquipmentModal implements OnInit {
   async loadEventPois() {
     if (this.event?.interestPoints && this.event.interestPoints.length > 0) {
       this.EventPois = this.event.interestPoints
-      if (this.EventPois.length > 0) {
-        this.selectedPOIId = String(this.EventPois[0].id)
-      }
     }
   }
 
