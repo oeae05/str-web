@@ -21,15 +21,25 @@
   <div class="filters-section">
     <div class="filters-header">
       <h2>Filtres</h2>
-      <button class="btn-accent">
+      <button class="btn-accent" (click)="resetFilters()">
         <lucide-icon [img]="RefreshIcon" class="RefreshIcon"></lucide-icon>
         Réinitialiser
       </button>
     </div>
 
     <div>
-      <h3>Équipements</h3>
-      <div class="filter-option equipments">
+      <div class="filter-title-row">
+        <h3>Équipements</h3>
+        <label class="toggle-switch">
+          <input
+            type="checkbox"
+            [checked]="filterEnabled"
+            (change)="toggleFilterEnabled()"
+          />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="filter-option equipments" [class.disabled]="!filterEnabled">
         <div
           class="dropdown"
           tabindex="0"

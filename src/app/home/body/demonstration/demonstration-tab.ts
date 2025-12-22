@@ -115,6 +115,19 @@ export class DemonstrationTab implements OnInit {
     this.searchQuery = query;
   }
 
+  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+    if (!this.demonstration) return
+
+    if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
+    } else {
+      const filteredEquipments = this.demonstration.equipmentPlacements.filter(placement =>
+        selectedEquipmentIds.includes(placement.equipmentId),
+      )
+      this.addEquipmentsToMap(filteredEquipments)
+    }
+  }
+
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
       this.mapService.addPOIMarkers(pois);

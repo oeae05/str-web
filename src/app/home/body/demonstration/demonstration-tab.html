@@ -52,6 +52,7 @@
     [ListOfEquipments]="safetyEquipments()"
     (showModal)="displayModal($event)"
     (searchQueryChanged)="onSearch($event)"
+    (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
   ></app-demonstration-drawer>
   <app-add-geometrie-drawer
     *ngIf="displayAddGeometrieModal"

@@ -24,14 +24,16 @@ export class DemonstrationDrawer {
   readonly SearchIcon = Search;
   readonly RefreshIcon = RefreshCw;
 
-  showEquipmentModal = false;
-  dropdownOpen = false;
-  selectedEquipments: number[] = [];
-  searchQuery = '';
+  showEquipmentModal = false
+  dropdownOpen = false
+  selectedEquipments: number[] = []
+  searchQuery = ''
+  filterEnabled = false
 
   @Input() ListOfEquipments: IEquipment[] = [];
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
+  @Output() equipmentFilterChanged = new EventEmitter<number[]>()
 
   readonly CirclePlus = CirclePlus;
 
@@ -49,7 +51,31 @@ export class DemonstrationDrawer {
     if (this.selectedEquipments.includes(id)) {
       this.selectedEquipments = this.selectedEquipments.filter((e) => e !== id);
     } else {
-      this.selectedEquipments.push(id);
+      this.selectedEquipments = [...this.selectedEquipments, id]
+    }
+    this.emitFilterChange()
+  }
+
+  toggleFilterEnabled() {
+    this.filterEnabled = !this.filterEnabled
+    if (!this.filterEnabled) {
+      this.dropdownOpen = false
+    }
+    this.emitFilterChange()
+  }
+
+  resetFilters() {
+    this.selectedEquipments = []
+    this.filterEnabled = false
+    this.dropdownOpen = false
+    this.emitFilterChange()
+  }
+
+  private emitFilterChange() {
+    if (this.filterEnabled && this.selectedEquipments.length > 0) {
+      this.equipmentFilterChanged.emit(this.selectedEquipments)
+    } else {
+      this.equipmentFilterChanged.emit([])
     }
   }
 
