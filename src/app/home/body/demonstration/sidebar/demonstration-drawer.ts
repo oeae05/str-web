@@ -24,16 +24,16 @@ export class DemonstrationDrawer {
   readonly SearchIcon = Search;
   readonly RefreshIcon = RefreshCw;
 
-  showEquipmentModal = false
-  dropdownOpen = false
-  selectedEquipments: number[] = []
-  searchQuery = ''
-  filterEnabled = false
+  showEquipmentModal = false;
+  dropdownOpen = false;
+  selectedEquipments: number[] = [];
+  searchQuery = '';
+  filterEnabled = false;
 
   @Input() ListOfEquipments: IEquipment[] = [];
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
-  @Output() equipmentFilterChanged = new EventEmitter<number[]>()
+  @Output() equipmentFilterChanged = new EventEmitter<number[]>();
 
   readonly CirclePlus = CirclePlus;
 
@@ -51,31 +51,31 @@ export class DemonstrationDrawer {
     if (this.selectedEquipments.includes(id)) {
       this.selectedEquipments = this.selectedEquipments.filter((e) => e !== id);
     } else {
-      this.selectedEquipments = [...this.selectedEquipments, id]
+      this.selectedEquipments = [...this.selectedEquipments, id];
     }
-    this.emitFilterChange()
+    this.emitFilterChange();
   }
 
   toggleFilterEnabled() {
-    this.filterEnabled = !this.filterEnabled
+    this.filterEnabled = !this.filterEnabled;
     if (!this.filterEnabled) {
-      this.dropdownOpen = false
+      this.dropdownOpen = false;
     }
-    this.emitFilterChange()
+    this.emitFilterChange();
   }
 
   resetFilters() {
-    this.selectedEquipments = []
-    this.filterEnabled = false
-    this.dropdownOpen = false
-    this.emitFilterChange()
+    this.selectedEquipments = [];
+    this.filterEnabled = false;
+    this.dropdownOpen = false;
+    this.emitFilterChange();
   }
 
   private emitFilterChange() {
     if (this.filterEnabled && this.selectedEquipments.length > 0) {
-      this.equipmentFilterChanged.emit(this.selectedEquipments)
+      this.equipmentFilterChanged.emit(this.selectedEquipments);
     } else {
-      this.equipmentFilterChanged.emit([])
+      this.equipmentFilterChanged.emit([]);
     }
   }
 

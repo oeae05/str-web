@@ -116,15 +116,15 @@ export class DemonstrationTab implements OnInit {
   }
 
   onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
-    if (!this.demonstration) return
+    if (!this.demonstration) return;
 
     if (selectedEquipmentIds.length === 0) {
-      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     } else {
-      const filteredEquipments = this.demonstration.equipmentPlacements.filter(placement =>
+      const filteredEquipments = this.demonstration.equipmentPlacements.filter((placement) =>
         selectedEquipmentIds.includes(placement.equipmentId),
-      )
-      this.addEquipmentsToMap(filteredEquipments)
+      );
+      this.addEquipmentsToMap(filteredEquipments);
     }
   }
 
