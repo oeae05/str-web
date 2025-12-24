@@ -2,7 +2,7 @@
   @if (team !== null) {
     <h2>Détails de l'équipe : {{ team.name }}</h2>
 
-    <h3>Membres de l'équipe</h3>
+    <h3>Employés de l'équipe</h3>
     <ul>
       @for (member of team.members; track member.id) {
         <li>{{ member.firstName }} {{ member.lastName }}</li>

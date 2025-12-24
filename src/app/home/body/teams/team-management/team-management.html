@@ -15,7 +15,7 @@
       />
     </div>
     <div class="input-field">
-      <label for="team-member">Membres</label>
+      <label for="team-member">Employés</label>
       <div class="member-select">
         <div
           class="dropdown"
@@ -31,7 +31,7 @@
             {{
               selectedMembers.length > 0
                 ? selectedMembers.length + ' sélectionnés'
-                : 'Choisir des membres'
+                : 'Choisir des employés'
             }}
           </span>
           @if (memberDropdownOpen) {
@@ -154,9 +154,9 @@
                   <lucide-icon class="folder-icon" [name]="MemberIcon" size="20"></lucide-icon>
                   <p>
                     @if (team.members.length === 1) {
-                      {{ team.members.length }} membre
+                      {{ team.members.length }} employé
                     } @else {
-                      {{ team.members.length }} membres
+                      {{ team.members.length }} employés
                     }
                   </p>
                 </div>

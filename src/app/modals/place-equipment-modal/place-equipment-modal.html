@@ -1,10 +1,10 @@
 <div class="equipment-content scale-in-left" cdkDrag>
   <div class="modal-header" cdkDragHandle>
-    <h2>Ajouter des éléments de sécurité</h2>
+    <h2>Ajouter des équipements de sécurité</h2>
     <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
   </div>
 
-  <h3>Point d'intérêt :</h3>
+  <h3>Point d'intérêt associé :</h3>
   <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
     <option class="poi-item" [value]="-1">-- Aucun Point d'intérêt sélectionné --</option>
     @for (poi of EventPois; track poi.id) {
@@ -12,13 +12,13 @@
     }
   </select>
 
-  <h3>Date de pose</h3>
+  <h3>Date de pose :</h3>
   <input type="datetime-local" class="date-input" [(ngModel)]="selectedDropOffDate" />
 
-  <h3>Date de retrait</h3>
+  <h3>Date de retrait :</h3>
   <input type="datetime-local" class="date-input" [(ngModel)]="selectedRemoveDate" />
 
-  <h3>Emplacement de l'équipement</h3>
+  <h3>Emplacement :</h3>
   <div class="placement-coordinates">
     <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
     <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
@@ -27,7 +27,7 @@
     <button (click)="placerPoint()">Placer</button>
   </div>
 
-  <h3>Equipements :</h3>
+  <h3>Type :</h3>
   <div class="filter-option equipments">
     <div
       class="dropdown"

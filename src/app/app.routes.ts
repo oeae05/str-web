@@ -21,16 +21,16 @@ export const routes: Routes = [
     canActivateChild: [AuthGuard],
     children: [
       { path: '', redirectTo: 'demonstration', pathMatch: 'full' },
-      { path: 'demonstration', component: AllDemonstration, title: 'Manifestation - StrasTaRoute' },
+      { path: 'demonstration', component: AllDemonstration, title: 'Évènement - StrasTaRoute' },
       {
         path: 'demonstration/:id',
         component: DemonstrationTab,
-        title: 'Détail d une manifestation - StrasTaRoute',
+        title: 'Détail d un évenement - StrasTaRoute',
         children: [
           {
             path: 'equipment',
             component: PlaceEquipmentModal,
-            title: 'Manifestation - StrasTaRoute',
+            title: 'Évènement - StrasTaRoute',
           },
         ],
       },
