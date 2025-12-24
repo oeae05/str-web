@@ -28,7 +28,11 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown('member')"
         >
           <span class="dropdown-label">
-            {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des employés' }}
+            {{
+              selectedMembers.length > 0
+                ? selectedMembers.length + ' sélectionnés'
+                : 'Choisir des employés'
+            }}
           </span>
           @if (memberDropdownOpen) {
             <span class="arrow">▼</span>
@@ -145,18 +149,17 @@
                 <p>{{ team.name }}</p>
               </div>
 
-            <div class="team-indicators">
-
-              <div class="team-members">
-                <lucide-icon class="folder-icon" [name]="MemberIcon" size="20" ></lucide-icon>
-                <p>
-                  @if (team.members.length === 1) {
-                    {{ team.members.length }} employé
-                  } @else {
-                    {{ team.members.length }} employés
-                  }
-                </p>
-              </div>
+              <div class="team-indicators">
+                <div class="team-members">
+                  <lucide-icon class="folder-icon" [name]="MemberIcon" size="20"></lucide-icon>
+                  <p>
+                    @if (team.members.length === 1) {
+                      {{ team.members.length }} employé
+                    } @else {
+                      {{ team.members.length }} employés
+                    }
+                  </p>
+                </div>
 
                 <div class="team-project">
                   <lucide-icon class="folder-icon" [name]="FolderIcon" size="20"></lucide-icon>

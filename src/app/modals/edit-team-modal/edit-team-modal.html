@@ -24,10 +24,14 @@
           (keydown.enter)="toggleDropdown()"
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
         >
-            <span class="dropdown-label">
-              {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des employés' }}
-            </span>
-          @if (dropdownOpen){
+          <span class="dropdown-label">
+            {{
+              selectedMembers.length > 0
+                ? selectedMembers.length + ' sélectionnés'
+                : 'Choisir des employés'
+            }}
+          </span>
+          @if (dropdownOpen) {
             <span class="arrow">▼</span>
           } @else {
             <span class="arrow">►</span>

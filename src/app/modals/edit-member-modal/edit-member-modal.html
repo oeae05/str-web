@@ -3,11 +3,23 @@
     <h3>Editer le profil : {{ member.firstName }} {{ member.lastName }}</h3>
     <div class="input-field">
       <label for="member-firstname">Prénom</label>
-      <input required type="text" [(ngModel)]="newFirstname" name="member-firstname" placeholder="Prénom de l'employé" />
+      <input
+        required
+        type="text"
+        [(ngModel)]="newFirstname"
+        name="member-firstname"
+        placeholder="Prénom de l'employé"
+      />
     </div>
     <div class="input-field">
       <label for="member-lastname">Nom de famille</label>
-      <input required type="text" [(ngModel)]="newLastname" name="member-lastname" placeholder="Nom de famille de l'employé" />
+      <input
+        required
+        type="text"
+        [(ngModel)]="newLastname"
+        name="member-lastname"
+        placeholder="Nom de famille de l'employé"
+      />
     </div>
 
     <div class="form-btn">

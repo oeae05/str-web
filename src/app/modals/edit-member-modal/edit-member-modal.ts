@@ -51,11 +51,11 @@ export class EditMemberModal implements OnInit {
 
     this.api.patch(`members/${this.member.id}`, payload).subscribe({
       next: () => {
-        toast.success('Employé modifié avec succès')
-        this.closed.emit(true)
+        toast.success('Employé modifié avec succès');
+        this.closed.emit(true);
       },
       error: () => {
-        toast.error(`Erreur lors de la modification de l'employé`)
+        toast.error(`Erreur lors de la modification de l'employé`);
       },
     });
   }

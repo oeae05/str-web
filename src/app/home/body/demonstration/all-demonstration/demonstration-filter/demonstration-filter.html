@@ -9,11 +9,11 @@
     </button>
   </div>
 
-<form [formGroup]="filterForm" (ngSubmit)="applyFilter()" id="filterForm">
-  <div class="first">
-    <label for="name">Nom :</label>
-    <input type="text" id="name" formControlName="name" placeholder="Nom de l'évènement">
-  </div>
+  <form [formGroup]="filterForm" (ngSubmit)="applyFilter()" id="filterForm">
+    <div class="first">
+      <label for="name">Nom :</label>
+      <input type="text" id="name" formControlName="name" placeholder="Nom de l'évènement" />
+    </div>
 
     <h3>Filtrer par période</h3>
 
