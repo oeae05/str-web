@@ -53,10 +53,7 @@ export class EditTeamModal implements OnInit {
 
     const editedTeam = {
       name: this.newTeamName,
-      memberIds:
-        this.selectedMembers.length > 0
-          ? this.selectedMembers
-          : this.team.members.map((member) => member.id),
+      memberIds: this.selectedMembers,
     };
 
     const payload = {
@@ -86,7 +83,7 @@ export class EditTeamModal implements OnInit {
     if (this.selectedMembers.includes(id)) {
       this.selectedMembers = this.selectedMembers.filter((e) => e !== id);
     } else {
-      this.selectedMembers.push(id);
+      this.selectedMembers = [...this.selectedMembers, id];
     }
   }
 }
