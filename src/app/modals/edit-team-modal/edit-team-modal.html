@@ -1,9 +1,15 @@
 <div class="modal-overlay">
   <div class="edit-team-modal">
-    <h3>Editer l'équipe : {{team?.name}}</h3>
+    <h3>Editer l'équipe : {{ team?.name }}</h3>
     <div class="input-field">
       <label for="team-name">Nom de l'équipe</label>
-      <input required type="text" [(ngModel)]="newTeamName" name="team-name" placeholder="Nom de l'équipe" />
+      <input
+        required
+        type="text"
+        [(ngModel)]="newTeamName"
+        name="team-name"
+        placeholder="Nom de l'équipe"
+      />
     </div>
     <div class="input-field">
       <label for="team-member">Employés</label>
@@ -48,11 +54,11 @@
     </div>
     <div class="form-btn">
       <button class="btn-cancel" (click)="cancelEditTeam()">
-        <lucide-icon [name]="XIcon" > </lucide-icon>
+        <lucide-icon [name]="XIcon"> </lucide-icon>
         Annuler
       </button>
       <button class="btn-add" (click)="editTeam()">
-        <lucide-icon [name]="PlusIcon" > </lucide-icon>
+        <lucide-icon [name]="PlusIcon"> </lucide-icon>
         Ajouter
       </button>
     </div>

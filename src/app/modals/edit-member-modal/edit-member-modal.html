@@ -1,6 +1,6 @@
 <div class="modal-overlay">
   <div class="edit-member-modal">
-    <h3>Editer le profil : {{member.firstName}} {{member.lastName}}</h3>
+    <h3>Editer le profil : {{ member.firstName }} {{ member.lastName }}</h3>
     <div class="input-field">
       <label for="member-firstname">Prénom</label>
       <input required type="text" [(ngModel)]="newFirstname" name="member-firstname" placeholder="Prénom de l'employé" />
@@ -12,11 +12,11 @@
 
     <div class="form-btn">
       <button class="btn-cancel" (click)="cancelEditTeam()">
-        <lucide-icon [name]="XIcon" > </lucide-icon>
+        <lucide-icon [name]="XIcon"> </lucide-icon>
         Annuler
       </button>
       <button class="btn-add" (click)="editTeam()">
-        <lucide-icon [name]="PlusIcon" > </lucide-icon>
+        <lucide-icon [name]="PlusIcon"> </lucide-icon>
         Ajouter
       </button>
     </div>

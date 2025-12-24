@@ -20,8 +20,8 @@
 
   <h3>Emplacement :</h3>
   <div class="placement-coordinates">
-    <input type="number" class="latitude" [(ngModel)]="latitude" disabled/>
-    <input type="number" class="longitude" [(ngModel)]="longitude" disabled/>
+    <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
+    <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
   </div>
   <div class="placement-buttons">
     <button (click)="placerPoint()">Placer</button>
@@ -39,10 +39,10 @@
       (keydown.enter)="toggleDropdown()"
       (keydown.space)="$event.preventDefault(); toggleDropdown()"
     >
-          <span class="dropdown-label">
-            {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
-          </span>
-      @if (dropdownOpen){
+      <span class="dropdown-label">
+        {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
+      </span>
+      @if (dropdownOpen) {
         <span class="arrow">▼</span>
       } @else {
         <span class="arrow">►</span>
@@ -53,12 +53,16 @@
         @for (equipment of ListOfEquipments; track equipment) {
           <div class="dropdown-item">
             <div class="equipment-row">
-              <img class="equipment-icon" [src]="getIconUrl(equipment)" alt="{{ equipment.name }}" />
+              <img
+                class="equipment-icon"
+                [src]="getIconUrl(equipment)"
+                alt="{{ equipment.name }}"
+              />
               <span class="equipment-name">{{ equipment.name }}</span>
               <input
                 type="number"
                 class="equipment-qty"
-                name="qty-{{equipment.id}}"
+                name="qty-{{ equipment.id }}"
                 min="0"
                 [value]="selectedEquipments[equipment.id]"
                 (input)="setQuantity(equipment.id, $any($event.target).value)"
@@ -75,4 +79,3 @@
     Valider
   </button>
 </div>
-

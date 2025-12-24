@@ -5,9 +5,7 @@
     <h3>Employés de l'équipe</h3>
     <ul>
       @for (member of team.members; track member.id) {
-        <li>
-          {{ member.firstName }} {{ member.lastName }}
-        </li>
+        <li>{{ member.firstName }} {{ member.lastName }}</li>
       }
     </ul>
 
@@ -16,14 +14,10 @@
       <button class="btn-delete" (click)="deleteTeam()">Supprimer l'équipe</button>
     </div>
   } @else {
-    <p>Erreur de chargement des données de l'équipe </p>
+    <p>Erreur de chargement des données de l'équipe</p>
   }
-
 </div>
 
 @if (!editTeamModalClosed && team !== null) {
-  <app-edit-team-modal
-    [team]="team"
-    (closed)="closeEditTeamModal($event)"
-  ></app-edit-team-modal>
+  <app-edit-team-modal [team]="team" (closed)="closeEditTeamModal($event)"></app-edit-team-modal>
 }
