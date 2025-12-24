@@ -20,11 +20,15 @@
 
   <h3>Emplacement :</h3>
   <div class="placement-coordinates">
-    <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
-    <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
-  </div>
-  <div class="placement-buttons">
-    <button (click)="placerPoint()">Placer</button>
+    @if (latitude && longitude) {
+      <span class="valid-state">Coordonnés enregistrées ✅</span>
+      <div>
+        <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
+        <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
+      </div>
+    } @else {
+      <span class="error-state">Aucun coordonnée enregistrée ❌</span>
+    }
   </div>
 
   <h3>Type :</h3>

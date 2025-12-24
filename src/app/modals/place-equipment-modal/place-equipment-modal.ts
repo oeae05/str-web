@@ -61,7 +61,7 @@ export class PlaceEquipmentModal implements OnInit {
       longitude: 0,
     },
   ];
-  isRecordingPoint = false;
+  isRecordingPoint = true;
   private map: L.Map | null = null;
 
   async ngOnInit() {
