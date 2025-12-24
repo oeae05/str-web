@@ -54,6 +54,9 @@
     </div>
     <div class="app_name">
       <h1>StrasTaRoute</h1>
+      @if (currentEventTitle) {
+        <span class="event-title">/ {{ currentEventTitle }}</span>
+      }
     </div>
     <div>
       <app-home-nav-bar></app-home-nav-bar>
