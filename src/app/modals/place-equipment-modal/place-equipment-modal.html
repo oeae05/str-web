@@ -23,8 +23,8 @@
     @if (latitude && longitude) {
       <span class="valid-state">Coordonnés enregistrées ✅</span>
       <div>
-        <input type="number" class="latitude" [(ngModel)]="latitude" disabled/>
-        <input type="number" class="longitude" [(ngModel)]="longitude" disabled/>
+        <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
+        <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
       </div>
     } @else {
       <span class="error-state">Aucun coordonnée enregistrée ❌</span>
