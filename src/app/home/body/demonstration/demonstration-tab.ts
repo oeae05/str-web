@@ -33,6 +33,7 @@ import { NgIf, NgFor, DatePipe } from '@angular/common'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { CreateCourseModal } from '@app/modals/create-course-modal/create-course-modal'
+import { DeleteCourseModal } from '@app/modals/delete-course-modal/delete-course-modal'
 import { GeometryActionMenu, GeometryAction, GeometryType } from './geometry-action-menu/geometry-action-menu'
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons'
 import * as L from 'leaflet'
@@ -50,6 +51,7 @@ import { DemonstrationService } from '@services/Demonstration/demonstration'
     Timeline,
     PlaceEquipmentModal,
     CreateCourseModal,
+    DeleteCourseModal,
     GeometryActionMenu,
     GeometryActionButtons,
   ],
@@ -85,6 +87,7 @@ export class DemonstrationTab implements OnInit {
   loading = false
   isTimelineModalOpen = false
   isCreateCourseModalOpen = false
+  isDeleteCourseModalOpen = false
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null
@@ -267,7 +270,11 @@ export class DemonstrationTab implements OnInit {
         toast.info('Mode modification - Fonctionnalité à implémenter')
         break
       case 'delete':
-        toast.info('Mode suppression - Fonctionnalité à implémenter')
+        if (type === 'route') {
+          this.isDeleteCourseModalOpen = true
+        } else {
+          toast.info('Mode suppression pour zones - Fonctionnalité à implémenter')
+        }
         break
     }
   }
@@ -381,6 +388,17 @@ export class DemonstrationTab implements OnInit {
 
   async onCourseCreated() {
     this.isCreateCourseModalOpen = false
+    await this.loadDemonstration()
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses)
+    }
+  }
+
+  closeDeleteCourseModal() {
+    this.isDeleteCourseModalOpen = false
+  }
+
+  async onCourseDeleted(courseId: number) {
     await this.loadDemonstration()
     if (this.demonstration) {
       this.addCoursesToMap(this.demonstration.courses)

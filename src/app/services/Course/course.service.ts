@@ -33,4 +33,8 @@ export class CourseService {
 
     return this.apiService.post<ICourse>('courses/single', { body })
   }
+
+  deleteCourse(courseId: number): Observable<any> {
+    return this.apiService.delete(`courses/${courseId}`)
+  }
 }

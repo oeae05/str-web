@@ -1,0 +1,139 @@
+@use '../../../globalVariables' as *;
+@use 'sass:color';
+
+.delete-course-modal-content {
+  position: absolute;
+  top: 50px;
+  left: 50px;
+  background-color: $secondary-color;
+  color: $text-color-light;
+  border-radius: $border-radius-small;
+  box-shadow: $box-shadow;
+  z-index: 10000;
+  max-width: 500px;
+  width: auto;
+  min-width: 400px;
+  max-height: 85vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  font-family: $font-family;
+
+  h2[cdkDragHandle] {
+    cursor: move;
+  }
+
+  h2.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 0 $small-spacing 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: $text-color-light;
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: $text-color-light;
+      transition: opacity 0.2s;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+
+  .modal-body {
+    .courses-list {
+      display: flex;
+      flex-direction: column;
+      gap: $small-spacing;
+    }
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid transparent;
+      border-radius: $border-radius-small;
+      transition: background 0.2s;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .course-color-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .course-info {
+        flex: 1;
+        min-width: 0;
+
+        .course-name {
+          font-size: 0.95rem;
+          font-weight: 600;
+          color: $text-color-light;
+          margin-bottom: 4px;
+        }
+
+        .course-details {
+          display: flex;
+          gap: 12px;
+          font-size: 0.85rem;
+          color: rgba($text-color-light, 0.7);
+
+          span {
+            white-space: nowrap;
+          }
+        }
+      }
+
+      .delete-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        background: rgba(239, 68, 68, 0.2);
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: $border-radius-small;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex-shrink: 0;
+
+        lucide-icon {
+          width: 16px;
+          height: 16px;
+          color: #ef4444;
+        }
+
+        &:hover {
+          background: rgba(239, 68, 68, 0.3);
+          border-color: rgba(239, 68, 68, 0.6);
+        }
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: rgba($text-color-light, 0.6);
+
+      p {
+        margin: 0;
+        font-size: 0.95rem;
+      }
+    }
+  }
+}
