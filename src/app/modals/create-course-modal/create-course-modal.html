@@ -1,9 +1,15 @@
-<div class="course-modal-content scale-in-left" cdkDrag>
+<div class="course-modal-content" cdkDrag>
   @if (!isRecordingRoute) {
-  <div class="modal-header" cdkDragHandle>
-    <h2>Créer une nouvelle course</h2>
+  <h2 cdkDragHandle class="modal-header">
+    Créer une nouvelle course
     <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
-  </div>
+  </h2>
+  } @else {
+  <h2 cdkDragHandle class="modal-header-minimal">
+    <span class="drag-indicator">⋮⋮</span>
+    <span class="recording-status">Mode tracé du parcours</span>
+    <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+  </h2>
   }
 
   <div class="modal-body">
