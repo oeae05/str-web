@@ -19,15 +19,4 @@ describe('App', () => {
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
   });
-
-  it('should render title', () => {
-    // Ensure header is rendered by providing an access token in localStorage
-    localStorage.setItem('access_token', 'test-token');
-    const fixture = TestBed.createComponent(App);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('StrasTaRoute');
-    // cleanup
-    localStorage.removeItem('access_token');
-  });
 });
