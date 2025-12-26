@@ -1,6 +1,6 @@
-<div class="delete-course-modal-content" cdkDrag>
+<div class="course-list-modal-content" cdkDrag>
   <h2 cdkDragHandle class="modal-header">
-    Supprimer des courses
+    {{ modalTitle }}
     <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
   </h2>
 
@@ -8,7 +8,10 @@
     @if (courses && courses.length > 0) {
       <div class="courses-list">
         @for (course of courses; track course.id) {
-          <div class="course-item" [style.border-left-color]="course.color">
+          <div class="course-item"
+               [style.border-left-color]="course.color"
+               (click)="onCourseClick(course)"
+               [class.clickable]="mode === 'select'">
             <div class="course-color-indicator" [style.background-color]="course.color"></div>
             <div class="course-info">
               <div class="course-name">{{ course.name }}</div>
@@ -19,7 +22,7 @@
             </div>
             <button
               class="delete-btn"
-              (click)="deleteCourse(course)"
+              (click)="deleteCourse(course, $event)"
               aria-label="Supprimer la course"
               title="Supprimer">
               <lucide-icon [img]="TrashIcon"></lucide-icon>

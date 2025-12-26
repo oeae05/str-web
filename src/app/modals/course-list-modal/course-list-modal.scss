@@ -1,7 +1,7 @@
 @use '../../../globalVariables' as *;
 @use 'sass:color';
 
-.delete-course-modal-content {
+.course-list-modal-content {
   position: absolute;
   top: 50px;
   left: 50px;
@@ -67,6 +67,10 @@
 
       &:hover {
         background: rgba(255, 255, 255, 0.1);
+      }
+
+      &.clickable {
+        cursor: pointer;
       }
 
       .course-color-indicator {

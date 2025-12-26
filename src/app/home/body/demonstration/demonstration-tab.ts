@@ -33,7 +33,7 @@ import { NgIf, NgFor, DatePipe } from '@angular/common'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { CreateCourseModal } from '@app/modals/create-course-modal/create-course-modal'
-import { DeleteCourseModal } from '@app/modals/delete-course-modal/delete-course-modal'
+import { CourseListModal } from '@app/modals/course-list-modal/course-list-modal'
 import { GeometryActionMenu, GeometryAction, GeometryType } from './geometry-action-menu/geometry-action-menu'
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons'
 import * as L from 'leaflet'
@@ -51,7 +51,7 @@ import { DemonstrationService } from '@services/Demonstration/demonstration'
     Timeline,
     PlaceEquipmentModal,
     CreateCourseModal,
-    DeleteCourseModal,
+    CourseListModal,
     GeometryActionMenu,
     GeometryActionButtons,
   ],
@@ -87,7 +87,8 @@ export class DemonstrationTab implements OnInit {
   loading = false
   isTimelineModalOpen = false
   isCreateCourseModalOpen = false
-  isDeleteCourseModalOpen = false
+  isCourseListModalOpen = false
+  courseListMode: 'select' | 'delete' = 'select'
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null
@@ -185,8 +186,13 @@ export class DemonstrationTab implements OnInit {
   }
 
   displayFilterModal() {
-    this.displayFilterModalFlag = !this.displayFilterModalFlag
+    // Close all other modals
     this.displayAddEquipmentModal = false
+    this.isTimelineModalOpen = false
+    this.isCreateCourseModalOpen = false
+    this.isCourseListModalOpen = false
+    // Toggle filter modal
+    this.displayFilterModalFlag = !this.displayFilterModalFlag
   }
 
   async addEquipment() {
@@ -197,11 +203,23 @@ export class DemonstrationTab implements OnInit {
       this.addCoursesToMap(this.demonstration.courses)
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
     }
+    // Close all other modals
     this.displayFilterModalFlag = false
+    this.isTimelineModalOpen = false
+    this.isCreateCourseModalOpen = false
+    this.isCourseListModalOpen = false
+    // Toggle equipment modal
     this.displayAddEquipmentModal = !this.displayAddEquipmentModal
   }
 
   openModal() {
+    // Close all other modals
+    this.displayFilterModalFlag = false
+    this.displayAddEquipmentModal = false
+    this.isTimelineModalOpen = false
+    this.isCreateCourseModalOpen = false
+    this.isCourseListModalOpen = false
+
     this.isModalOpen = true
 
     if (this.qrCodeUrl || this.loading) return
@@ -224,6 +242,12 @@ export class DemonstrationTab implements OnInit {
   }
 
   openTimelineModal() {
+    // Close all other modals
+    this.displayFilterModalFlag = false
+    this.displayAddEquipmentModal = false
+    this.isCreateCourseModalOpen = false
+    this.isCourseListModalOpen = false
+
     this.isTimelineModalOpen = true
   }
 
@@ -250,9 +274,12 @@ export class DemonstrationTab implements OnInit {
     this.currentGeometryAction = action
     console.log('currentGeometryType:', this.currentGeometryType, 'currentGeometryAction:', this.currentGeometryAction)
 
-    // Close other modals
+    // Close all modals
     this.displayFilterModalFlag = false
     this.displayAddEquipmentModal = false
+    this.isTimelineModalOpen = false
+    this.isCreateCourseModalOpen = false
+    this.isCourseListModalOpen = false
 
     switch (action) {
       case 'create':
@@ -260,8 +287,8 @@ export class DemonstrationTab implements OnInit {
         break
       case 'select':
         if (type === 'route') {
-          console.log('Mode sélection pour route - affichage du panneau')
-          toast.info('Sélectionnez une course dans la liste')
+          this.courseListMode = 'select'
+          this.isCourseListModalOpen = true
         } else {
           toast.info('Mode sélection - Fonctionnalité à implémenter')
         }
@@ -271,7 +298,8 @@ export class DemonstrationTab implements OnInit {
         break
       case 'delete':
         if (type === 'route') {
-          this.isDeleteCourseModalOpen = true
+          this.courseListMode = 'delete'
+          this.isCourseListModalOpen = true
         } else {
           toast.info('Mode suppression pour zones - Fonctionnalité à implémenter')
         }
@@ -279,14 +307,9 @@ export class DemonstrationTab implements OnInit {
     }
   }
 
-  onCourseClick(course: ICourse) {
+  onCourseSelected(course: ICourse) {
     this.mapService.zoomToCourse(course.id)
     toast.success(`Zoom sur ${course.name}`)
-  }
-
-  closeCourseSelection() {
-    this.currentGeometryAction = null
-    this.currentGeometryType = null
   }
 
   private startCreatingGeometry() {
@@ -394,11 +417,18 @@ export class DemonstrationTab implements OnInit {
     }
   }
 
-  closeDeleteCourseModal() {
-    this.isDeleteCourseModalOpen = false
+  closeCourseListModal() {
+    this.isCourseListModalOpen = false
   }
 
   async onCourseDeleted(courseId: number) {
+    // Mise à jour immédiate de la liste locale pour une réactivité instantanée
+    if (this.demonstration) {
+      this.demonstration.courses = this.demonstration.courses.filter(c => c.id !== courseId)
+      this.addCoursesToMap(this.demonstration.courses)
+    }
+
+    // Rechargement depuis l'API pour synchroniser avec le backend
     await this.loadDemonstration()
     if (this.demonstration) {
       this.addCoursesToMap(this.demonstration.courses)

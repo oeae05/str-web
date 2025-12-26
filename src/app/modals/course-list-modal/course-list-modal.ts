@@ -8,33 +8,42 @@ import { CourseService } from '@services/Course/course.service'
 import { toast } from 'ngx-sonner'
 
 @Component({
-  selector: 'app-delete-course-modal',
+  selector: 'app-course-list-modal',
   imports: [LucideAngularModule, DragDropModule, CommonModule, DatePipe],
-  templateUrl: './delete-course-modal.html',
-  styleUrl: './delete-course-modal.scss',
+  templateUrl: './course-list-modal.html',
+  styleUrl: './course-list-modal.scss',
   standalone: true,
 })
-export class DeleteCourseModal {
+export class CourseListModal {
   @Input() courses: ICourse[] = []
+  @Input() mode: 'select' | 'delete' = 'select'
   @Output() closed = new EventEmitter<void>()
   @Output() courseDeleted = new EventEmitter<number>()
+  @Output() courseSelected = new EventEmitter<ICourse>()
 
   readonly TrashIcon = Trash2
 
   courseService = inject(CourseService)
 
+  get modalTitle(): string {
+    return this.mode === 'delete' ? 'Supprimer des courses' : 'Sélectionner une course'
+  }
+
   closeModal() {
     this.closed.emit()
   }
 
-  deleteCourse(course: ICourse) {
+  onCourseClick(course: ICourse) {
+    this.courseSelected.emit(course)
+  }
+
+  deleteCourse(course: ICourse, event: Event) {
+    event.stopPropagation()
     if (confirm(`Êtes-vous sûr de vouloir supprimer la course "${course.name}" ?`)) {
       this.courseService.deleteCourse(course.id).subscribe(res => {
         if (res.success) {
           toast.success(`Course "${course.name}" supprimée avec succès`)
           this.courseDeleted.emit(course.id)
-          // Remove course from local array
-          this.courses = this.courses.filter(c => c.id !== course.id)
         } else {
           toast.error('Erreur lors de la suppression de la course: ' + (res.error?.message || 'Erreur inconnue'))
         }
