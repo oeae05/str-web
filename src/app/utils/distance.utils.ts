@@ -1,13 +1,7 @@
 import { ICoordinates } from '@interfaces/response-types'
 
-/**
- * Calcule la distance entre deux points GPS en utilisant la formule de Haversine
- * @param coord1 Premier point (latitude, longitude)
- * @param coord2 Deuxième point (latitude, longitude)
- * @returns Distance en kilomètres
- */
 export function calculateDistanceBetweenPoints(coord1: ICoordinates, coord2: ICoordinates): number {
-  const R = 6371 // Rayon de la Terre en km
+  const R = 6371 // Earth radius in km
   const dLat = toRadians(coord2.latitude - coord1.latitude)
   const dLon = toRadians(coord2.longitude - coord1.longitude)
 
@@ -23,11 +17,6 @@ export function calculateDistanceBetweenPoints(coord1: ICoordinates, coord2: ICo
   return R * c
 }
 
-/**
- * Calcule la distance totale d'un parcours (route)
- * @param route Array de coordonnées GPS
- * @returns Distance totale en kilomètres (arrondie à 2 décimales)
- */
 export function calculateRouteDistance(route: ICoordinates[]): number {
   if (route.length < 2) {
     return 0
@@ -39,15 +28,10 @@ export function calculateRouteDistance(route: ICoordinates[]): number {
     totalDistance += calculateDistanceBetweenPoints(route[i], route[i + 1])
   }
 
-  // Arrondir à 2 décimales
+  // Round to 2 decimal places
   return Math.round(totalDistance * 100) / 100
 }
 
-/**
- * Convertit des degrés en radians
- * @param degrees Angle en degrés
- * @returns Angle en radians
- */
 function toRadians(degrees: number): number {
   return degrees * (Math.PI / 180)
 }

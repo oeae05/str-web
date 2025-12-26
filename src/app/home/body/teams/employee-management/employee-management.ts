@@ -160,17 +160,17 @@ export class EmployeeManagement implements OnInit {
   }
 
   onSearch() {
-    // 6. Si le champ est vide, on réaffiche tout le monde
+    // 6. If the field is empty, display everyone again
     if (!this.doSearchEmp || this.doSearchEmp.trim() === '') {
       this.filteredEmployeeList = this.employeeList
       return
     }
 
-    // 7. On lance la recherche
+    // 7. Launch the search
     const result = this.fuse.search(this.doSearchEmp)
 
-    // 8. Fuse renvoie un tableau d'objets { item, refIndex, score }.
-    // On doit extraire "item" pour récupérer notre objet ITeamMember.
+    // 8. Fuse returns an array of objects { item, refIndex, score }.
+    // We must extract "item" to retrieve our ITeamMember object.
     this.filteredEmployeeList = result.map(r => r.item)
   }
 

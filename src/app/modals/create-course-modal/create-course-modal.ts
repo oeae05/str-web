@@ -55,15 +55,14 @@ export class CreateCourseModal implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    // Arrêter l'enregistrement
     this.isRecordingRoute = false
 
-    // Supprimer l'event listener de la carte
+    // Remove the map event listener
     if (this.map && this.mapClickHandler) {
       this.map.off('click', this.mapClickHandler)
     }
 
-    // Nettoyer les éléments de la carte
+    // Clean up map elements
     this.clearMapElements()
   }
 
@@ -117,13 +116,11 @@ export class CreateCourseModal implements OnInit, OnDestroy {
 
   private updateRouteLine() {
     if (!this.map) return
-
-    // Remove existing line
+      
     if (this.routeLine) {
       this.map.removeLayer(this.routeLine)
     }
-
-    // Create new line
+    
     if (this.route.length > 1) {
       const latLngs = this.route.map(coord => [coord.latitude, coord.longitude])
       this.routeLine = (window as any).L.polyline(latLngs, {
@@ -135,15 +132,13 @@ export class CreateCourseModal implements OnInit, OnDestroy {
   }
 
   private clearMapElements() {
-    // Remove markers
     this.routeMarkers.forEach(marker => {
       if (this.map) {
         this.map.removeLayer(marker)
       }
     })
     this.routeMarkers = []
-
-    // Remove line
+      
     if (this.routeLine && this.map) {
       this.map.removeLayer(this.routeLine)
       this.routeLine = null

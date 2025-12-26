@@ -22,10 +22,9 @@ export class CourseService {
   private apiService = inject(ApiService)
 
   createCourse(courseData: CreateCourseRequest): Observable<any> {
-    // Calculer la distance automatiquement à partir de la route
+    // Automatically calculate the distance from the route
     const distance = calculateRouteDistance(courseData.route)
-
-    // Construire le body de la requête avec la distance calculée
+      
     const body = {
       ...courseData,
       distance,

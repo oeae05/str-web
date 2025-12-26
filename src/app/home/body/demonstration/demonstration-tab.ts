@@ -134,8 +134,6 @@ export class DemonstrationTab implements OnInit {
         if (res.success && res.data) {
           this.demonstration = res.data
           this.POIs = res.data.interestPoints
-          console.log('Demonstration chargée:', this.demonstration)
-          console.log('Courses:', this.demonstration.courses)
         } else {
           toast.error('Erreur lors du chargement de la démonstration')
         }
@@ -177,7 +175,6 @@ export class DemonstrationTab implements OnInit {
   }
 
   private addCoursesToMap(courses: ICourse[]) {
-    console.log('addCoursesToMap - courses:', courses)
     try {
       this.mapService.drawCourses(courses)
     } catch (err) {
@@ -269,10 +266,8 @@ export class DemonstrationTab implements OnInit {
   }
 
   private handleGeometryAction(type: GeometryType, action: GeometryAction) {
-    console.log('handleGeometryAction - type:', type, 'action:', action)
     this.currentGeometryType = type
     this.currentGeometryAction = action
-    console.log('currentGeometryType:', this.currentGeometryType, 'currentGeometryAction:', this.currentGeometryAction)
 
     // Close all modals
     this.displayFilterModalFlag = false
@@ -314,11 +309,9 @@ export class DemonstrationTab implements OnInit {
 
   private startCreatingGeometry() {
     if (this.currentGeometryType === 'route') {
-      // Pour les routes, on ouvre le modal de création de course
       this.isCreateCourseModalOpen = true
       this.resetGeometryState()
     } else {
-      // Pour les zones, on garde le comportement actuel de dessin sur la carte
       this.isRecordingGeometry = true
       this.geometryCoordinates = []
       toast.info(
@@ -342,8 +335,6 @@ export class DemonstrationTab implements OnInit {
           geometries: demonstrationTempo.geometries,
         })
       } else if (this.currentGeometryType === 'route') {
-        // Pour les routes, on doit créer une nouvelle course via l'API
-        // car les coordonnées sont maintenant dans les courses, pas dans eventRoute
         toast.info('Création de course non implémentée - nécessite un appel API pour créer une nouvelle course')
         this.resetGeometryState()
         return
@@ -422,13 +413,11 @@ export class DemonstrationTab implements OnInit {
   }
 
   async onCourseDeleted(courseId: number) {
-    // Mise à jour immédiate de la liste locale pour une réactivité instantanée
     if (this.demonstration) {
       this.demonstration.courses = this.demonstration.courses.filter(c => c.id !== courseId)
       this.addCoursesToMap(this.demonstration.courses)
     }
 
-    // Rechargement depuis l'API pour synchroniser avec le backend
     await this.loadDemonstration()
     if (this.demonstration) {
       this.addCoursesToMap(this.demonstration.courses)

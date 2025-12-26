@@ -114,14 +114,11 @@ export class MapService {
     this.equipmentLayer.clearLayers()
 
     equipments.forEach(equipmentPlacement => {
-      console.log('Processing placement:', equipmentPlacement)
       if (equipmentPlacement.coordinates) {
         const equipment = this.equipementList().find(e => e.id === equipmentPlacement.equipmentId)
-        console.log(`Looking for equipment ID ${equipmentPlacement.equipmentId}, found:`, equipment)
 
         if (equipment) {
           const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`
-          console.log('Creating marker with icon:', iconUrl)
           const customIcon = L.icon({
             iconUrl: iconUrl,
             iconSize: [40, 40],
@@ -202,9 +199,7 @@ export class MapService {
   }
 
   drawCourses(courses: ICourse[]) {
-    console.log('drawCourses - courses reçues:', courses)
     if (!this.map || !courses) {
-      console.log('drawCourses - map ou courses manquants', { map: !!this.map, courses: !!courses })
       return
     }
 
@@ -215,17 +210,15 @@ export class MapService {
     const bounds = L.latLngBounds([])
 
     courses.forEach(course => {
-      console.log('drawCourses - traitement de la course:', course.name, 'couleur:', course.color, 'route:', course.route)
-
       if (!course.route || course.route.length < 2) {
         console.warn('drawCourses - course sans route ou route trop courte:', course.name)
         return
       }
 
-      // Convertir les coordonnées en LatLng pour Leaflet
+      // Convert coordinates to LatLng for Leaflet
       const latLngs = course.route.map(c => L.latLng(c.latitude, c.longitude))
 
-      // Créer la polyline avec la couleur de la course
+      // Create the polyline with the course color
       const polyline = L.polyline(latLngs, {
         color: course.color || 'blue',
         weight: 4,
@@ -235,15 +228,12 @@ export class MapService {
       polyline.bindPopup(`<div class="course-popup"><b>${course.name}</b></div>`)
       bounds.extend(polyline.getBounds())
 
-      // Stocker la polyline pour le zoom ultérieur
+      // Store the polyline for later zoom
       this.coursePolylines.set(course.id, [polyline])
-
-      console.log(`drawCourses - polyline créée pour ${course.name} avec ${course.route.length} points`)
     })
 
     if (bounds.isValid()) {
       this.map.fitBounds(bounds)
-      console.log('drawCourses - carte zoomée sur les courses')
     } else {
       console.warn('drawCourses - bounds invalides, pas de zoom')
     }
@@ -364,7 +354,6 @@ export class MapService {
   }
 
   private buildPopupHtml(poi: IPointOfInterest): string {
-    console.log('Building popup HTML for POI:', poi)
     const images = poi.images ?? []
     const hasImages = images.length > 0
     const carouselId = `carousel-${poi.id ?? Math.random()}`
