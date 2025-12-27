@@ -29,7 +29,7 @@ import {
   SquareDashedMousePointer,
   Route,
 } from 'lucide-angular'
-import { NgIf, NgFor, DatePipe } from '@angular/common'
+import { NgIf } from '@angular/common'
 import { Timeline } from '@app/modals/timeline/timeline'
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
 import { CreateCourseModal } from '@app/modals/create-course-modal/create-course-modal'
@@ -46,8 +46,6 @@ import { DemonstrationService } from '@services/Demonstration/demonstration'
     ExportButtons,
     LucideAngularModule,
     NgIf,
-    NgFor,
-    DatePipe,
     Timeline,
     PlaceEquipmentModal,
     CreateCourseModal,

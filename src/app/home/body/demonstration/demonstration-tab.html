@@ -52,7 +52,7 @@
       *ngIf="currentGeometryAction === 'create' && currentGeometryType"
       [geometryType]="currentGeometryType"
       (save)="saveGeometry()"
-      (cancel)="cancelGeometry()">
+      (cancelled)="cancelGeometry()">
     </app-geometry-action-buttons>
 
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>

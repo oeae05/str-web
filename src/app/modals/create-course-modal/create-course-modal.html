@@ -43,7 +43,7 @@
 
     <!-- Parcours -->
     <div class="form-group">
-      <label>Parcours * <span class="info-text">({{ route.length }} points, {{ calculatedDistance.toFixed(2) }} km)</span></label>
+      <div class="form-label">Parcours * <span class="info-text">({{ route.length }} points, {{ calculatedDistance.toFixed(2) }} km)</span></div>
       <div class="route-controls">
         @if (!isRecordingRoute) {
           <button class="btn-secondary" (click)="startRecordingRoute()">
@@ -129,7 +129,7 @@
 
     @if (!isRecordingRoute){
     <div class="form-group">
-      <label>Distance calculée</label>
+      <div class="form-label">Distance calculée</div>
       <div class="calculated-distance">
         {{ calculatedDistance.toFixed(2) }} km
       </div>

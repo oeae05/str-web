@@ -11,6 +11,8 @@
           <div class="course-item"
                [style.border-left-color]="course.color"
                (click)="onCourseClick(course)"
+               (keyup.enter)="onCourseClick(course)"
+               [attr.tabindex]="mode === 'select' ? 0 : null"
                [class.clickable]="mode === 'select'">
             <div class="course-color-indicator" [style.background-color]="course.color"></div>
             <div class="course-info">

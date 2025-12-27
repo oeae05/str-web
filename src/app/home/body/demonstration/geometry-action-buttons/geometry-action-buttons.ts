@@ -13,7 +13,7 @@ export type GeometryType = 'zone' | 'route'
 export class GeometryActionButtons {
   @Input() geometryType: GeometryType = 'zone'
   @Output() save = new EventEmitter<void>()
-  @Output() cancel = new EventEmitter<void>()
+  @Output() cancelled = new EventEmitter<void>()
 
   get title(): string {
     return this.geometryType === 'zone' ? 'Zone' : 'Itinéraire'
@@ -24,6 +24,6 @@ export class GeometryActionButtons {
   }
 
   onCancel() {
-    this.cancel.emit()
+    this.cancelled.emit()
   }
 }

@@ -10,6 +10,9 @@ import { ICoordinates } from '@interfaces/response-types'
 import { calculateRouteDistance } from '@utils/distance.utils'
 import { toast } from 'ngx-sonner'
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
+declare const L: any
+
 @Component({
   selector: 'app-create-course-modal',
   imports: [LucideAngularModule, FormsModule, DragDropModule, CommonModule],
@@ -103,8 +106,8 @@ export class CreateCourseModal implements OnInit, OnDestroy {
   private addMarkerToMap(coord: ICoordinates) {
     if (!this.map) return
 
-    const marker = (window as any).L.marker([coord.latitude, coord.longitude], {
-      icon: (window as any).L.divIcon({
+    const marker = L.marker([coord.latitude, coord.longitude], {
+      icon: L.divIcon({
         className: 'route-point-marker',
         html: `<div style="background: ${this.color}; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white;"></div>`,
         iconSize: [12, 12],
@@ -122,8 +125,8 @@ export class CreateCourseModal implements OnInit, OnDestroy {
     }
     
     if (this.route.length > 1) {
-      const latLngs = this.route.map(coord => [coord.latitude, coord.longitude])
-      this.routeLine = (window as any).L.polyline(latLngs, {
+      const latLngs = this.route.map(coord => [coord.latitude, coord.longitude] as [number, number])
+      this.routeLine = L.polyline(latLngs, {
         color: this.color,
         weight: 4,
         opacity: 0.7,
