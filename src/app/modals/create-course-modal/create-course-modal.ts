@@ -22,6 +22,8 @@ declare const L: any
 })
 export class CreateCourseModal implements OnInit, OnDestroy {
   @Input() eventId!: number
+  @Input() eventStartDate!: string
+  @Input() eventEndDate!: string
   @Output() closed = new EventEmitter<boolean>()
   @Output() courseCreated = new EventEmitter<void>()
 
@@ -187,6 +189,22 @@ export class CreateCourseModal implements OnInit, OnDestroy {
 
     if (this.highSpeed <= this.minSpeed) {
       toast.error('La vitesse maximale doit être supérieure à la vitesse minimale')
+      return
+    }
+
+    // Validate that course is within event time bounds
+    const courseStart = new Date(this.startDate)
+    const courseEnd = new Date(this.endDate)
+    const eventStart = new Date(this.eventStartDate)
+    const eventEnd = new Date(this.eventEndDate)
+
+    if (courseStart <= eventStart) {
+      toast.error('La course doit commencer après le début de l\'événement')
+      return
+    }
+
+    if (courseEnd >= eventEnd) {
+      toast.error('La course doit se terminer avant la fin de l\'événement')
       return
     }
 
