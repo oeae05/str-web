@@ -1,9 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core'
-import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map'
-import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer'
-import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { ApiService } from '@services/API/api'
+import { Component, inject, OnInit } from '@angular/core';
+import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
+import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
+import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ApiService } from '@services/API/api';
 import {
   IDemonstration,
   IEquipment,
@@ -99,17 +99,17 @@ export class DemonstrationTab implements OnInit {
   private tempGeometryLayer: L.Polygon | L.Polyline | null = null
 
   safetyEquipments = toSignal(
-    this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),
+    this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
     { initialValue: [] },
-  )
+  );
 
   async ngOnInit() {
-    this.routeId = this.route.snapshot.paramMap.get('id')
+    this.routeId = this.route.snapshot.paramMap.get('id');
     if (!this.routeId) {
-      toast.error('ID de route manquant')
-      return
+      toast.error('ID de route manquant');
+      return;
     }
-    await this.loadDemonstration()
+    await this.loadDemonstration();
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
       this.addZoneToMap(this.demonstration.geometries)
@@ -127,48 +127,61 @@ export class DemonstrationTab implements OnInit {
   }
 
   async loadDemonstration() {
-    return new Promise<void>(resolve => {
-      this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe(res => {
+    return new Promise<void>((resolve) => {
+      this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe((res) => {
         if (res.success && res.data) {
-          this.demonstration = res.data
-          this.POIs = res.data.interestPoints
+          this.demonstration = res.data;
+          this.POIs = res.data.interestPoints;
         } else {
-          toast.error('Erreur lors du chargement de la démonstration')
+          toast.error('Erreur lors du chargement de la démonstration');
         }
-        resolve()
-      })
-    })
+        resolve();
+      });
+    });
   }
 
   displayModal($event: boolean) {
-    this.displayModalFlag = $event
+    this.displayModalFlag = $event;
   }
 
   onSearch(query: string) {
-    this.searchQuery = query
+    this.searchQuery = query;
+  }
+
+  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+    if (!this.demonstration) return;
+
+    if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+    } else {
+      const filteredEquipments = this.demonstration.equipmentPlacements.filter((placement) =>
+        selectedEquipmentIds.includes(placement.equipmentId),
+      );
+      this.addEquipmentsToMap(filteredEquipments);
+    }
   }
 
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
-      this.mapService.addPOIMarkers(pois)
+      this.mapService.addPOIMarkers(pois);
     } catch (err) {
-      console.warn('Could not add POIs to map', err)
+      console.warn('Could not add POIs to map', err);
     }
   }
 
   private addEquipmentsToMap(equipments: IEquipmentPlacement[]) {
     try {
-      this.mapService.addEquipmentMarkers(equipments)
+      this.mapService.addEquipmentMarkers(equipments);
     } catch (err) {
-      console.warn('Could not add equipments to map', err)
+      console.warn('Could not add equipments to map', err);
     }
   }
 
   private addZoneToMap(geometry: ICoordinates[][]) {
     try {
-      this.mapService.addZone(geometry)
+      this.mapService.addZone(geometry);
     } catch (err) {
-      console.warn('Could not add zone to map', err)
+      console.warn('Could not add zone to map', err);
     }
   }
 
@@ -191,7 +204,7 @@ export class DemonstrationTab implements OnInit {
   }
 
   async addEquipment() {
-    await this.loadDemonstration()
+    await this.loadDemonstration();
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs)
       this.addZoneToMap(this.demonstration.geometries)
@@ -217,23 +230,23 @@ export class DemonstrationTab implements OnInit {
 
     this.isModalOpen = true
 
-    if (this.qrCodeUrl || this.loading) return
+    if (this.qrCodeUrl || this.loading) return;
 
-    this.loading = true
+    this.loading = true;
 
-    this.apiService.get<string>(`event/${this.demonstration?.id}/qrcode`).subscribe(res => {
+    this.apiService.get<string>(`event/${this.demonstration?.id}/qrcode`).subscribe((res) => {
       if (res.success && res.data) {
-        this.qrCodeUrl = res.data
+        this.qrCodeUrl = res.data;
       } else {
-        console.error('Erreur API :', res.error)
+        console.error('Erreur API :', res.error);
       }
 
-      this.loading = false
-    })
+      this.loading = false;
+    });
   }
 
   closeModal() {
-    this.isModalOpen = false
+    this.isModalOpen = false;
   }
 
   openTimelineModal() {
@@ -243,15 +256,15 @@ export class DemonstrationTab implements OnInit {
     this.isCreateCourseModalOpen = false
     this.isCourseListModalOpen = false
 
-    this.isTimelineModalOpen = true
+    this.isTimelineModalOpen = !this.isTimelineModalOpen;
   }
 
   closeTimelineModal() {
-    this.isTimelineModalOpen = false
+    this.isTimelineModalOpen = false;
   }
 
   goBack() {
-    this.router.navigate(['/home/demonstrations'])
+    this.router.navigate(['/home/demonstrations']);
   }
 
   // Geometry action handlers

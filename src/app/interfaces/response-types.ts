@@ -1,74 +1,74 @@
 export interface ApiRequestOptions {
-  params?: Record<string, unknown>
-  body?: unknown
-  headers?: Record<string, string>
+  params?: Record<string, unknown>;
+  body?: unknown;
+  headers?: Record<string, string>;
 }
 
 export interface ApiResponse<T> {
-  success: boolean
-  status: number
-  data: T | null
-  error?: IError
+  success: boolean;
+  status: number;
+  data: T | null;
+  error?: IError;
 }
 
 export interface IError {
-  message: string
-  statusCode: number
-  error?: string
+  message: string;
+  statusCode: number;
+  error?: string;
 }
 
 export interface IMe {
-  success: boolean
-  data: boolean
+  success: boolean;
+  data: boolean;
 }
 
 export interface IQrCode {
-  qr: string
+  qr: string;
 }
 
 export interface IEquipment {
-  id: number
-  name: string
-  description: string
-  length: number
-  width: number
-  height: number
-  image: string
-  createdAt: string
-  updatedAt: string
+  id: number;
+  name: string;
+  description: string;
+  length: number;
+  width: number;
+  height: number;
+  image: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IPointOfInterest {
-  id: number
-  eventId: number
-  coordinates: ICoordinates
-  address?: string
-  comment: string
-  images: string[]
-  createdAt: string
-  updatedAt: string
+  id: number;
+  eventId: number;
+  coordinates: ICoordinates;
+  address?: string;
+  comment: string;
+  images: string[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ICoordinates {
-  latitude: number
-  longitude: number
+  latitude: number;
+  longitude: number;
 }
 
 export interface IEquipmentPlacement {
-  id: number
-  equipmentId: number
-  interestPointId: number | null
-  eventId: number
-  quantity: number
-  coordinates: ICoordinates
-  dropOffDate: string
-  removalDate: string
-  createdAt: string
-  updatedAt: string
+  id: number;
+  equipmentId: number;
+  interestPointId: number | null;
+  eventId: number;
+  quantity: number;
+  coordinates: ICoordinates;
+  dropOffDate: string;
+  removalDate: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IAuthResponse {
-  access_token: string
+  access_token: string;
 }
 export interface IDemonstration {
   id: number
@@ -103,27 +103,27 @@ export interface ICourse {
 }
 
 export interface ITeam {
-  id: number
-  name: string
-  eventId: number
-  createdAt: string
-  updatedAt: string
-  members: ITeamMember[]
+  id: number;
+  name: string;
+  eventId: number;
+  createdAt: string;
+  updatedAt: string;
+  members: ITeamMember[];
 }
 
 export interface ITeamMember {
-  id: number
-  firstName: string
-  lastName: string
-  createdAt: string
-  updatedAt: string
+  id: number;
+  firstName: string;
+  lastName: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface IWarningPoints {
-  id: number
-  eventId: number
-  coordinates: ICoordinates
-  description: string
-  createdAt: string
-  updatedAt: string
+  id: number;
+  eventId: number;
+  coordinates: ICoordinates;
+  description: string;
+  createdAt: string;
+  updatedAt: string;
 }

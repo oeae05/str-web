@@ -6,11 +6,11 @@ import {
   SimpleChanges,
   inject,
   OnDestroy,
-} from '@angular/core'
-import * as L from 'leaflet'
-import 'leaflet.vectorgrid'
-import { MapService } from '@services/map/map.service'
-import { IPointOfInterest } from '@interfaces/response-types'
+} from '@angular/core';
+import * as L from 'leaflet';
+import 'leaflet.vectorgrid';
+import { MapService } from '@services/map/map.service';
+import { IPointOfInterest } from '@interfaces/response-types';
 
 @Component({
   selector: 'app-local-map',
@@ -31,30 +31,30 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   LON_MIN = 7.60
   LON_MAX = 7.88
 
-  bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX])
+  bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX]);
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['searchQuery'] && this.vectorLayer && this.map) {
-      this.map.removeLayer(this.vectorLayer)
-      this.createVectorLayer()
-      this.mapService.addPOIMarkers(this.poiList)
+      this.map.removeLayer(this.vectorLayer);
+      this.createVectorLayer();
+      this.mapService.addPOIMarkers(this.poiList);
     }
   }
 
   ngAfterViewInit(): void {
-    this.initMap()
+    this.initMap();
   }
 
   ngOnDestroy(): void {
-    this.map?.remove()
-    this.mapService.setMap(null)
+    this.map?.remove();
+    this.mapService.setMap(null);
   }
 
   private createStyleFunction() {
-    const searchQuery = this.searchQuery.toLowerCase().trim()
+    const searchQuery = this.searchQuery.toLowerCase().trim();
     // eslint-disable-next-line
     return (properties: any) => {
-      const streetName = (properties?.name || '').toLowerCase()
+      const streetName = (properties?.name || '').toLowerCase();
 
       if (searchQuery && streetName && streetName.includes(searchQuery)) {
         return {
@@ -62,26 +62,26 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
           color: '#1bccc9',
           opacity: 1,
           fill: false,
-        }
+        };
       }
 
       // For other streets, make them transparent but clickable
       return {
         weight: 5, // A wider clickable area
         opacity: 0, // Invisible
-      }
-    }
+      };
+    };
   }
 
   private createVectorLayer(): void {
-    const styleFunc = this.createStyleFunction()
+    const styleFunc = this.createStyleFunction();
 
-    const vectorGridFactory = L.vectorGrid
+    const vectorGridFactory = L.vectorGrid;
     if (!vectorGridFactory || typeof vectorGridFactory.protobuf !== 'function') {
-      this.vectorLayer = L.layerGroup()
-      this.vectorLayer.addTo(this.map)
-      setTimeout(() => this.map.invalidateSize(), 100)
-      return
+      this.vectorLayer = L.layerGroup();
+      this.vectorLayer.addTo(this.map);
+      setTimeout(() => this.map.invalidateSize(), 100);
+      return;
     }
 
     const vectorTileOptions = {
@@ -111,17 +111,17 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       maxNativeZoom: 15, // Native tiles stop at zoom level 15
       // Overzoom is automatically enabled for zoom levels 16, 17, and 18
       buffer: 200, // Buffer to render vector tiles outside the viewport
-    }
+    };
 
     this.vectorLayer = vectorGridFactory.protobuf(
       '/assets/tiles_strasbourg/{z}/{x}/{y}.pbf',
       vectorTileOptions,
-    )
+    );
 
-    this.vectorLayer.addTo(this.map)
+    this.vectorLayer.addTo(this.map);
 
     // Invalidate map size to ensure it renders correctly, especially in flexible layouts
-    setTimeout(() => this.map.invalidateSize(), 100)
+    setTimeout(() => this.map.invalidateSize(), 100);
   }
 
   private initMap(): void {
@@ -132,7 +132,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       maxBoundsViscosity: 1.0,
       maxZoom: 20,
       minZoom: 12,
-    })
+    });
 
     // Define tile layer from API
     this.tileLayer = L.tileLayer('http://localhost:3000/uploads/{z}/{x}/{y}.png', {
@@ -165,9 +165,9 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
 // Fix Leaflet default icon paths so marker images are found under /assets
 // @ts-expect-error - no types available
-delete L.Icon.Default.prototype._getIconUrl
+delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconRetinaUrl: '/assets/marker-icon-2x.png',
   iconUrl: '/assets/marker-icon.png',
   shadowUrl: '/assets/marker-shadow.png',
-})
+});

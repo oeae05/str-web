@@ -1,23 +1,20 @@
 module.exports = function (config) {
   config.set({
     basePath: '',
-    frameworks: ['jasmine', '@angular-devkit/build-angular'],
-    plugins: [
-      require('karma-jasmine'),
-      require('karma-chrome-launcher'),
-      require('karma-jasmine-html-reporter'),
-      require('karma-coverage'),
-      require('@angular-devkit/build-angular/plugins/karma'),
-    ],
+    frameworks: ['jasmine'],
+
     client: {
       clearContext: false,
     },
     coverageReporter: {
-      dir: require('path').join(__dirname, './coverage/my-app'),
-      subdir: '.',
-      reporters: [{ type: 'html' }, { type: 'text-summary' }],
+      dir: require('path').join(__dirname, './coverage'),
+      reporters: [
+        { type: 'html', subdir: 'strastaroute-web/html' },
+        { type: 'text-summary' },
+        { type: 'cobertura', subdir: 'strastaroute-web', file: 'cobertura-coverage.xml' },
+      ],
     },
-    reporters: ['progress', 'kjhtml'],
+    reporters: ['progress', 'kjhtml', 'coverage'],
     port: 9876,
     colors: true,
     logLevel: config.LOG_INFO,
@@ -25,6 +22,9 @@ module.exports = function (config) {
     browsers: ['ChromeHeadlessNoSandbox'],
     singleRun: true,
     restartOnFileChange: false,
+    browserDisconnectTimeout: 10000,
+    browserNoActivityTimeout: 60000,
+    captureTimeout: 60000,
 
     customLaunchers: {
       ChromeHeadlessNoSandbox: {

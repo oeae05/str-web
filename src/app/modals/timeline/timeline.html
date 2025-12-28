@@ -1,42 +1,7 @@
-<div class="modal-overlay">
-  <div class="modal-content timeline-modal">
-    <h2>Timeline des modifications</h2>
-      <div class="timeline-container">
-
-        <div class="timeline-header">
-          <div class="date-label start-date">
-            {{ event?.startDate | date: 'dd MMM yyyy' }}
-          </div>
-          <div class="date-label end-date">
-            {{ event?.endDate | date: 'dd MMM yyyy' }}
-          </div>
-        </div>
-
-        <div class="timeline-line">
-
-          @for (event of timelineEvents; track event.title) {
-            <div
-              class="timeline-event"
-              [style.left.%]="getEventPosition(event.date)"
-              [title]="event.title + ' - ' + (event.date | date: 'dd/MM/yyyy')"
-            >
-              <lucide-icon [name]="DotIcon" class="event-dot"></lucide-icon>
-
-              <div class="event-details">
-                <p class="event-title">{{ event.title }}</p>
-                <p class="event-date">{{ event.date | date: 'dd MMM yyyy HH:mm' }}</p>
-                @if (event.description) {
-                  <p class="event-description">{{ event.description }}</p>
-                }
-              </div>
-            </div>
-          }
-
-        </div>
-      </div>
-    <button class="btn" (click)="closeTimelineModal()">
-      <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
-      Fermer
-    </button>
-  </div>
+<div class="timeline-display">
+  <app-gantt-view [event]="event"></app-gantt-view>
+  <button class="btn" (click)="closeTimelineModal()">
+    <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+    Fermer
+  </button>
 </div>

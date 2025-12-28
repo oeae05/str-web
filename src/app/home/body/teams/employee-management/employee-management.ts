@@ -1,6 +1,6 @@
-import { Component, inject, OnInit } from '@angular/core'
-import { IDemonstration, ITeamMember } from '@interfaces/response-types'
-import Fuse from 'fuse.js'
+import { Component, inject, OnInit } from '@angular/core';
+import { IDemonstration, ITeamMember } from '@interfaces/response-types';
+import Fuse from 'fuse.js';
 import {
   LucideAngularModule,
   Search,
@@ -12,12 +12,12 @@ import {
   Trash2,
   Plus,
   Delete,
-} from 'lucide-angular'
-import { ApiService } from '@services/API/api'
-import { EditMemberModal } from '@app/modals/edit-member-modal/edit-member-modal'
-import { FormsModule } from '@angular/forms'
-import { toast } from 'ngx-sonner'
-import { Router } from '@angular/router'
+} from 'lucide-angular';
+import { ApiService } from '@services/API/api';
+import { EditMemberModal } from '@app/modals/edit-member-modal/edit-member-modal';
+import { FormsModule } from '@angular/forms';
+import { toast } from 'ngx-sonner';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-employee-management',
@@ -43,28 +43,28 @@ export class EmployeeManagement implements OnInit {
     // ignoreFieldNorm: false,
     // fieldNormWeight: 1,
     keys: ['lastName', 'firstName'],
-  }
+  };
 
-  readonly UserIcon = User
-  readonly SearchIcon = Search
-  readonly ListIcon = LayoutList
-  readonly GraphIcon = GitPullRequest
-  readonly FolderIcon = Folder
-  readonly EditIcon = SquarePen
-  readonly TrashIcon = Trash2
-  readonly PlusIcon = Plus
-  readonly DeleteIcon = Delete
+  readonly UserIcon = User;
+  readonly SearchIcon = Search;
+  readonly ListIcon = LayoutList;
+  readonly GraphIcon = GitPullRequest;
+  readonly FolderIcon = Folder;
+  readonly EditIcon = SquarePen;
+  readonly TrashIcon = Trash2;
+  readonly PlusIcon = Plus;
+  readonly DeleteIcon = Delete;
 
-  apiService = inject(ApiService)
+  apiService = inject(ApiService);
 
-  employeeList: ITeamMember[] = []
-  filteredEmployeeList: ITeamMember[] = []
-  eventList: IDemonstration[] = []
+  employeeList: ITeamMember[] = [];
+  filteredEmployeeList: ITeamMember[] = [];
+  eventList: IDemonstration[] = [];
 
-  firstname = ''
-  lastname = ''
+  firstname = '';
+  lastname = '';
 
-  router = inject(Router)
+  router = inject(Router);
 
   selectedEmployee: ITeamMember = {
     id: 0,
@@ -72,44 +72,44 @@ export class EmployeeManagement implements OnInit {
     lastName: '',
     createdAt: '',
     updatedAt: '',
-  }
+  };
 
-  fuse = new Fuse<ITeamMember>([], this.fuseOptions)
+  fuse = new Fuse<ITeamMember>([], this.fuseOptions);
 
-  editMemberModalClosed = true
-  doSearchEmp = ''
+  editMemberModalClosed = true;
+  doSearchEmp = '';
 
   async ngOnInit() {
-    await this.fetchEmployeeList()
-    await this.fetchEventList()
+    await this.fetchEmployeeList();
+    await this.fetchEventList();
   }
 
   async fetchEventList() {
     this.apiService.get<IDemonstration[]>('event').subscribe({
-      next: response => {
+      next: (response) => {
         if (response && response.data) {
-          this.eventList = response.data
+          this.eventList = response.data;
         }
       },
-      error: error => {
-        console.error('Error fetching event list:', error)
+      error: (error) => {
+        console.error('Error fetching event list:', error);
       },
-    })
+    });
   }
 
   async fetchEmployeeList() {
     this.apiService.get<ITeamMember[]>('members').subscribe({
-      next: response => {
+      next: (response) => {
         if (response && response.data) {
-          this.employeeList = response.data
-          this.filteredEmployeeList = response.data
-          this.fuse.setCollection(this.employeeList)
+          this.employeeList = response.data;
+          this.filteredEmployeeList = response.data;
+          this.fuse.setCollection(this.employeeList);
         }
       },
-      error: error => {
-        console.error('Error fetching employee list:', error)
+      error: (error) => {
+        console.error('Error fetching employee list:', error);
       },
-    })
+    });
   }
 
   createEmployee() {
@@ -119,51 +119,51 @@ export class EmployeeManagement implements OnInit {
           firstName: this.firstname,
           lastName: this.lastname,
         },
-      }
+      };
 
       this.apiService.post<ITeamMember>('members/single', payload).subscribe({
         next: () => {
-          toast.success('Profil créé avec succès !')
-          this.fetchEmployeeList()
-          this.firstname = ''
-          this.lastname = ''
+          toast.success('Profil créé avec succès !');
+          this.fetchEmployeeList();
+          this.firstname = '';
+          this.lastname = '';
         },
-        error: error => {
-          toast.error('Erreur lors de la création du profil', error)
+        error: (error) => {
+          toast.error('Erreur lors de la création du profil', error);
         },
-      })
+      });
     } else {
-      toast.error('Veuillez renseigner le nom et le prénom du profil.')
+      toast.error('Veuillez renseigner le nom et le prénom du profil.');
     }
   }
 
   cancelCreateEmployee() {
-    this.firstname = ''
-    this.lastname = ''
+    this.firstname = '';
+    this.lastname = '';
   }
 
   editEmployee(employee: ITeamMember) {
-    this.selectedEmployee = employee
-    this.editMemberModalClosed = false
+    this.selectedEmployee = employee;
+    this.editMemberModalClosed = false;
   }
 
   deleteEmployee(employee: ITeamMember) {
     this.apiService.delete(`members/${employee.id}`).subscribe({
       next: () => {
-        toast.success('Profil supprimé avec succès !')
-        this.fetchEmployeeList()
+        toast.success('Profil supprimé avec succès !');
+        this.fetchEmployeeList();
       },
-      error: error => {
-        toast.error('Erreur lors de la suppression du profil', error)
+      error: (error) => {
+        toast.error('Erreur lors de la suppression du profil', error);
       },
-    })
+    });
   }
 
   onSearch() {
     // 6. If the field is empty, display everyone again
     if (!this.doSearchEmp || this.doSearchEmp.trim() === '') {
-      this.filteredEmployeeList = this.employeeList
-      return
+      this.filteredEmployeeList = this.employeeList;
+      return;
     }
 
     // 7. Launch the search
@@ -175,7 +175,7 @@ export class EmployeeManagement implements OnInit {
   }
 
   protected closeEditTeamModal($event: boolean) {
-    this.fetchEmployeeList()
-    this.editMemberModalClosed = $event
+    this.fetchEmployeeList();
+    this.editMemberModalClosed = $event;
   }
 }

@@ -1,8 +1,8 @@
-import { Component, inject, OnInit } from '@angular/core'
-import { FormsModule } from '@angular/forms'
-import { Router } from '@angular/router'
-import { AuthService } from '@services/Authentication/auth-service'
-import { toast } from 'ngx-sonner'
+import { Component, inject, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '@services/Authentication/auth-service';
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-authentication',
@@ -11,54 +11,54 @@ import { toast } from 'ngx-sonner'
   styleUrl: './authentication.scss',
 })
 export class Authentication implements OnInit {
-  username = ''
-  password = ''
+  username = '';
+  password = '';
 
-  router = inject(Router)
-  authService = inject(AuthService)
-  adminExist = ''
-  confirmPassword = ''
+  router = inject(Router);
+  authService = inject(AuthService);
+  adminExist = '';
+  confirmPassword = '';
 
   async ngOnInit() {
-    const admin = await this.authService.isAdminExist()
-    this.adminExist = admin.toString()
+    const admin = await this.authService.isAdminExist();
+    this.adminExist = admin.toString();
   }
 
   onSubmit() {
     if (this.password && this.password.length > 8) {
       if (this.adminExist === 'false') {
         if (this.password !== this.confirmPassword) {
-          toast.error('Les mots de passe ne correspondent pas.')
-          return
+          toast.error('Les mots de passe ne correspondent pas.');
+          return;
         }
 
-        this.authService.signup(this.username, this.password).subscribe(response => {
+        this.authService.signup(this.username, this.password).subscribe((response) => {
           if (response.error) {
-            toast.error(`Création du compte échouée, veuillez réessayer.`)
-            return
+            toast.error(`Création du compte échouée, veuillez réessayer.`);
+            return;
           }
           if (response.data) {
-            localStorage.setItem('access_token', response.data.access_token)
-            toast.success('Création du compte réussie !')
-            this.router.navigate(['/home/demonstration'])
+            localStorage.setItem('access_token', response.data.access_token);
+            toast.success('Création du compte réussie !');
+            this.router.navigate(['/home/demonstration']);
           }
-        })
+        });
       }
       if (this.adminExist === 'true') {
-        this.authService.signin(this.username, this.password).subscribe(response => {
+        this.authService.signin(this.username, this.password).subscribe((response) => {
           if (response.error) {
-            toast.error(`Connexion échouée, veuillez réessayer.`)
-            return
+            toast.error(`Connexion échouée, veuillez réessayer.`);
+            return;
           }
           if (response.data) {
-            localStorage.setItem('access_token', response.data.access_token)
-            toast.success('Connexion réussie !')
-            this.router.navigate(['/home/demonstration'])
+            localStorage.setItem('access_token', response.data.access_token);
+            toast.success('Connexion réussie !');
+            this.router.navigate(['/home/demonstration']);
           }
-        })
+        });
       }
     } else {
-      toast.error('Veuillez entrer un mot de passe de plus de 8 caractères.')
+      toast.error('Veuillez entrer un mot de passe de plus de 8 caractères.');
     }
   }
 }

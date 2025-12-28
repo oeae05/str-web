@@ -44,7 +44,9 @@
     </div>
   </div>
   <app-demonstration-drawer *ngIf="displayFilterModalFlag" [ListOfEquipments]="safetyEquipments()"
-    (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)"></app-demonstration-drawer>
+    (showModal)="displayModal($event)" (searchQueryChanged)="onSearch($event)">
+    (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
+  </app-demonstration-drawer>
   <app-place-equipment-modal *ngIf="displayAddEquipmentModal" [event]="demonstration"
     (closed)="addEquipment()"></app-place-equipment-modal>
   <div class="map-container">
@@ -54,51 +56,60 @@
       (save)="saveGeometry()"
       (cancelled)="cancelGeometry()">
     </app-geometry-action-buttons>
-
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
   </div>
+
+  @if (isTimelineModalOpen) {
+    <div class="duo-display-container">
+      <div class="map-container">
+        <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
+      </div>
+      <div class="timeline-container">
+        <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
+      </div>
+    </div>
+  } @else {
+    <div class="full-map-container">
+      <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
+    </div>
+  }
 </div>
 
 @if (isModalOpen) {
-<div class="modal-overlay">
-  <div class="modal-content">
-    <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
-    @if (qrCodeUrl) {
-    <img [src]="qrCodeUrl" alt="QR Code" width="300" />
-    } @else {
-    <ng-template #loading>
-      <p>Génération du QR Code...</p>
-    </ng-template>
-    }
-    <button class="btn" (click)="closeModal()">
-      <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
-      Fermer
-    </button>
+  <div class="modal-overlay">
+    <div class="modal-content">
+      <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
+      @if (qrCodeUrl) {
+        <img [src]="qrCodeUrl" alt="QR Code" width="300" />
+      } @else {
+        <ng-template #loading>
+          <p>Génération du QR Code...</p>
+        </ng-template>
+      }
+      <button class="btn" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+        Fermer
+      </button>
+    </div>
   </div>
-</div>
-}
-
-@if (isTimelineModalOpen) {
-<app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()">
-</app-timeline>
 }
 
 @if (isCreateCourseModalOpen && demonstration) {
-<app-create-course-modal
-  [eventId]="demonstration.id"
-  [eventStartDate]="demonstration.startDate"
-  [eventEndDate]="demonstration.endDate"
-  (closed)="closeCreateCourseModal()"
-  (courseCreated)="onCourseCreated()">
-</app-create-course-modal>
+  <app-create-course-modal
+    [eventId]="demonstration.id"
+    [eventStartDate]="demonstration.startDate"
+    [eventEndDate]="demonstration.endDate"
+    (closed)="closeCreateCourseModal()"
+    (courseCreated)="onCourseCreated()">
+  </app-create-course-modal>
 }
 
 @if (isCourseListModalOpen && demonstration) {
-<app-course-list-modal
-  [courses]="demonstration.courses"
-  [mode]="courseListMode"
-  (closed)="closeCourseListModal()"
-  (courseDeleted)="onCourseDeleted($event)"
-  (courseSelected)="onCourseSelected($event)">
-</app-course-list-modal>
+  <app-course-list-modal
+    [courses]="demonstration.courses"
+    [mode]="courseListMode"
+    (closed)="closeCourseListModal()"
+    (courseDeleted)="onCourseDeleted($event)"
+    (courseSelected)="onCourseSelected($event)">
+  </app-course-list-modal>
 }
