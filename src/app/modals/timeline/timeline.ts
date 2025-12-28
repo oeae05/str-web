@@ -10,7 +10,7 @@ import { GanttView } from '@app/modals/timeline/gantt-view/gantt-view';
   styleUrl: './timeline.scss',
   standalone: true,
 })
-export class Timeline implements OnInit {
+export class Timeline {
   @Input() event: IDemonstration | null = null
   @Output() closeModal = new EventEmitter<boolean>()
 
