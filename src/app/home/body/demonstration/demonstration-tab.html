@@ -53,7 +53,7 @@
     (showModal)="displayModal($event)"
     (searchQueryChanged)="onSearch($event)"
     (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
-    (streetSelected)="onStreetSelected($event)" 
+    (streetSelected)="onStreetSelected($event)"
     (filtersReset)="onFiltersReset()"
   ></app-demonstration-drawer>
   <app-add-geometrie-drawer
@@ -102,6 +102,5 @@
 }
 
 @if (isTimelineModalOpen) {
-<app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()">
-</app-timeline>
+  <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
 }

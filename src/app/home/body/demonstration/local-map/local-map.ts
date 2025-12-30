@@ -11,7 +11,7 @@ import * as L from 'leaflet';
 import 'leaflet.vectorgrid';
 import { MapService } from '@services/map/map.service';
 import { IPointOfInterest } from '@interfaces/response-types';
-import { IStreetSelection } from '@interfaces/street-types'
+import { IStreetSelection } from '@interfaces/street-types';
 
 @Component({
   selector: 'app-local-map',
@@ -43,7 +43,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
     if (changes['selectedStreet'] && this.selectedStreet && this.map) {
       // Render precise street highlight using MapService overlay
-      this.mapService.renderStreetHighlight(this.selectedStreet)
+      this.mapService.renderStreetHighlight(this.selectedStreet);
     }
   }
 
@@ -62,11 +62,23 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     const selectedCityNorm = (this.selectedStreet?.city || '').toLowerCase().trim();
     // eslint-disable-next-line
     return (properties: any) => {
-      const streetName = (properties?.name || properties?.['name:fr'] || properties?.['name:en'] || '').toLowerCase();
-      const cityProp = (properties?.['addr:city'] || properties?.['is_in:city'] || properties?.['city'] || '').toLowerCase()
+      const streetName = (
+        properties?.name ||
+        properties?.['name:fr'] ||
+        properties?.['name:en'] ||
+        ''
+      ).toLowerCase();
+      const cityProp = (
+        properties?.['addr:city'] ||
+        properties?.['is_in:city'] ||
+        properties?.['city'] ||
+        ''
+      ).toLowerCase();
 
-      const matchesStreet = selectedStreetNorm ? streetName === selectedStreetNorm : (searchQuery && streetName.includes(searchQuery))
-      const matchesCity = selectedCityNorm ? (cityProp && (cityProp === selectedCityNorm)) : true
+      const matchesStreet = selectedStreetNorm
+        ? streetName === selectedStreetNorm
+        : searchQuery && streetName.includes(searchQuery);
+      const matchesCity = selectedCityNorm ? cityProp && cityProp === selectedCityNorm : true;
 
       if (matchesStreet && matchesCity) {
         return {

@@ -13,7 +13,7 @@ import {
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
-import { IStreetSelection, IStreetExport } from '@interfaces/street-types'
+import { IStreetSelection, IStreetExport } from '@interfaces/street-types';
 import { toast } from 'ngx-sonner';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -77,35 +77,32 @@ export class DemonstrationTab implements OnInit {
   isTimelineModalOpen = false;
 
   async onStreetSelected(sel: IStreetSelection) {
-    this.selectedStreet = sel
-    this.searchQuery = sel.street
+    this.selectedStreet = sel;
+    this.searchQuery = sel.street;
     // Render highlight and then zoom; this also records highlighted streets
     try {
-      const ok = await this.mapService.renderStreetHighlight(sel)
-      if (!ok) await this.mapService.zoomToStreet(sel)
+      const ok = await this.mapService.renderStreetHighlight(sel);
+      if (!ok) await this.mapService.zoomToStreet(sel);
       // Upstream filtering already avoids drawing wrong-city segments; get logical removals
-      const removed = this.mapService.getRemovedStreets()
+      const removed = this.mapService.getRemovedStreets();
 
       // After filtering, keep selection in memory but do not trigger a download
-      this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed)
+      this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed);
     } catch {
       // Ignore errors
     }
   }
 
   onFiltersReset() {
-    this.searchQuery = ''
-    this.selectedStreet = null
+    this.searchQuery = '';
+    this.selectedStreet = null;
   }
 
-  private exportSelectionTxt(
-    query: IStreetSelection,
-    removed: IStreetSelection[] = [],
-  ) {
+  private exportSelectionTxt(query: IStreetSelection, removed: IStreetSelection[] = []) {
     try {
-      const highlighted = this.mapService.getHighlightedStreets()
+      const highlighted = this.mapService.getHighlightedStreets();
       // Store the last export in memory instead of triggering a file download.
-      this.lastExport = { query, removed, highlighted }
+      this.lastExport = { query, removed, highlighted };
     } catch {
       // Ignore errors
     }
