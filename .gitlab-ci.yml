@@ -1,40 +1,94 @@
 include:
   - project: 'nidhoggr-25/str-ci'
-    file: 
+    file:
       - '/.gitlab-ci-templates/lint.yml'
       - '/.gitlab-ci-templates/format.yml'
       - '/.gitlab-ci-templates/test.yml'
+      - '/.gitlab-ci-templates/coverage.yml'
+      - '/.gitlab-ci-templates/deps.yml'
+      - '/.gitlab-ci-templates/quality.yml'
+      - '/.gitlab-ci-templates/sast.yml'
       - '/.gitlab-ci-templates/build.yml'
       - '/.gitlab-ci-templates/deploy.yml'
+      - '/.gitlab-ci-templates/pages.yml'
     ref: prod
 
-stages:
-  - lint
-  - test
-  - build
-  - deploy
 
-lint:
+# Jobs lancés sur les branches feat/*, fix/*, chore/*, hotfix/*
+code:format:
+  extends: .format-template
+
+code:lint:
   extends: .lint-template
 
-test:
+test:unit:
   extends: .test-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
+
   before_script:
     - npm ci
     - npx playwright install --with-deps
     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
   script:
     - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
-  tags:
-    - docker
-    - prod
 
-format:
-  extends: .format-template
 
-build:
+# Jobs lancés uniquement sur release
+test:coverage:
+  extends: .coverage-template
+  image: mcr.microsoft.com/playwright:v1.49.1-jammy
+
+  before_script:
+    - npm ci
+    - npx playwright install --with-deps
+    - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
+  script:
+    - npm run test:cov
+    - mkdir -p public/cobertura
+    - cp -r coverage/strastaroute-web/html/* public/cobertura/
+    - cp coverage/strastaroute-web/cobertura-coverage.xml coverage/
+
+code:quality:
+  extends: .quality-template
+
+sec:deps:
+  extends: .deps-template
+
+sec:sast:
+  extends: .sast-template
+
+build:app:
   extends: .build-template
 
-deploy:
+
+# Jobs lancés uniquement sur main/prod
+deploy:app:
   extends: .deploy-template
+
+sec:dast:runtime:
+  image: zaproxy/zap-stable
+  variables:
+    GIT_STRATEGY: none
+  
+  needs:
+    - deploy:app
+
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|prod)$/'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+  script:
+    - mkdir -p /zap/wrk
+    - mkdir -p public
+    - zap-full-scan.py -t $WEB_STAGING_URL -g gen.conf -r /zap/wrk/dast_report.html || true
+    - cp /zap/wrk/dast_report.html public/dast_report.html
+
+  artifacts:
+    when: always
+    paths:
+      - public/dast_report.html
+    expire_in:
+      1 week
+
+pages:
+  extends: .pages-template

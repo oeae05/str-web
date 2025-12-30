@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core'
-import { CirclePlus, LucideAngularModule, RefreshCw, Search } from 'lucide-angular'
-import { IEquipment } from '@interfaces/response-types'
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import { CirclePlus, LucideAngularModule, RefreshCw, Search } from 'lucide-angular';
+import { IEquipment } from '@interfaces/response-types';
 import { IStreetSelection, IStreet } from '@interfaces/street-types'
-import { FormsModule, ReactiveFormsModule } from '@angular/forms'
-import { MatSelectModule } from '@angular/material/select'
-import { MatFormFieldModule } from '@angular/material/form-field'
-import { DragDropModule } from '@angular/cdk/drag-drop'
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatSelectModule } from '@angular/material/select';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { DragDropModule } from '@angular/cdk/drag-drop';
 import { MapService } from '@services/map/map.service'
 import { VectorTileService } from '@services/map/vector-tile.service'
 
@@ -24,24 +24,26 @@ import { VectorTileService } from '@services/map/vector-tile.service'
   standalone: true,
 })
 export class DemonstrationDrawer {
-  readonly SearchIcon = Search
-  readonly RefreshIcon = RefreshCw
+  readonly SearchIcon = Search;
+  readonly RefreshIcon = RefreshCw;
 
-  showEquipmentModal = false
-  dropdownOpen = false
-  selectedEquipments: number[] = []
-  searchQuery = ''
+  showEquipmentModal = false;
+  dropdownOpen = false;
+  selectedEquipments: number[] = [];
+  searchQuery = '';
+  filterEnabled = false;
 
-  @Input() ListOfEquipments: IEquipment[] = []
-  @Output() showModal = new EventEmitter<boolean>()
-  @Output() searchQueryChanged = new EventEmitter<string>()
+  @Input() ListOfEquipments: IEquipment[] = [];
+  @Output() showModal = new EventEmitter<boolean>();
+  @Output() searchQueryChanged = new EventEmitter<string>();
+  @Output() equipmentFilterChanged = new EventEmitter<number[]>();
   // Emits a structured selection so the map can zoom to the street
   @Output() streetSelected = new EventEmitter<IStreetSelection>()
   @Output() filtersReset = new EventEmitter<void>()
 
-  readonly CirclePlus = CirclePlus
+  readonly CirclePlus = CirclePlus;
 
-  suggestions: (IStreet & { display: string })[] = []
+  suggestions: IStreetSelection[] = []
   suggestionsOpen = false
   // composite key => { street, city, count }
   private streetsIndex: Map<string, IStreet & { count: number }> | null = null
@@ -51,34 +53,54 @@ export class DemonstrationDrawer {
   private readonly vectorTileService = inject(VectorTileService)
 
   placeNewEquipment() {
-    this.showEquipmentModal = true
-    this.showModal.emit(this.showEquipmentModal)
-    return
+    this.showEquipmentModal = true;
+    this.showModal.emit(this.showEquipmentModal);
+    return;
   }
 
   toggleDropdown() {
-    this.dropdownOpen = !this.dropdownOpen
+    this.dropdownOpen = !this.dropdownOpen;
   }
 
   toggleEquipment(id: number) {
     if (this.selectedEquipments.includes(id)) {
-      this.selectedEquipments = this.selectedEquipments.filter(e => e !== id)
+      this.selectedEquipments = this.selectedEquipments.filter((e) => e !== id);
     } else {
-      this.selectedEquipments.push(id)
+      this.selectedEquipments = [...this.selectedEquipments, id];
+    }
+    this.emitFilterChange();
+  }
+
+  toggleFilterEnabled() {
+    this.filterEnabled = !this.filterEnabled;
+    if (!this.filterEnabled) {
+      this.dropdownOpen = false;
+    }
+    this.emitFilterChange();
+  }
+
+  private emitFilterChange() {
+    if (this.filterEnabled && this.selectedEquipments.length > 0) {
+      this.equipmentFilterChanged.emit(this.selectedEquipments);
+    } else {
+      this.equipmentFilterChanged.emit([]);
     }
   }
 
   resetFilters() {
-    this.searchQuery = ''
-    this.selectedEquipments = []
-    this.suggestions = []
-    this.suggestionsOpen = false
-    this.mapService.clearStreetHighlights()
-    this.filtersReset.emit()
+    this.searchQuery = '';
+    this.selectedEquipments = [];
+    this.filterEnabled = false;
+    this.dropdownOpen = false;
+    this.emitFilterChange();
+    this.suggestions = [];
+    this.suggestionsOpen = false;
+    this.mapService.clearStreetHighlights();
+    this.filtersReset.emit();
   }
 
   onSearchChange(event: Event) {
-    this.searchQuery = (event.target as HTMLInputElement).value
+    this.searchQuery = (event.target as HTMLInputElement).value;
     if (this.debounceTimer !== undefined) {
       clearTimeout(this.debounceTimer)
     }
@@ -110,11 +132,11 @@ export class DemonstrationDrawer {
     this.suggestionsOpen = false
   }
 
-  applySuggestion(s: IStreet & { display: string }) {
+  applySuggestion(s: IStreetSelection) {
     this.searchQuery = s.street
     this.searchQueryChanged.emit(this.searchQuery)
     // Notify map to focus/zoom to this street
-    this.streetSelected.emit({ street: s.street, city: s.city, full: s.display })
+    this.streetSelected.emit({ street: s.street, city: s.city, full: s.full })
     this.suggestionsOpen = false
   }
 
@@ -194,7 +216,7 @@ export class DemonstrationDrawer {
       .map(e => ({
         street: e.street,
         city: e.city,
-        display: this.composeDisplay(e.street, e.city),
+        full: this.composeDisplay(e.street, e.city),
       }))
 
     this.suggestions = filtered

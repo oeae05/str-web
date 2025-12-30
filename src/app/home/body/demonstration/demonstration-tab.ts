@@ -1,21 +1,21 @@
-import { Component, inject, OnInit } from '@angular/core'
-import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map'
-import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer'
-import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { ApiService } from '@services/API/api'
+import { Component, inject, OnInit } from '@angular/core';
+import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
+import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
+import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ApiService } from '@services/API/api';
 import {
   IDemonstration,
   IEquipment,
   ICoordinates,
   IPointOfInterest,
   IEquipmentPlacement,
-} from '@interfaces/response-types'
-import {map} from 'rxjs/operators'
-import { MapService } from '@services/map/map.service'
+} from '@interfaces/response-types';
+import { map } from 'rxjs/operators';
+import { MapService } from '@services/map/map.service';
 import { IStreetSelection, IStreetExport } from '@interfaces/street-types'
-import { toast } from 'ngx-sonner'
-import { ActivatedRoute, Router } from '@angular/router'
+import { toast } from 'ngx-sonner';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   LucideAngularModule,
   Search,
@@ -26,11 +26,11 @@ import {
   ChevronLeft,
   ChartGantt,
   Construction,
-} from 'lucide-angular'
-import { NgIf } from '@angular/common'
-import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer'
-import { Timeline } from '@app/modals/timeline/timeline'
-import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal'
+} from 'lucide-angular';
+import { NgIf } from '@angular/common';
+import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
+import { Timeline } from '@app/modals/timeline/timeline';
+import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -48,33 +48,33 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
   standalone: true,
 })
 export class DemonstrationTab implements OnInit {
-  displayModalFlag = false
-  displayFilterModalFlag = false
-  displayAddGeometrieModal = false
-  displayAddEquipmentModal = false
-  apiService = inject(ApiService)
-  router = inject(Router)
-  searchQuery = ''
-  mapService = inject(MapService)
-  route = inject(ActivatedRoute)
-  POIs: IPointOfInterest[] = []
-  routeId: string | null = null
-  demonstration: IDemonstration | null = null
-  protected readonly SearchIcon = Search
-  protected readonly mousePointer = MousePointer2
-  protected readonly penTool = PenTool
-  protected readonly ChevronLeftIcon = ChevronLeft
-  protected readonly QrCodeIcon = QrCodeIcon
-  protected readonly XIcon = XIcon
-  protected readonly ChartIcon = ChartGantt
-  protected readonly ConstructionIcon = Construction
-  selectedStreet: IStreetSelection | null = null
-  private lastExport: IStreetExport | null = null
+  displayModalFlag = false;
+  displayFilterModalFlag = false;
+  displayAddGeometrieModal = false;
+  displayAddEquipmentModal = false;
+  apiService = inject(ApiService);
+  router = inject(Router);
+  searchQuery = '';
+  mapService = inject(MapService);
+  route = inject(ActivatedRoute);
+  POIs: IPointOfInterest[] = [];
+  routeId: string | null = null;
+  demonstration: IDemonstration | null = null;
+  protected readonly SearchIcon = Search;
+  protected readonly mousePointer = MousePointer2;
+  protected readonly penTool = PenTool;
+  protected readonly ChevronLeftIcon = ChevronLeft;
+  protected readonly QrCodeIcon = QrCodeIcon;
+  protected readonly XIcon = XIcon;
+  protected readonly ChartIcon = ChartGantt;
+  protected readonly ConstructionIcon = Construction;
+  selectedStreet: IStreetSelection | null = null;
+  private lastExport: IStreetExport | null = null;
 
-  isModalOpen = false
-  qrCodeUrl = ''
-  loading = false
-  isTimelineModalOpen = false
+  isModalOpen = false;
+  qrCodeUrl = '';
+  loading = false;
+  isTimelineModalOpen = false;
 
   async onStreetSelected(sel: IStreetSelection) {
     this.selectedStreet = sel
@@ -112,135 +112,148 @@ export class DemonstrationTab implements OnInit {
   }
 
   safetyEquipments = toSignal(
-    this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),
+    this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
     { initialValue: [] },
-  )
+  );
 
   async ngOnInit() {
-    this.routeId = this.route.snapshot.paramMap.get('id')
+    this.routeId = this.route.snapshot.paramMap.get('id');
     if (!this.routeId) {
-      toast.error('ID de route manquant')
-      return
+      toast.error('ID de route manquant');
+      return;
     }
-    await this.loadDemonstration()
+    await this.loadDemonstration();
     if (this.demonstration) {
-      this.addPOIsToMap(this.POIs)
-      this.addZoneToMap(this.demonstration.geometries)
-      this.addRouteToMap(this.demonstration.eventRoute)
-      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
+      this.addPOIsToMap(this.POIs);
+      this.addZoneToMap(this.demonstration.geometries);
+      this.addRouteToMap(this.demonstration.eventRoute);
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
   }
 
   async loadDemonstration() {
-    return new Promise<void>(resolve => {
-      this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe(res => {
+    return new Promise<void>((resolve) => {
+      this.apiService.get<IDemonstration>(`event/${this.routeId}`).subscribe((res) => {
         if (res.success && res.data) {
-          this.demonstration = res.data
-          this.POIs = res.data.interestPoints
+          this.demonstration = res.data;
+          this.POIs = res.data.interestPoints;
         } else {
-          toast.error('Erreur lors du chargement de la démonstration')
+          toast.error('Erreur lors du chargement de la démonstration');
         }
-        resolve()
-      })
-    })
+        resolve();
+      });
+    });
   }
 
   displayModal($event: boolean) {
-    this.displayModalFlag = $event
+    this.displayModalFlag = $event;
   }
 
   onSearch(query: string) {
-    this.searchQuery = query
+    this.searchQuery = query;
+  }
+
+  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+    if (!this.demonstration) return;
+
+    if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+    } else {
+      const filteredEquipments = this.demonstration.equipmentPlacements.filter((placement) =>
+        selectedEquipmentIds.includes(placement.equipmentId),
+      );
+      this.addEquipmentsToMap(filteredEquipments);
+    }
   }
 
   private addPOIsToMap(pois: IPointOfInterest[]) {
     try {
-      this.mapService.addPOIMarkers(pois)
-    } catch {
-      // Ignore errors
+      this.mapService.addPOIMarkers(pois);
+    } catch (err) {
+      console.warn('Could not add POIs to map', err);
     }
   }
 
   private addEquipmentsToMap(equipments: IEquipmentPlacement[]) {
     try {
-      this.mapService.addEquipmentMarkers(equipments)
-    } catch {
-      // Ignore errors
+      this.mapService.addEquipmentMarkers(equipments);
+    } catch (err) {
+      console.warn('Could not add equipments to map', err);
     }
   }
 
   private addZoneToMap(geometry: ICoordinates[][]) {
     try {
-      this.mapService.addZone(geometry)
-    } catch {
-      // Ignore errors
+      this.mapService.addZone(geometry);
+    } catch (err) {
+      console.warn('Could not add zone to map', err);
     }
   }
 
   private addRouteToMap(route: ICoordinates[][]) {
     try {
-      this.mapService.drawPolyline(route)
-    } catch {
-      // Ignore errors
+      this.mapService.drawPolyline(route);
+    } catch (err) {
+      console.warn('Could not add route to map', err);
     }
   }
 
   displayFilterModal() {
-    this.displayFilterModalFlag = !this.displayFilterModalFlag
-    this.displayAddGeometrieModal = false
-    this.displayAddEquipmentModal = false
+    this.displayFilterModalFlag = !this.displayFilterModalFlag;
+    this.displayAddGeometrieModal = false;
+    this.displayAddEquipmentModal = false;
   }
 
   addGeometrie() {
-    this.displayFilterModalFlag = false
-    this.displayAddEquipmentModal = false
-    this.displayAddGeometrieModal = !this.displayAddGeometrieModal
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.displayAddGeometrieModal = !this.displayAddGeometrieModal;
   }
 
   async addEquipment() {
-    await this.loadDemonstration()
+    await this.loadDemonstration();
     if (this.demonstration) {
-      this.addPOIsToMap(this.POIs)
-      this.addZoneToMap(this.demonstration.geometries)
-      this.addRouteToMap(this.demonstration.eventRoute)
-      this.addEquipmentsToMap(this.demonstration.equipmentPlacements)
+      this.addPOIsToMap(this.POIs);
+      this.addZoneToMap(this.demonstration.geometries);
+      this.addRouteToMap(this.demonstration.eventRoute);
+      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
-    this.displayFilterModalFlag = false
-    this.displayAddGeometrieModal = false
-    this.displayAddEquipmentModal = !this.displayAddEquipmentModal
+    this.displayFilterModalFlag = false;
+    this.displayAddGeometrieModal = false;
+    this.displayAddEquipmentModal = !this.displayAddEquipmentModal;
   }
 
   openModal() {
-    this.isModalOpen = true
+    this.isModalOpen = true;
 
-    if (this.qrCodeUrl || this.loading) return
+    if (this.qrCodeUrl || this.loading) return;
 
-    this.loading = true
+    this.loading = true;
 
-    this.apiService.get<string>(`event/${this.demonstration?.id}/qrcode`).subscribe(res => {
+    this.apiService.get<string>(`event/${this.demonstration?.id}/qrcode`).subscribe((res) => {
       if (res.success && res.data) {
-        this.qrCodeUrl = res.data
+        this.qrCodeUrl = res.data;
       } else {
-        //console.error('Erreur API :', res.error)
+        console.error('Erreur API :', res.error);
       }
 
-      this.loading = false
-    })
+      this.loading = false;
+    });
   }
 
   closeModal() {
-    this.isModalOpen = false
+    this.isModalOpen = false;
   }
 
   openTimelineModal() {
-    this.isTimelineModalOpen = true
+    this.isTimelineModalOpen = !this.isTimelineModalOpen;
   }
 
   closeTimelineModal() {
-    this.isTimelineModalOpen = false
+    this.isTimelineModalOpen = false;
   }
 
   goBack() {
-    this.router.navigate(['/home/demonstrations'])
+    this.router.navigate(['/home/demonstrations']);
   }
 }

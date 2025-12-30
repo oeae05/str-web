@@ -19,7 +19,7 @@
     <!-- Suggestions overlay window -->
     @if (suggestionsOpen && suggestions.length > 0) {
       <div class="suggestions-window" role="listbox" aria-label="Suggestions">
-        @for (s of suggestions; track s.display) {
+        @for (s of suggestions; track s.full) {
           <div
             class="suggestion-item"
             role="option"
@@ -29,14 +29,12 @@
             (keydown.enter)="applySuggestion(s)"
             (keydown.space)="$event.preventDefault(); applySuggestion(s)"
           >
-            {{ s.display }}
+            {{ s.full }}
           </div>
         }
       </div>
     }
   </div>
-
-
 
   <div class="filters-section">
     <div class="filters-header">
@@ -48,8 +46,14 @@
     </div>
 
     <div>
-      <h3>Équipements</h3>
-      <div class="filter-option equipments">
+      <div class="filter-title-row">
+        <h3>Équipements</h3>
+        <label class="toggle-switch">
+          <input type="checkbox" [checked]="filterEnabled" (change)="toggleFilterEnabled()" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="filter-option equipments" [class.disabled]="!filterEnabled">
         <div
           class="dropdown"
           tabindex="0"
@@ -61,9 +65,13 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown()"
         >
           <span class="dropdown-label">
-            {{ selectedEquipments.length > 0 ? selectedEquipments.length + ' sélectionnés' : 'Choisir des équipements' }}
+            {{
+              selectedEquipments.length > 0
+                ? selectedEquipments.length + ' sélectionnés'
+                : 'Choisir des équipements'
+            }}
           </span>
-          @if (dropdownOpen){
+          @if (dropdownOpen) {
             <span class="arrow">▼</span>
           } @else {
             <span class="arrow">►</span>

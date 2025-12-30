@@ -6,10 +6,16 @@
     <h3>Créer une nouvelle équipe</h3>
     <div class="input-field">
       <label for="team-name">Nom de l'équipe</label>
-      <input required type="text" [(ngModel)]="teamName" name="team-name" placeholder="Nom de l'équipe" />
+      <input
+        required
+        type="text"
+        [(ngModel)]="teamName"
+        name="team-name"
+        placeholder="Nom de l'équipe"
+      />
     </div>
     <div class="input-field">
-      <label for="team-member">Membres</label>
+      <label for="team-member">Employés</label>
       <div class="member-select">
         <div
           class="dropdown"
@@ -22,9 +28,13 @@
           (keydown.space)="$event.preventDefault(); toggleDropdown('member')"
         >
           <span class="dropdown-label">
-            {{ selectedMembers.length > 0 ? selectedMembers.length + ' sélectionnés' : 'Choisir des membres' }}
+            {{
+              selectedMembers.length > 0
+                ? selectedMembers.length + ' sélectionnés'
+                : 'Choisir des employés'
+            }}
           </span>
-          @if (memberDropdownOpen){
+          @if (memberDropdownOpen) {
             <span class="arrow">▼</span>
           } @else {
             <span class="arrow">►</span>
@@ -65,7 +75,7 @@
           <span class="dropdown-label">
             {{ selectedEventId ? getEventName(selectedEventId) : 'Choisir un événement' }}
           </span>
-          @if (eventDropdownOpen){
+          @if (eventDropdownOpen) {
             <span class="arrow">▼</span>
           } @else {
             <span class="arrow">►</span>
@@ -82,7 +92,7 @@
                     [checked]="selectedEventId === event.id"
                     (change)="setSelectedEvent(event.id)"
                   />
-                  {{ event.title }} - {{ event.startDate | date : 'dd/MM/yyyy' }}
+                  {{ event.title }} - {{ event.startDate | date: 'dd/MM/yyyy' }}
                 </label>
               </div>
             }
@@ -92,11 +102,11 @@
     </div>
     <div class="form-btn">
       <button class="btn-cancel" (click)="cancelCreateTeam()">
-        <lucide-icon [name]="DeleteIcon" > </lucide-icon>
+        <lucide-icon [name]="DeleteIcon"> </lucide-icon>
         Effacer
       </button>
       <button class="btn-add" (click)="createTeam()">
-        <lucide-icon [name]="PlusIcon" > </lucide-icon>
+        <lucide-icon [name]="PlusIcon"> </lucide-icon>
         Ajouter
       </button>
     </div>
@@ -106,14 +116,20 @@
     <div class="tool-bar">
       <div class="btn-tool-bar">
         <button>
-          <lucide-icon [name]="ListIcon" ></lucide-icon>
+          <lucide-icon [name]="ListIcon"></lucide-icon>
           Vue Liste
         </button>
       </div>
 
       <div class="search-tool">
-        <lucide-icon [name]="SearchIcon" ></lucide-icon>
-        <input class="team-search" [(ngModel)]="doSearchTeam" type="text" placeholder="Rechercher une équipe..." (input)="onSearch()" />
+        <lucide-icon [name]="SearchIcon"></lucide-icon>
+        <input
+          class="team-search"
+          [(ngModel)]="doSearchTeam"
+          type="text"
+          placeholder="Rechercher une équipe..."
+          (input)="onSearch()"
+        />
       </div>
     </div>
     <div class="list-display">
@@ -126,55 +142,49 @@
           (keydown.enter)="editTeam(team.id)"
           (keydown.space)="$event.preventDefault(); editTeam(team.id)"
         >
-
-        <div class="team-card">
-
-          <div class="team-info">
-
-            <div class="team-name">
-              <lucide-icon class="team-avatar" [name]="UserIcon" ></lucide-icon>
-              <p>{{ team.name }}</p>
-            </div>
-
-            <div class="team-indicators">
-
-              <div class="team-members">
-                <lucide-icon class="folder-icon" [name]="MemberIcon" size="20" ></lucide-icon>
-                <p>
-                  @if (team.members.length === 1) {
-                    {{ team.members.length }} membre
-                  } @else {
-                    {{ team.members.length }} membres
-                  }
-                </p>
+          <div class="team-card">
+            <div class="team-info">
+              <div class="team-name">
+                <lucide-icon class="team-avatar" [name]="UserIcon"></lucide-icon>
+                <p>{{ team.name }}</p>
               </div>
 
-              <div class="team-project">
-                <lucide-icon class="folder-icon" [name]="FolderIcon" size="20" ></lucide-icon>
-                <p>
-                  {{ getEventName(team.eventId) }}
-                </p>
+              <div class="team-indicators">
+                <div class="team-members">
+                  <lucide-icon class="folder-icon" [name]="MemberIcon" size="20"></lucide-icon>
+                  <p>
+                    @if (team.members.length === 1) {
+                      {{ team.members.length }} employé
+                    } @else {
+                      {{ team.members.length }} employés
+                    }
+                  </p>
+                </div>
+
+                <div class="team-project">
+                  <lucide-icon class="folder-icon" [name]="FolderIcon" size="20"></lucide-icon>
+                  <p>
+                    {{ getEventName(team.eventId) }}
+                  </p>
+                </div>
               </div>
             </div>
 
+            <div class="team-actions">
+              <button class="btn-edit" (click)="editTeam(team.id)">
+                <lucide-icon [name]="EditIcon"></lucide-icon>
+                Éditer
+              </button>
+              <button class="btn-delete" (click)="deleteTeam(team.id)">
+                <lucide-icon [name]="TrashIcon"></lucide-icon>
+                Supprimer
+              </button>
+            </div>
           </div>
-
-          <div class="team-actions">
-            <button class="btn-edit" (click)="editTeam(team.id)">
-              <lucide-icon [name]="EditIcon"></lucide-icon>
-              Éditer
-            </button>
-            <button class="btn-delete" (click)="deleteTeam(team.id)">
-              <lucide-icon [name]="TrashIcon"></lucide-icon>
-              Supprimer
-            </button>
-          </div>
-
-        </div>
         </a>
       }
       @if (filteredTeamList.length === 0) {
-        <div class="no-results" style="padding: 20px; text-align: center; color: gray;">
+        <div class="no-results" style="padding: 20px; text-align: center; color: gray">
           <p>Aucune équipe trouvée pour "{{ doSearchTeam }}"</p>
         </div>
       }
