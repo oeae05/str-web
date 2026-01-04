@@ -350,11 +350,7 @@ export class DemonstrationTab implements OnInit {
     this.isEditingCourse = true
 
     // Enter edit mode
-    this.mapService.enterEditMode(
-      course,
-      (updatedRoute) => this.saveEditedCourse(updatedRoute),
-      () => this.cancelCourseEdit()
-    )
+    this.mapService.enterEditMode(course)
 
     toast.info(`Mode édition: ${course.name}. Cliquez sur un point pour le modifier/supprimer, ou sur la carte pour ajouter un point.`)
   }

@@ -493,7 +493,7 @@ export class MapService {
   }
 
   // Course editing methods
-  enterEditMode(course: ICourse, onSave: (updated: ICoordinates[]) => void, onCancel: () => void) {
+  enterEditMode(course: ICourse ) {
     if (!this.map) return
 
     this.editingCourse = course
@@ -513,7 +513,7 @@ export class MapService {
 
     // Handle map clicks for adding points
     this.map.on('click', (e: L.LeafletMouseEvent) => {
-      this.handleEditMapClick(e, onSave)
+      this.handleEditMapClick(e)
     })
   }
 
@@ -615,7 +615,7 @@ export class MapService {
     this.rebuildEditMarkers()
   }
 
-  private handleEditMapClick(e: L.LeafletMouseEvent, onSave: (updated: ICoordinates[]) => void) {
+  private handleEditMapClick(e: L.LeafletMouseEvent) {
     if (!this.editingCourse) return
 
     const newCoord: ICoordinates = {
