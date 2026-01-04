@@ -91,6 +91,11 @@ export class DemonstrationTab implements OnInit {
   isEditingCourse = false
   editingCourse: ICourse | null = null
 
+  // Zone editing state
+  isEditingZone = false
+  editingZoneIndex: number | null = null
+  currentZoneAction: 'edit' | 'delete' | null = null
+
   // Geometry management state
   currentGeometryType: GeometryType | null = null
   currentGeometryAction: GeometryAction | null = null
@@ -181,9 +186,15 @@ export class DemonstrationTab implements OnInit {
     }
   }
 
-  private addZoneToMap(geometry: ICoordinates[][]) {
+  private addZoneToMap(geometry: ICoordinates[][], makeClickable = false) {
     try {
-      this.mapService.addZone(geometry);
+      if (makeClickable) {
+        this.mapService.addZone(geometry, (zoneIndex, zone) => {
+          this.onZoneClicked(zoneIndex, zone);
+        });
+      } else {
+        this.mapService.addZone(geometry);
+      }
     } catch (err) {
       console.warn('Could not add zone to map', err);
     }
@@ -299,8 +310,6 @@ export class DemonstrationTab implements OnInit {
         if (type === 'route') {
           this.courseListMode = 'select'
           this.isCourseListModalOpen = true
-        } else {
-          toast.info('Mode sélection - Fonctionnalité à implémenter')
         }
         break
       case 'edit':
@@ -308,7 +317,11 @@ export class DemonstrationTab implements OnInit {
           this.courseListMode = 'edit'
           this.isCourseListModalOpen = true
         } else {
-          toast.info('Mode modification pour zones - Fonctionnalité à implémenter')
+          this.currentZoneAction = 'edit'
+          toast.info('Cliquez sur une zone pour la modifier')
+          if (this.demonstration) {
+            this.addZoneToMap(this.demonstration.geometries, true)
+          }
         }
         break
       case 'delete':
@@ -316,7 +329,11 @@ export class DemonstrationTab implements OnInit {
           this.courseListMode = 'delete'
           this.isCourseListModalOpen = true
         } else {
-          toast.info('Mode suppression pour zones - Fonctionnalité à implémenter')
+          this.currentZoneAction = 'delete'
+          toast.info('Cliquez sur une zone pour la supprimer')
+          if (this.demonstration) {
+            this.addZoneToMap(this.demonstration.geometries, true)
+          }
         }
         break
     }
@@ -370,6 +387,101 @@ export class DemonstrationTab implements OnInit {
     this.mapService.exitEditMode()
     this.isEditingCourse = false
     this.editingCourse = null
+  }
+
+  // Zone editing handlers
+  onZoneClicked(zoneIndex: number, zone: ICoordinates[]) {
+    if (this.currentZoneAction === 'edit') {
+      this.startEditingZone(zoneIndex, zone)
+    } else if (this.currentZoneAction === 'delete') {
+      this.deleteZone(zoneIndex)
+    }
+  }
+
+  startEditingZone(zoneIndex: number, zone: ICoordinates[]) {
+    this.editingZoneIndex = zoneIndex
+    this.isEditingZone = true
+    this.currentZoneAction = null
+
+    this.mapService.enterZoneEditMode(
+      zoneIndex,
+      zone,
+      (updatedZone) => this.saveEditedZone(updatedZone),
+      () => this.cancelZoneEdit()
+    )
+
+    toast.info('Mode édition de zone activé. Cliquez sur un point pour le déplacer/supprimer, ou sur la carte pour ajouter un point.')
+  }
+
+  async saveEditedZone(updatedZone?: ICoordinates[]) {
+    if (!this.demonstration || this.editingZoneIndex === null) return
+
+    const zone = updatedZone || this.mapService.getCurrentEditedZone()
+    if (!zone) {
+      toast.error('Impossible de récupérer la zone éditée')
+      return
+    }
+
+    // Update the geometries array
+    const geometries = [...this.demonstration.geometries]
+    geometries[this.editingZoneIndex] = zone
+
+    // Save to API
+    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
+      geometries: geometries,
+    })
+
+    toast.success('Zone mise à jour avec succès')
+    this.cancelZoneEdit()
+
+    // Reload demonstration
+    await this.loadDemonstration()
+    if (this.demonstration) {
+      this.addZoneToMap(this.demonstration.geometries)
+    }
+  }
+
+  cancelZoneEdit() {
+    this.mapService.exitZoneEditMode()
+    this.isEditingZone = false
+    this.editingZoneIndex = null
+    this.currentZoneAction = null
+
+    // Redraw zones normally
+    if (this.demonstration) {
+      this.addZoneToMap(this.demonstration.geometries)
+    }
+  }
+
+  async deleteZone(zoneIndex: number) {
+    if (!this.demonstration) return
+
+    const zoneName = `Zone ${zoneIndex + 1}`
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer ${zoneName} ?`)) {
+      this.currentZoneAction = null
+      if (this.demonstration) {
+        this.addZoneToMap(this.demonstration.geometries)
+      }
+      return
+    }
+
+    // Remove the zone from geometries
+    const geometries = [...this.demonstration.geometries]
+    geometries.splice(zoneIndex, 1)
+
+    // Save to API
+    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
+      geometries: geometries,
+    })
+
+    toast.success(`${zoneName} supprimée avec succès`)
+    this.currentZoneAction = null
+
+    // Reload demonstration
+    await this.loadDemonstration()
+    if (this.demonstration) {
+      this.addZoneToMap(this.demonstration.geometries)
+    }
   }
 
   private startCreatingGeometry() {

@@ -3,7 +3,9 @@
     <ng-content></ng-content>
   </div>
   <div class="submenu" *ngIf="showMenu">
-    <button class="submenu-item" (click)="onActionClick('select')">Sélection</button>
+    @if (geometryType === 'route') {
+      <button class="submenu-item" (click)="onActionClick('select')">Sélection</button>
+    }
     <button class="submenu-item" (click)="onActionClick('create')">Création</button>
     <button class="submenu-item" (click)="onActionClick('edit')">Modification</button>
     <button class="submenu-item" (click)="onActionClick('delete')">Suppression</button>
