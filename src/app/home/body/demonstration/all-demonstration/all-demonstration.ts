@@ -75,9 +75,9 @@ export class AllDemonstration implements OnInit {
   }
 
   async showDemonstrationRoute(id: number) {
-    const demonstration = await this.demonstationService.getDemonstrationById(id)
+    const demonstration = await this.demonstationService.getDemonstrationById(id);
     if (demonstration && demonstration.courses) {
-      this.mapService.drawCourses(demonstration.courses)
+      this.mapService.drawCourses(demonstration.courses);
     }
   }
 

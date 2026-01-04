@@ -1,11 +1,11 @@
-import { Component, inject, Input, Output, EventEmitter } from '@angular/core'
-import { Trash2 } from 'lucide-angular'
-import { LucideAngularModule } from 'lucide-angular'
-import { DragDropModule } from '@angular/cdk/drag-drop'
-import { CommonModule, DatePipe } from '@angular/common'
-import { ICourse } from '@interfaces/response-types'
-import { CourseService } from '@services/Course/course.service'
-import { toast } from 'ngx-sonner'
+import { Component, inject, Input, Output, EventEmitter } from '@angular/core';
+import { Trash2 } from 'lucide-angular';
+import { LucideAngularModule } from 'lucide-angular';
+import { DragDropModule } from '@angular/cdk/drag-drop';
+import { CommonModule, DatePipe } from '@angular/common';
+import { ICourse } from '@interfaces/response-types';
+import { CourseService } from '@services/Course/course.service';
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-course-list-modal',
@@ -15,46 +15,49 @@ import { toast } from 'ngx-sonner'
   standalone: true,
 })
 export class CourseListModal {
-  @Input() courses: ICourse[] = []
-  @Input() mode: 'select' | 'delete' | 'edit' = 'select'
-  @Output() closed = new EventEmitter<void>()
-  @Output() courseDeleted = new EventEmitter<number>()
-  @Output() courseSelected = new EventEmitter<ICourse>()
-  @Output() courseEditSelected = new EventEmitter<ICourse>()
+  @Input() courses: ICourse[] = [];
+  @Input() mode: 'select' | 'delete' | 'edit' = 'select';
+  @Output() closed = new EventEmitter<void>();
+  @Output() courseDeleted = new EventEmitter<number>();
+  @Output() courseSelected = new EventEmitter<ICourse>();
+  @Output() courseEditSelected = new EventEmitter<ICourse>();
 
-  readonly TrashIcon = Trash2
+  readonly TrashIcon = Trash2;
 
-  courseService = inject(CourseService)
+  courseService = inject(CourseService);
 
   get modalTitle(): string {
-    if (this.mode === 'delete') return 'Supprimer des courses'
-    if (this.mode === 'edit') return 'Modifier une course'
-    return 'Sélectionner une course'
+    if (this.mode === 'delete') return 'Supprimer des courses';
+    if (this.mode === 'edit') return 'Modifier une course';
+    return 'Sélectionner une course';
   }
 
   closeModal() {
-    this.closed.emit()
+    this.closed.emit();
   }
 
   onCourseClick(course: ICourse) {
     if (this.mode === 'edit') {
-      this.courseEditSelected.emit(course)
+      this.courseEditSelected.emit(course);
     } else {
-      this.courseSelected.emit(course)
+      this.courseSelected.emit(course);
     }
   }
 
   deleteCourse(course: ICourse, event: Event) {
-    event.stopPropagation()
+    event.stopPropagation();
     if (confirm(`Êtes-vous sûr de vouloir supprimer la course "${course.name}" ?`)) {
-      this.courseService.deleteCourse(course.id).subscribe(res => {
+      this.courseService.deleteCourse(course.id).subscribe((res) => {
         if (res.success) {
-          toast.success(`Course "${course.name}" supprimée avec succès`)
-          this.courseDeleted.emit(course.id)
+          toast.success(`Course "${course.name}" supprimée avec succès`);
+          this.courseDeleted.emit(course.id);
         } else {
-          toast.error('Erreur lors de la suppression de la course: ' + (res.error?.message || 'Erreur inconnue'))
+          toast.error(
+            'Erreur lors de la suppression de la course: ' +
+              (res.error?.message || 'Erreur inconnue'),
+          );
         }
-      })
+      });
     }
   }
 }

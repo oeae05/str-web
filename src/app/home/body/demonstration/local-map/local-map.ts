@@ -19,17 +19,17 @@ import { IPointOfInterest } from '@interfaces/response-types';
   standalone: true,
 })
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
-  @Input() searchQuery = ''
-  @Input() poiList: IPointOfInterest[] = []
-  private map!: L.Map
-  private vectorLayer!: L.Layer
-  private mapService = inject(MapService)
-  private tileLayer!: L.TileLayer
+  @Input() searchQuery = '';
+  @Input() poiList: IPointOfInterest[] = [];
+  private map!: L.Map;
+  private vectorLayer!: L.Layer;
+  private mapService = inject(MapService);
+  private tileLayer!: L.TileLayer;
 
-  LAT_MIN = 48.43
-  LAT_MAX = 48.68
-  LON_MIN = 7.60
-  LON_MAX = 7.88
+  LAT_MIN = 48.43;
+  LAT_MAX = 48.68;
+  LON_MIN = 7.6;
+  LON_MAX = 7.88;
 
   bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX]);
 
@@ -138,28 +138,28 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.tileLayer = L.tileLayer('http://localhost:3000/uploads/{z}/{x}/{y}.png', {
       minZoom: 12,
       maxZoom: 20,
-    })
+    });
 
     // Add tile layer to map
-    this.tileLayer.addTo(this.map)
+    this.tileLayer.addTo(this.map);
 
-    this.createVectorLayer()
+    this.createVectorLayer();
     this.map.on('zoomend', () => {
-      const currentZoom = this.map.getZoom()
+      const currentZoom = this.map.getZoom();
 
       // Manage vector layer visibility
       if (currentZoom >= 19) {
         if (this.vectorLayer && this.map.hasLayer(this.vectorLayer)) {
-          this.map.removeLayer(this.vectorLayer)
+          this.map.removeLayer(this.vectorLayer);
         }
       } else {
         if (this.vectorLayer && !this.map.hasLayer(this.vectorLayer)) {
-          this.map.addLayer(this.vectorLayer)
+          this.map.addLayer(this.vectorLayer);
         }
       }
-    })
+    });
 
-    this.mapService.setMap(this.map)
+    this.mapService.setMap(this.map);
   }
 }
 

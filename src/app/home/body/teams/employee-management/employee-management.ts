@@ -167,11 +167,11 @@ export class EmployeeManagement implements OnInit {
     }
 
     // 7. Launch the search
-    const result = this.fuse.search(this.doSearchEmp)
+    const result = this.fuse.search(this.doSearchEmp);
 
     // 8. Fuse returns an array of objects { item, refIndex, score }.
     // We must extract "item" to retrieve our ITeamMember object.
-    this.filteredEmployeeList = result.map(r => r.item)
+    this.filteredEmployeeList = result.map((r) => r.item);
   }
 
   protected closeEditTeamModal($event: boolean) {

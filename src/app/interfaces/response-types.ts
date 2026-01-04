@@ -71,35 +71,35 @@ export interface IAuthResponse {
   access_token: string;
 }
 export interface IDemonstration {
-  id: number
-  startDate: string
-  endDate: string
-  title: string
-  description: string
-  courses: ICourse[]
-  geometries: ICoordinates[][]
-  createdAt: string
-  updatedAt: string
-  equipmentPlacements: IEquipmentPlacement[]
-  teams: ITeam[]
-  interestPoints: IPointOfInterest[]
-  warningPoints: IWarningPoints[]
-  status: 'VALIDEE' | 'EN_ATTENTE'
+  id: number;
+  startDate: string;
+  endDate: string;
+  title: string;
+  description: string;
+  courses: ICourse[];
+  geometries: ICoordinates[][];
+  createdAt: string;
+  updatedAt: string;
+  equipmentPlacements: IEquipmentPlacement[];
+  teams: ITeam[];
+  interestPoints: IPointOfInterest[];
+  warningPoints: IWarningPoints[];
+  status: 'VALIDEE' | 'EN_ATTENTE';
 }
 
 export interface ICourse {
-  id: number
-  eventId: number
-  name: string
-  route: ICoordinates[]
-  startDate: string
-  endDate: string
-  color: string
-  distance: number
-  minSpeed: number
-  highSpeed: number
-  createdAt: string
-  updatedAt: string
+  id: number;
+  eventId: number;
+  name: string;
+  route: ICoordinates[];
+  startDate: string;
+  endDate: string;
+  color: string;
+  distance: number;
+  minSpeed: number;
+  highSpeed: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ITeam {

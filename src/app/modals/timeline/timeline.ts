@@ -11,8 +11,8 @@ import { GanttView } from '@app/modals/timeline/gantt-view/gantt-view';
   standalone: true,
 })
 export class Timeline {
-  @Input() event: IDemonstration | null = null
-  @Output() closeModal = new EventEmitter<boolean>()
+  @Input() event: IDemonstration | null = null;
+  @Output() closeModal = new EventEmitter<boolean>();
 
   protected readonly XIcon = XIcon;
   changeModalView = false;

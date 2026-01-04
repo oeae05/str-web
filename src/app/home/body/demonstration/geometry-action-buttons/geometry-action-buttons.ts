@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core'
-import { CommonModule } from '@angular/common'
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
-export type GeometryType = 'zone' | 'route'
+export type GeometryType = 'zone' | 'route';
 
 @Component({
   selector: 'app-geometry-action-buttons',
@@ -11,19 +11,19 @@ export type GeometryType = 'zone' | 'route'
   imports: [CommonModule],
 })
 export class GeometryActionButtons {
-  @Input() geometryType: GeometryType = 'zone'
-  @Output() save = new EventEmitter<void>()
-  @Output() cancelled = new EventEmitter<void>()
+  @Input() geometryType: GeometryType = 'zone';
+  @Output() save = new EventEmitter<void>();
+  @Output() cancelled = new EventEmitter<void>();
 
   get title(): string {
-    return this.geometryType === 'zone' ? 'Zone' : 'Itinéraire'
+    return this.geometryType === 'zone' ? 'Zone' : 'Itinéraire';
   }
 
   onSave() {
-    this.save.emit()
+    this.save.emit();
   }
 
   onCancel() {
-    this.cancelled.emit()
+    this.cancelled.emit();
   }
 }

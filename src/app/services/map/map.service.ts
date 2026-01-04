@@ -7,38 +7,38 @@ import {
   IEquipmentPlacement,
   IPointOfInterest,
   ICourse,
-} from '@interfaces/response-types'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { map } from 'rxjs'
-import { ApiService } from '../API/api'
-import { BehaviorSubject } from 'rxjs'
+} from '@interfaces/response-types';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { ApiService } from '../API/api';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
-  private map: L.Map | null = null
-  private poiLayer: L.LayerGroup | null = null
-  private zoneLayer: L.LayerGroup | null = null
-  private routeLayer: L.LayerGroup | null = null
-  private equipmentLayer: L.LayerGroup | null = null
-  private editLayer: L.LayerGroup | null = null
-  private poiMarkers = new Map<number, L.Marker>()
-  private coursePolylines = new Map<number, L.Polyline[]>()
+  private map: L.Map | null = null;
+  private poiLayer: L.LayerGroup | null = null;
+  private zoneLayer: L.LayerGroup | null = null;
+  private routeLayer: L.LayerGroup | null = null;
+  private equipmentLayer: L.LayerGroup | null = null;
+  private editLayer: L.LayerGroup | null = null;
+  private poiMarkers = new Map<number, L.Marker>();
+  private coursePolylines = new Map<number, L.Polyline[]>();
 
   // Course editing state
-  private editingCourse: ICourse | null = null
-  private editMarkers: L.CircleMarker[] = []
-  private editPolyline: L.Polyline | null = null
-  private editingPointIndex: number | null = null
+  private editingCourse: ICourse | null = null;
+  private editMarkers: L.CircleMarker[] = [];
+  private editPolyline: L.Polyline | null = null;
+  private editingPointIndex: number | null = null;
 
   // Zone editing state
-  private editingZoneIndex: number | null = null
-  private editingZone: ICoordinates[] | null = null
-  private zoneEditMarkers: L.CircleMarker[] = []
-  private zoneEditPolygon: L.Polygon | null = null
-  private editingZonePointIndex: number | null = null
-  private zonePolygons = new Map<number, L.Polygon>()
-  private onZoneEditSave: ((updated: ICoordinates[]) => void) | null = null
-  private onZoneEditCancel: (() => void) | null = null
+  private editingZoneIndex: number | null = null;
+  private editingZone: ICoordinates[] | null = null;
+  private zoneEditMarkers: L.CircleMarker[] = [];
+  private zoneEditPolygon: L.Polygon | null = null;
+  private editingZonePointIndex: number | null = null;
+  private zonePolygons = new Map<number, L.Polygon>();
+  private onZoneEditSave: ((updated: ICoordinates[]) => void) | null = null;
+  private onZoneEditCancel: (() => void) | null = null;
 
   private readonly apiService = inject(ApiService);
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
@@ -115,11 +115,11 @@ export class MapService {
       this.editLayer.addTo(this.map);
     }
 
-    const currentPois = this.pois()
+    const currentPois = this.pois();
     if (currentPois && currentPois.length) {
-      this.addPOIMarkers(currentPois)
+      this.addPOIMarkers(currentPois);
     } else {
-      this.map.invalidateSize()
+      this.map.invalidateSize();
     }
   }
 
@@ -140,12 +140,14 @@ export class MapService {
     this.equipmentLayer ??= L.layerGroup().addTo(this.map);
     this.equipmentLayer.clearLayers();
 
-    equipments.forEach(equipmentPlacement => {
+    equipments.forEach((equipmentPlacement) => {
       if (equipmentPlacement.coordinates) {
-        const equipment = this.equipementList().find(e => e.id === equipmentPlacement.equipmentId)
+        const equipment = this.equipementList().find(
+          (e) => e.id === equipmentPlacement.equipmentId,
+        );
 
         if (equipment) {
-          const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`
+          const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`;
           const customIcon = L.icon({
             iconUrl: iconUrl,
             iconSize: [40, 40],
@@ -181,7 +183,10 @@ export class MapService {
     this.map.invalidateSize();
   }
 
-  addZone(geometry: ICoordinates[][], onZoneClick?: (zoneIndex: number, zone: ICoordinates[]) => void) {
+  addZone(
+    geometry: ICoordinates[][],
+    onZoneClick?: (zoneIndex: number, zone: ICoordinates[]) => void,
+  ) {
     if (!this.map) return;
 
     this.zoneLayer ??= L.layerGroup().addTo(this.map);
@@ -197,7 +202,7 @@ export class MapService {
       const polygon = L.polygon(latLngs, {
         color: 'rgb(43, 214, 131)',
         fillOpacity: 0.2,
-        weight: 3
+        weight: 3,
       }).addTo(this.zoneLayer!);
 
       // Make zone clickable if callback provided
@@ -250,58 +255,58 @@ export class MapService {
 
   drawCourses(courses: ICourse[]) {
     if (!this.map || !courses) {
-      return
+      return;
     }
 
-    this.routeLayer ??= L.layerGroup().addTo(this.map)
-    this.routeLayer.clearLayers()
-    this.coursePolylines.clear()
+    this.routeLayer ??= L.layerGroup().addTo(this.map);
+    this.routeLayer.clearLayers();
+    this.coursePolylines.clear();
 
-    const bounds = L.latLngBounds([])
+    const bounds = L.latLngBounds([]);
 
-    courses.forEach(course => {
+    courses.forEach((course) => {
       if (!course.route || course.route.length < 2) {
-        console.warn('drawCourses - course sans route ou route trop courte:', course.name)
-        return
+        console.warn('drawCourses - course sans route ou route trop courte:', course.name);
+        return;
       }
 
       // Convert coordinates to LatLng for Leaflet
-      const latLngs = course.route.map(c => L.latLng(c.latitude, c.longitude))
+      const latLngs = course.route.map((c) => L.latLng(c.latitude, c.longitude));
 
       // Create the polyline with the course color
       const polyline = L.polyline(latLngs, {
         color: course.color || 'blue',
         weight: 4,
-        opacity: 0.7
-      }).addTo(this.routeLayer!)
+        opacity: 0.7,
+      }).addTo(this.routeLayer!);
 
-      polyline.bindPopup(`<div class="course-popup"><b>${course.name}</b></div>`)
-      bounds.extend(polyline.getBounds())
+      polyline.bindPopup(`<div class="course-popup"><b>${course.name}</b></div>`);
+      bounds.extend(polyline.getBounds());
 
       // Store the polyline for later zoom
-      this.coursePolylines.set(course.id, [polyline])
-    })
+      this.coursePolylines.set(course.id, [polyline]);
+    });
 
     if (bounds.isValid()) {
-      this.map.fitBounds(bounds)
+      this.map.fitBounds(bounds);
     } else {
-      console.warn('drawCourses - bounds invalides, pas de zoom')
+      console.warn('drawCourses - bounds invalides, pas de zoom');
     }
   }
 
   zoomToCourse(courseId: number) {
-    if (!this.map) return
+    if (!this.map) return;
 
-    const polylines = this.coursePolylines.get(courseId)
-    if (!polylines || polylines.length === 0) return
+    const polylines = this.coursePolylines.get(courseId);
+    if (!polylines || polylines.length === 0) return;
 
-    const bounds = L.latLngBounds([])
-    polylines.forEach(polyline => {
-      bounds.extend(polyline.getBounds())
-    })
+    const bounds = L.latLngBounds([]);
+    polylines.forEach((polyline) => {
+      bounds.extend(polyline.getBounds());
+    });
 
     if (bounds.isValid()) {
-      this.map.fitBounds(bounds, { padding: [50, 50] })
+      this.map.fitBounds(bounds, { padding: [50, 50] });
     }
   }
 
@@ -404,9 +409,9 @@ export class MapService {
   }
 
   private buildPopupHtml(poi: IPointOfInterest): string {
-    const images = poi.images ?? []
-    const hasImages = images.length > 0
-    const carouselId = `carousel-${poi.id ?? Math.random()}`
+    const images = poi.images ?? [];
+    const hasImages = images.length > 0;
+    const carouselId = `carousel-${poi.id ?? Math.random()}`;
 
     let imagesHtml: string;
     if (hasImages && images.length >= 2) {
@@ -493,48 +498,48 @@ export class MapService {
   }
 
   // Course editing methods
-  enterEditMode(course: ICourse ) {
-    if (!this.map) return
+  enterEditMode(course: ICourse) {
+    if (!this.map) return;
 
-    this.editingCourse = course
-    this.editLayer ??= L.layerGroup().addTo(this.map)
-    this.editLayer.clearLayers()
+    this.editingCourse = course;
+    this.editLayer ??= L.layerGroup().addTo(this.map);
+    this.editLayer.clearLayers();
 
     // Create editable markers for each point
     course.route.forEach((coord, index) => {
-      this.createEditMarker(coord, index)
-    })
+      this.createEditMarker(coord, index);
+    });
 
     // Draw the polyline
-    this.redrawEditPolyline()
+    this.redrawEditPolyline();
 
     // Zoom to course
-    this.zoomToCourse(course.id)
+    this.zoomToCourse(course.id);
 
     // Handle map clicks for adding points
     this.map.on('click', (e: L.LeafletMouseEvent) => {
-      this.handleEditMapClick(e)
-    })
+      this.handleEditMapClick(e);
+    });
   }
 
   exitEditMode() {
-    if (!this.map) return
+    if (!this.map) return;
 
     // Remove event listeners
-    this.map.off('click')
+    this.map.off('click');
 
     // Clear edit layer
-    this.editLayer?.clearLayers()
+    this.editLayer?.clearLayers();
 
     // Reset state
-    this.editingCourse = null
-    this.editMarkers = []
-    this.editPolyline = null
-    this.editingPointIndex = null
+    this.editingCourse = null;
+    this.editMarkers = [];
+    this.editPolyline = null;
+    this.editingPointIndex = null;
   }
 
   private createEditMarker(coord: ICoordinates, index: number) {
-    if (!this.map || !this.editingCourse) return
+    if (!this.map || !this.editingCourse) return;
 
     const marker = L.circleMarker([coord.latitude, coord.longitude], {
       radius: 8,
@@ -543,18 +548,18 @@ export class MapService {
       weight: 2,
       opacity: 1,
       fillOpacity: 0.8,
-    })
+    });
 
     // Create popup with edit/delete buttons
-    const popupContent = this.buildEditPointPopup(index)
-    marker.bindPopup(popupContent)
+    const popupContent = this.buildEditPointPopup(index);
+    marker.bindPopup(popupContent);
 
     marker.on('popupopen', () => {
-      this.initEditPointButtons(index)
-    })
+      this.initEditPointButtons(index);
+    });
 
-    marker.addTo(this.editLayer!)
-    this.editMarkers[index] = marker
+    marker.addTo(this.editLayer!);
+    this.editMarkers[index] = marker;
   }
 
   private buildEditPointPopup(index: number): string {
@@ -570,211 +575,219 @@ export class MapService {
           </button>
         </div>
       </div>
-    `
+    `;
   }
 
   private initEditPointButtons(index: number) {
-    const editBtn = document.getElementById(`edit-point-${index}`)
-    const deleteBtn = document.getElementById(`delete-point-${index}`)
+    const editBtn = document.getElementById(`edit-point-${index}`);
+    const deleteBtn = document.getElementById(`delete-point-${index}`);
 
     if (editBtn) {
       editBtn.addEventListener('click', (e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        this.startEditingPoint(index)
-      })
+        e.preventDefault();
+        e.stopPropagation();
+        this.startEditingPoint(index);
+      });
     }
 
     if (deleteBtn) {
       deleteBtn.addEventListener('click', (e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        this.deletePoint(index)
-      })
+        e.preventDefault();
+        e.stopPropagation();
+        this.deletePoint(index);
+      });
     }
   }
 
   private startEditingPoint(index: number) {
-    this.editingPointIndex = index
+    this.editingPointIndex = index;
     // Close all popups
-    this.editMarkers.forEach(marker => marker.closePopup())
+    this.editMarkers.forEach((marker) => marker.closePopup());
     // Highlight the marker being edited
-    this.editMarkers[index].setStyle({ fillColor: 'orange', radius: 10 })
+    this.editMarkers[index].setStyle({ fillColor: 'orange', radius: 10 });
   }
 
   private deletePoint(index: number) {
     if (!this.editingCourse || this.editingCourse.route.length <= 2) {
-      alert('Une course doit avoir au moins 2 points')
-      return
+      alert('Une course doit avoir au moins 2 points');
+      return;
     }
 
     // Remove from route
-    this.editingCourse.route.splice(index, 1)
+    this.editingCourse.route.splice(index, 1);
 
     // Rebuild markers
-    this.rebuildEditMarkers()
+    this.rebuildEditMarkers();
   }
 
   private handleEditMapClick(e: L.LeafletMouseEvent) {
-    if (!this.editingCourse) return
+    if (!this.editingCourse) return;
 
     const newCoord: ICoordinates = {
       latitude: e.latlng.lat,
       longitude: e.latlng.lng,
-    }
+    };
 
     // If editing a specific point, replace it
     if (this.editingPointIndex !== null) {
-      this.editingCourse.route[this.editingPointIndex] = newCoord
-      this.editingPointIndex = null
-      this.rebuildEditMarkers()
-      return
+      this.editingCourse.route[this.editingPointIndex] = newCoord;
+      this.editingPointIndex = null;
+      this.rebuildEditMarkers();
+      return;
     }
 
     // Otherwise, add to start or end based on proximity
-    const route = this.editingCourse.route
-    const firstPoint = route[0]
-    const lastPoint = route[route.length - 1]
+    const route = this.editingCourse.route;
+    const firstPoint = route[0];
+    const lastPoint = route[route.length - 1];
 
-    const distToFirst = this.calculateDistance(newCoord, firstPoint)
-    const distToLast = this.calculateDistance(newCoord, lastPoint)
+    const distToFirst = this.calculateDistance(newCoord, firstPoint);
+    const distToLast = this.calculateDistance(newCoord, lastPoint);
 
     if (distToFirst < distToLast) {
-      route.unshift(newCoord)
+      route.unshift(newCoord);
     } else {
-      route.push(newCoord)
+      route.push(newCoord);
     }
 
-    this.rebuildEditMarkers()
+    this.rebuildEditMarkers();
   }
 
   private calculateDistance(coord1: ICoordinates, coord2: ICoordinates): number {
-    const lat1 = coord1.latitude
-    const lon1 = coord1.longitude
-    const lat2 = coord2.latitude
-    const lon2 = coord2.longitude
+    const lat1 = coord1.latitude;
+    const lon1 = coord1.longitude;
+    const lat2 = coord2.latitude;
+    const lon2 = coord2.longitude;
 
-    const R = 6371 // Radius of Earth in km
-    const dLat = this.deg2rad(lat2 - lat1)
-    const dLon = this.deg2rad(lon2 - lon1)
+    const R = 6371; // Radius of Earth in km
+    const dLat = this.deg2rad(lat2 - lat1);
+    const dLon = this.deg2rad(lon2 - lon1);
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos(this.deg2rad(lat1)) * Math.cos(this.deg2rad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-    return R * c
+      Math.cos(this.deg2rad(lat1)) *
+        Math.cos(this.deg2rad(lat2)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
   }
 
   private deg2rad(deg: number): number {
-    return deg * (Math.PI / 180)
+    return deg * (Math.PI / 180);
   }
 
   private rebuildEditMarkers() {
-    if (!this.editingCourse) return
+    if (!this.editingCourse) return;
 
     // Clear existing markers
-    this.editLayer?.clearLayers()
-    this.editMarkers = []
+    this.editLayer?.clearLayers();
+    this.editMarkers = [];
 
     // Recreate markers
     this.editingCourse.route.forEach((coord, index) => {
-      this.createEditMarker(coord, index)
-    })
+      this.createEditMarker(coord, index);
+    });
 
     // Redraw polyline
-    this.redrawEditPolyline()
+    this.redrawEditPolyline();
   }
 
   private redrawEditPolyline() {
-    if (!this.map || !this.editingCourse) return
+    if (!this.map || !this.editingCourse) return;
 
     // Remove old polyline
     if (this.editPolyline) {
-      this.editPolyline.remove()
+      this.editPolyline.remove();
     }
 
     // Draw new polyline
-    const latLngs = this.editingCourse.route.map(c => L.latLng(c.latitude, c.longitude))
+    const latLngs = this.editingCourse.route.map((c) => L.latLng(c.latitude, c.longitude));
     this.editPolyline = L.polyline(latLngs, {
       color: this.editingCourse.color || 'blue',
       weight: 3,
       opacity: 0.6,
       dashArray: '10, 5',
-    }).addTo(this.editLayer!)
+    }).addTo(this.editLayer!);
   }
 
   getCurrentEditedRoute(): ICoordinates[] | null {
-    return this.editingCourse?.route || null
+    return this.editingCourse?.route || null;
   }
 
   isInEditMode(): boolean {
-    return this.editingCourse !== null || this.editingZone !== null
+    return this.editingCourse !== null || this.editingZone !== null;
   }
 
   // Zone editing methods
-  enterZoneEditMode(zoneIndex: number, zone: ICoordinates[], onSave: (updated: ICoordinates[]) => void, onCancel: () => void) {
-    if (!this.map) return
+  enterZoneEditMode(
+    zoneIndex: number,
+    zone: ICoordinates[],
+    onSave: (updated: ICoordinates[]) => void,
+    onCancel: () => void,
+  ) {
+    if (!this.map) return;
 
-    this.editingZoneIndex = zoneIndex
-    this.editingZone = [...zone]
-    this.onZoneEditSave = onSave
-    this.onZoneEditCancel = onCancel
+    this.editingZoneIndex = zoneIndex;
+    this.editingZone = [...zone];
+    this.onZoneEditSave = onSave;
+    this.onZoneEditCancel = onCancel;
 
-    this.editLayer ??= L.layerGroup().addTo(this.map)
-    this.editLayer.clearLayers()
+    this.editLayer ??= L.layerGroup().addTo(this.map);
+    this.editLayer.clearLayers();
 
     // Hide the original zone
-    const originalPolygon = this.zonePolygons.get(zoneIndex)
+    const originalPolygon = this.zonePolygons.get(zoneIndex);
     if (originalPolygon) {
-      originalPolygon.setStyle({ opacity: 0, fillOpacity: 0 })
+      originalPolygon.setStyle({ opacity: 0, fillOpacity: 0 });
       // Remove click handler from the original polygon
-      originalPolygon.off('click')
+      originalPolygon.off('click');
     }
 
     // Create editable markers for each point
     zone.forEach((coord, index) => {
-      this.createZoneEditMarker(coord, index)
-    })
+      this.createZoneEditMarker(coord, index);
+    });
 
     // Draw the polygon
-    this.redrawZoneEditPolygon()
+    this.redrawZoneEditPolygon();
 
     // Add click handler after a small delay to prevent the selection click from being captured
     setTimeout(() => {
       if (this.map) {
-        this.map.on('click', this.handleZoneEditMapClick.bind(this))
+        this.map.on('click', this.handleZoneEditMapClick.bind(this));
       }
-    }, 100)
+    }, 100);
   }
 
   exitZoneEditMode() {
-    if (!this.map) return
+    if (!this.map) return;
 
     // Remove event listeners
-    this.map.off('click', this.handleZoneEditMapClick.bind(this))
+    this.map.off('click', this.handleZoneEditMapClick.bind(this));
 
     // Restore original zone visibility
     if (this.editingZoneIndex !== null) {
-      const originalPolygon = this.zonePolygons.get(this.editingZoneIndex)
+      const originalPolygon = this.zonePolygons.get(this.editingZoneIndex);
       if (originalPolygon) {
-        originalPolygon.setStyle({ opacity: 1, fillOpacity: 0.2 })
+        originalPolygon.setStyle({ opacity: 1, fillOpacity: 0.2 });
       }
     }
 
     // Clear edit layer
-    this.editLayer?.clearLayers()
+    this.editLayer?.clearLayers();
 
     // Reset state
-    this.editingZoneIndex = null
-    this.editingZone = null
-    this.zoneEditMarkers = []
-    this.zoneEditPolygon = null
-    this.editingZonePointIndex = null
-    this.onZoneEditSave = null
-    this.onZoneEditCancel = null
+    this.editingZoneIndex = null;
+    this.editingZone = null;
+    this.zoneEditMarkers = [];
+    this.zoneEditPolygon = null;
+    this.editingZonePointIndex = null;
+    this.onZoneEditSave = null;
+    this.onZoneEditCancel = null;
   }
 
   private createZoneEditMarker(coord: ICoordinates, index: number) {
-    if (!this.map || !this.editingZone) return
+    if (!this.map || !this.editingZone) return;
 
     const marker = L.circleMarker([coord.latitude, coord.longitude], {
       radius: 8,
@@ -783,18 +796,18 @@ export class MapService {
       weight: 2,
       opacity: 1,
       fillOpacity: 0.8,
-    })
+    });
 
     // Create popup with edit/delete buttons
-    const popupContent = this.buildEditZonePointPopup(index)
-    marker.bindPopup(popupContent)
+    const popupContent = this.buildEditZonePointPopup(index);
+    marker.bindPopup(popupContent);
 
     marker.on('popupopen', () => {
-      this.initEditZonePointButtons(index)
-    })
+      this.initEditZonePointButtons(index);
+    });
 
-    marker.addTo(this.editLayer!)
-    this.zoneEditMarkers[index] = marker
+    marker.addTo(this.editLayer!);
+    this.zoneEditMarkers[index] = marker;
   }
 
   private buildEditZonePointPopup(index: number): string {
@@ -810,171 +823,171 @@ export class MapService {
           </button>
         </div>
       </div>
-    `
+    `;
   }
 
   private initEditZonePointButtons(index: number) {
-    const editBtn = document.getElementById(`edit-zone-point-${index}`)
-    const deleteBtn = document.getElementById(`delete-zone-point-${index}`)
+    const editBtn = document.getElementById(`edit-zone-point-${index}`);
+    const deleteBtn = document.getElementById(`delete-zone-point-${index}`);
 
     if (editBtn) {
       editBtn.addEventListener('click', (e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        this.startEditingZonePoint(index)
-      })
+        e.preventDefault();
+        e.stopPropagation();
+        this.startEditingZonePoint(index);
+      });
     }
 
     if (deleteBtn) {
       deleteBtn.addEventListener('click', (e) => {
-        e.preventDefault()
-        e.stopPropagation()
-        this.deleteZonePoint(index)
-      })
+        e.preventDefault();
+        e.stopPropagation();
+        this.deleteZonePoint(index);
+      });
     }
   }
 
   private startEditingZonePoint(index: number) {
-    this.editingZonePointIndex = index
+    this.editingZonePointIndex = index;
     // Close all popups
-    this.zoneEditMarkers.forEach(marker => marker.closePopup())
+    this.zoneEditMarkers.forEach((marker) => marker.closePopup());
     // Highlight the marker being edited
-    this.zoneEditMarkers[index].setStyle({ fillColor: 'orange', radius: 10 })
+    this.zoneEditMarkers[index].setStyle({ fillColor: 'orange', radius: 10 });
   }
 
   private deleteZonePoint(index: number) {
     if (!this.editingZone || this.editingZone.length <= 3) {
-      alert('Une zone doit avoir au moins 3 points')
-      return
+      alert('Une zone doit avoir au moins 3 points');
+      return;
     }
 
     // Remove from zone
-    this.editingZone.splice(index, 1)
+    this.editingZone.splice(index, 1);
 
     // Rebuild markers
-    this.rebuildZoneEditMarkers()
+    this.rebuildZoneEditMarkers();
   }
 
   private handleZoneEditMapClick(e: L.LeafletMouseEvent) {
-    if (!this.editingZone) return
+    if (!this.editingZone) return;
 
     const newCoord: ICoordinates = {
       latitude: e.latlng.lat,
       longitude: e.latlng.lng,
-    }
+    };
 
     // If editing a specific point, replace it
     if (this.editingZonePointIndex !== null) {
-      this.editingZone[this.editingZonePointIndex] = newCoord
-      this.editingZonePointIndex = null
-      this.rebuildZoneEditMarkers()
-      return
+      this.editingZone[this.editingZonePointIndex] = newCoord;
+      this.editingZonePointIndex = null;
+      this.rebuildZoneEditMarkers();
+      return;
     }
 
     // Otherwise, insert point between the two closest points
-    const insertIndex = this.findClosestEdge(newCoord, this.editingZone)
-    this.editingZone.splice(insertIndex + 1, 0, newCoord)
+    const insertIndex = this.findClosestEdge(newCoord, this.editingZone);
+    this.editingZone.splice(insertIndex + 1, 0, newCoord);
 
-    this.rebuildZoneEditMarkers()
+    this.rebuildZoneEditMarkers();
   }
 
   private findClosestEdge(point: ICoordinates, polygon: ICoordinates[]): number {
-    let minDist = Infinity
-    let closestEdgeIndex = 0
+    let minDist = Infinity;
+    let closestEdgeIndex = 0;
 
     for (let i = 0; i < polygon.length; i++) {
-      const p1 = polygon[i]
-      const p2 = polygon[(i + 1) % polygon.length]
+      const p1 = polygon[i];
+      const p2 = polygon[(i + 1) % polygon.length];
 
-      const dist = this.distanceToSegment(point, p1, p2)
+      const dist = this.distanceToSegment(point, p1, p2);
       if (dist < minDist) {
-        minDist = dist
-        closestEdgeIndex = i
+        minDist = dist;
+        closestEdgeIndex = i;
       }
     }
 
-    return closestEdgeIndex
+    return closestEdgeIndex;
   }
 
   private distanceToSegment(point: ICoordinates, p1: ICoordinates, p2: ICoordinates): number {
-    const x = point.longitude
-    const y = point.latitude
-    const x1 = p1.longitude
-    const y1 = p1.latitude
-    const x2 = p2.longitude
-    const y2 = p2.latitude
+    const x = point.longitude;
+    const y = point.latitude;
+    const x1 = p1.longitude;
+    const y1 = p1.latitude;
+    const x2 = p2.longitude;
+    const y2 = p2.latitude;
 
-    const A = x - x1
-    const B = y - y1
-    const C = x2 - x1
-    const D = y2 - y1
+    const A = x - x1;
+    const B = y - y1;
+    const C = x2 - x1;
+    const D = y2 - y1;
 
-    const dot = A * C + B * D
-    const lenSq = C * C + D * D
-    let param = -1
+    const dot = A * C + B * D;
+    const lenSq = C * C + D * D;
+    let param = -1;
 
     if (lenSq !== 0) {
-      param = dot / lenSq
+      param = dot / lenSq;
     }
 
-    let xx, yy
+    let xx, yy;
 
     if (param < 0) {
-      xx = x1
-      yy = y1
+      xx = x1;
+      yy = y1;
     } else if (param > 1) {
-      xx = x2
-      yy = y2
+      xx = x2;
+      yy = y2;
     } else {
-      xx = x1 + param * C
-      yy = y1 + param * D
+      xx = x1 + param * C;
+      yy = y1 + param * D;
     }
 
-    const dx = x - xx
-    const dy = y - yy
-    return Math.sqrt(dx * dx + dy * dy)
+    const dx = x - xx;
+    const dy = y - yy;
+    return Math.sqrt(dx * dx + dy * dy);
   }
 
   private rebuildZoneEditMarkers() {
-    if (!this.editingZone) return
+    if (!this.editingZone) return;
 
     // Clear existing markers
-    this.editLayer?.clearLayers()
-    this.zoneEditMarkers = []
+    this.editLayer?.clearLayers();
+    this.zoneEditMarkers = [];
 
     // Recreate markers
     this.editingZone.forEach((coord, index) => {
-      this.createZoneEditMarker(coord, index)
-    })
+      this.createZoneEditMarker(coord, index);
+    });
 
     // Redraw polygon
-    this.redrawZoneEditPolygon()
+    this.redrawZoneEditPolygon();
   }
 
   private redrawZoneEditPolygon() {
-    if (!this.map || !this.editingZone) return
+    if (!this.map || !this.editingZone) return;
 
     // Remove old polygon
     if (this.zoneEditPolygon) {
-      this.zoneEditPolygon.remove()
+      this.zoneEditPolygon.remove();
     }
 
     // Draw new polygon
-    const latLngs = this.editingZone.map(c => L.latLng(c.latitude, c.longitude))
+    const latLngs = this.editingZone.map((c) => L.latLng(c.latitude, c.longitude));
     this.zoneEditPolygon = L.polygon(latLngs, {
       color: 'rgb(43, 214, 131)',
       weight: 3,
       opacity: 0.6,
       fillOpacity: 0.3,
       dashArray: '10, 5',
-    }).addTo(this.editLayer!)
+    }).addTo(this.editLayer!);
   }
 
   getCurrentEditedZone(): ICoordinates[] | null {
-    return this.editingZone ? [...this.editingZone] : null
+    return this.editingZone ? [...this.editingZone] : null;
   }
 
   isEditingZone(): boolean {
-    return this.editingZone !== null
+    return this.editingZone !== null;
   }
 }

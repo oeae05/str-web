@@ -86,7 +86,9 @@
     opacity: 0;
     width: 0;
     overflow: hidden;
-    transition: opacity 0.3s ease, width 0.3s ease;
+    transition:
+      opacity 0.3s ease,
+      width 0.3s ease;
     margin-left: 0;
     font-size: 14px;
     color: white;
