@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { HomeNavBar } from '@app/home/header/home-nav-bar/home-nav-bar';
 import { Router } from '@angular/router';
-import { inject } from '@angular/core';
+import { DemonstrationService } from '@services/Demonstration/demonstration';
 
 @Component({
   selector: 'app-header',
@@ -13,4 +13,9 @@ import { inject } from '@angular/core';
 export class Header {
   protected readonly localStorage = localStorage;
   router = inject(Router);
+  demonstrationService = inject(DemonstrationService);
+
+  get currentEventTitle(): string | null {
+    return this.demonstrationService.currentDemonstration()?.title ?? null;
+  }
 }

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
@@ -58,7 +58,7 @@ import { CourseService } from '@services/Course/course.service'
   styleUrl: './demonstration-tab.scss',
   standalone: true,
 })
-export class DemonstrationTab implements OnInit {
+export class DemonstrationTab implements OnInit, OnDestroy {
   displayModalFlag = false
   displayFilterModalFlag = false
   displayAddEquipmentModal = false
@@ -141,12 +141,17 @@ export class DemonstrationTab implements OnInit {
         if (res.success && res.data) {
           this.demonstration = res.data;
           this.POIs = res.data.interestPoints;
+          this.demonstrationService.setCurrentDemonstration(res.data);
         } else {
           toast.error('Erreur lors du chargement de la démonstration');
         }
         resolve();
       });
     });
+  }
+
+  ngOnDestroy() {
+    this.demonstrationService.clearCurrentDemonstration();
   }
 
   displayModal($event: boolean) {
