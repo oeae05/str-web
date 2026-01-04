@@ -54,6 +54,9 @@
     </div>
     <div class="app_name">
       <img class="AppLogo" src="assets/logos/STR_Logo_light.png" alt="App Logo" />
+      @if (currentEventTitle) {
+        <span class="event-title">/ {{ currentEventTitle }}</span>
+      }
     </div>
     <div>
       <app-home-nav-bar></app-home-nav-bar>

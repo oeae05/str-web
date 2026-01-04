@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy } from '@angular/core';
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
@@ -13,6 +13,7 @@ import {
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
+import { DemonstrationService } from '@services/Demonstration/demonstration';
 import { toast } from 'ngx-sonner';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -46,7 +47,7 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
   styleUrl: './demonstration-tab.scss',
   standalone: true,
 })
-export class DemonstrationTab implements OnInit {
+export class DemonstrationTab implements OnInit, OnDestroy {
   displayModalFlag = false;
   displayFilterModalFlag = false;
   displayAddGeometrieModal = false;
@@ -56,6 +57,7 @@ export class DemonstrationTab implements OnInit {
   searchQuery = '';
   mapService = inject(MapService);
   route = inject(ActivatedRoute);
+  demonstrationService = inject(DemonstrationService);
   POIs: IPointOfInterest[] = [];
   routeId: string | null = null;
   demonstration: IDemonstration | null = null;
@@ -99,12 +101,17 @@ export class DemonstrationTab implements OnInit {
         if (res.success && res.data) {
           this.demonstration = res.data;
           this.POIs = res.data.interestPoints;
+          this.demonstrationService.setCurrentDemonstration(res.data);
         } else {
           toast.error('Erreur lors du chargement de la démonstration');
         }
         resolve();
       });
     });
+  }
+
+  ngOnDestroy() {
+    this.demonstrationService.clearCurrentDemonstration();
   }
 
   displayModal($event: boolean) {

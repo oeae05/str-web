@@ -24,5 +24,14 @@ header {
     color: white;
     font-size: 0.7rem;
     font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .event-title {
+      font-size: $font-size-large;
+      font-weight: normal;
+      opacity: 0.9;
+    }
   }
 }
