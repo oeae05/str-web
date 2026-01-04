@@ -110,6 +110,26 @@
     [mode]="courseListMode"
     (closed)="closeCourseListModal()"
     (courseDeleted)="onCourseDeleted($event)"
-    (courseSelected)="onCourseSelected($event)">
+    (courseSelected)="onCourseSelected($event)"
+    (courseEditSelected)="onCourseEditSelected($event)">
   </app-course-list-modal>
+}
+
+@if (isEditingCourse && editingCourse) {
+  <div class="edit-mode-panel">
+    <div class="edit-mode-content">
+      <div class="edit-mode-header">
+        <h3>Mode édition: {{ editingCourse.name }}</h3>
+        <p>Cliquez sur un point pour le modifier/supprimer, ou sur la carte pour ajouter un point.</p>
+      </div>
+      <div class="edit-mode-actions">
+        <button class="btn-save" (click)="saveEditedCourse()">
+          Sauvegarder
+        </button>
+        <button class="btn-cancel" (click)="cancelCourseEdit()">
+          Annuler
+        </button>
+      </div>
+    </div>
+  </div>
 }

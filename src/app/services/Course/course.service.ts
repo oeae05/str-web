@@ -36,4 +36,14 @@ export class CourseService {
   deleteCourse(courseId: number): Observable<ApiResponse<unknown>> {
     return this.apiService.delete(`courses/${courseId}`)
   }
+
+  patchCourse(courseId: number, updates: Partial<ICourse>): Observable<ApiResponse<ICourse>> {
+    // If route is being updated, recalculate distance
+    if (updates.route) {
+      const distance = calculateRouteDistance(updates.route)
+      updates = { ...updates, distance }
+    }
+
+    return this.apiService.patch<ICourse>(`courses/${courseId}`, { body: updates })
+  }
 }

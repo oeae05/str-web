@@ -16,17 +16,20 @@ import { toast } from 'ngx-sonner'
 })
 export class CourseListModal {
   @Input() courses: ICourse[] = []
-  @Input() mode: 'select' | 'delete' = 'select'
+  @Input() mode: 'select' | 'delete' | 'edit' = 'select'
   @Output() closed = new EventEmitter<void>()
   @Output() courseDeleted = new EventEmitter<number>()
   @Output() courseSelected = new EventEmitter<ICourse>()
+  @Output() courseEditSelected = new EventEmitter<ICourse>()
 
   readonly TrashIcon = Trash2
 
   courseService = inject(CourseService)
 
   get modalTitle(): string {
-    return this.mode === 'delete' ? 'Supprimer des courses' : 'Sélectionner une course'
+    if (this.mode === 'delete') return 'Supprimer des courses'
+    if (this.mode === 'edit') return 'Modifier une course'
+    return 'Sélectionner une course'
   }
 
   closeModal() {
@@ -34,7 +37,11 @@ export class CourseListModal {
   }
 
   onCourseClick(course: ICourse) {
-    this.courseSelected.emit(course)
+    if (this.mode === 'edit') {
+      this.courseEditSelected.emit(course)
+    } else {
+      this.courseSelected.emit(course)
+    }
   }
 
   deleteCourse(course: ICourse, event: Event) {

@@ -38,6 +38,7 @@ import { GeometryActionMenu, GeometryAction, GeometryType } from './geometry-act
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons'
 import * as L from 'leaflet'
 import { DemonstrationService } from '@services/Demonstration/demonstration'
+import { CourseService } from '@services/Course/course.service'
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -86,7 +87,9 @@ export class DemonstrationTab implements OnInit {
   isTimelineModalOpen = false
   isCreateCourseModalOpen = false
   isCourseListModalOpen = false
-  courseListMode: 'select' | 'delete' = 'select'
+  courseListMode: 'select' | 'delete' | 'edit' = 'select'
+  isEditingCourse = false
+  editingCourse: ICourse | null = null
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null
@@ -97,6 +100,7 @@ export class DemonstrationTab implements OnInit {
 
   private map: L.Map | null = null
   private tempGeometryLayer: L.Polygon | L.Polyline | null = null
+  courseService = inject(CourseService)
 
   safetyEquipments = toSignal(
     this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
@@ -300,7 +304,12 @@ export class DemonstrationTab implements OnInit {
         }
         break
       case 'edit':
-        toast.info('Mode modification - Fonctionnalité à implémenter')
+        if (type === 'route') {
+          this.courseListMode = 'edit'
+          this.isCourseListModalOpen = true
+        } else {
+          toast.info('Mode modification pour zones - Fonctionnalité à implémenter')
+        }
         break
       case 'delete':
         if (type === 'route') {
@@ -316,6 +325,51 @@ export class DemonstrationTab implements OnInit {
   onCourseSelected(course: ICourse) {
     this.mapService.zoomToCourse(course.id)
     toast.success(`Zoom sur ${course.name}`)
+  }
+
+  onCourseEditSelected(course: ICourse) {
+    this.editingCourse = course
+    this.isCourseListModalOpen = false
+    this.isEditingCourse = true
+
+    // Enter edit mode
+    this.mapService.enterEditMode(
+      course,
+      (updatedRoute) => this.saveEditedCourse(updatedRoute),
+      () => this.cancelCourseEdit()
+    )
+
+    toast.info(`Mode édition: ${course.name}. Cliquez sur un point pour le modifier/supprimer, ou sur la carte pour ajouter un point.`)
+  }
+
+  async saveEditedCourse(updatedRoute?: ICoordinates[]) {
+    if (!this.editingCourse) return
+
+    const route = updatedRoute || this.mapService.getCurrentEditedRoute()
+    if (!route) {
+      toast.error('Impossible de récupérer la route éditée')
+      return
+    }
+
+    this.courseService.patchCourse(this.editingCourse.id, { route }).subscribe(res => {
+      if (res.success) {
+        toast.success(`Course "${this.editingCourse?.name}" mise à jour avec succès`)
+        this.cancelCourseEdit()
+        this.loadDemonstration().then(() => {
+          if (this.demonstration) {
+            this.addCoursesToMap(this.demonstration.courses)
+          }
+        })
+      } else {
+        toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'))
+      }
+    })
+  }
+
+  cancelCourseEdit() {
+    this.mapService.exitEditMode()
+    this.isEditingCourse = false
+    this.editingCourse = null
   }
 
   private startCreatingGeometry() {

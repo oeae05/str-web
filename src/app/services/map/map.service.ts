@@ -20,8 +20,15 @@ export class MapService {
   private zoneLayer: L.LayerGroup | null = null
   private routeLayer: L.LayerGroup | null = null
   private equipmentLayer: L.LayerGroup | null = null
+  private editLayer: L.LayerGroup | null = null
   private poiMarkers = new Map<number, L.Marker>()
   private coursePolylines = new Map<number, L.Polyline[]>()
+
+  // Course editing state
+  private editingCourse: ICourse | null = null
+  private editMarkers: L.CircleMarker[] = []
+  private editPolyline: L.Polyline | null = null
+  private editingPointIndex: number | null = null
 
   private readonly apiService = inject(ApiService);
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
@@ -62,6 +69,9 @@ export class MapService {
       if (this.equipmentLayer && prevMap && prevMap.hasLayer(this.equipmentLayer)) {
         this.equipmentLayer.remove();
       }
+      if (this.editLayer && prevMap && prevMap.hasLayer(this.editLayer)) {
+        this.editLayer.remove();
+      }
       return;
     }
 
@@ -89,6 +99,12 @@ export class MapService {
       this.equipmentLayer.addTo(this.map);
     }
 
+    if (!this.editLayer) {
+      this.editLayer = L.layerGroup().addTo(this.map);
+    } else if (!this.map.hasLayer(this.editLayer)) {
+      this.editLayer.addTo(this.map);
+    }
+
     const currentPois = this.pois()
     if (currentPois && currentPois.length) {
       this.addPOIMarkers(currentPois)
@@ -106,6 +122,7 @@ export class MapService {
     this.zoneLayer?.clearLayers();
     this.routeLayer?.clearLayers();
     this.equipmentLayer?.clearLayers();
+    this.exitEditMode();
   }
 
   addEquipmentMarkers(equipments: IEquipmentPlacement[]) {
@@ -440,5 +457,223 @@ export class MapService {
     if (!this.map) return;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     zoom != null ? this.map.flyTo([lat, lng], zoom) : this.map.panTo([lat, lng]);
+  }
+
+  // Course editing methods
+  enterEditMode(course: ICourse, onSave: (updated: ICoordinates[]) => void, onCancel: () => void) {
+    if (!this.map) return
+
+    this.editingCourse = course
+    this.editLayer ??= L.layerGroup().addTo(this.map)
+    this.editLayer.clearLayers()
+
+    // Create editable markers for each point
+    course.route.forEach((coord, index) => {
+      this.createEditMarker(coord, index)
+    })
+
+    // Draw the polyline
+    this.redrawEditPolyline()
+
+    // Zoom to course
+    this.zoomToCourse(course.id)
+
+    // Handle map clicks for adding points
+    this.map.on('click', (e: L.LeafletMouseEvent) => {
+      this.handleEditMapClick(e, onSave)
+    })
+  }
+
+  exitEditMode() {
+    if (!this.map) return
+
+    // Remove event listeners
+    this.map.off('click')
+
+    // Clear edit layer
+    this.editLayer?.clearLayers()
+
+    // Reset state
+    this.editingCourse = null
+    this.editMarkers = []
+    this.editPolyline = null
+    this.editingPointIndex = null
+  }
+
+  private createEditMarker(coord: ICoordinates, index: number) {
+    if (!this.map || !this.editingCourse) return
+
+    const marker = L.circleMarker([coord.latitude, coord.longitude], {
+      radius: 8,
+      fillColor: this.editingCourse.color || 'blue',
+      color: '#fff',
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.8,
+    })
+
+    // Create popup with edit/delete buttons
+    const popupContent = this.buildEditPointPopup(index)
+    marker.bindPopup(popupContent)
+
+    marker.on('popupopen', () => {
+      this.initEditPointButtons(index)
+    })
+
+    marker.addTo(this.editLayer!)
+    this.editMarkers[index] = marker
+  }
+
+  private buildEditPointPopup(index: number): string {
+    return `
+      <div class="edit-point-popup" style="text-align: center;">
+        <div style="margin-bottom: 8px;"><b>Point ${index + 1}</b></div>
+        <div style="display: flex; gap: 8px; justify-content: center;">
+          <button id="edit-point-${index}" style="background-color: #007bff; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+            ✏️ Modifier
+          </button>
+          <button id="delete-point-${index}" style="background-color: #dc3545; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">
+            🗑️ Supprimer
+          </button>
+        </div>
+      </div>
+    `
+  }
+
+  private initEditPointButtons(index: number) {
+    const editBtn = document.getElementById(`edit-point-${index}`)
+    const deleteBtn = document.getElementById(`delete-point-${index}`)
+
+    if (editBtn) {
+      editBtn.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        this.startEditingPoint(index)
+      })
+    }
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        this.deletePoint(index)
+      })
+    }
+  }
+
+  private startEditingPoint(index: number) {
+    this.editingPointIndex = index
+    // Close all popups
+    this.editMarkers.forEach(marker => marker.closePopup())
+    // Highlight the marker being edited
+    this.editMarkers[index].setStyle({ fillColor: 'orange', radius: 10 })
+  }
+
+  private deletePoint(index: number) {
+    if (!this.editingCourse || this.editingCourse.route.length <= 2) {
+      alert('Une course doit avoir au moins 2 points')
+      return
+    }
+
+    // Remove from route
+    this.editingCourse.route.splice(index, 1)
+
+    // Rebuild markers
+    this.rebuildEditMarkers()
+  }
+
+  private handleEditMapClick(e: L.LeafletMouseEvent, onSave: (updated: ICoordinates[]) => void) {
+    if (!this.editingCourse) return
+
+    const newCoord: ICoordinates = {
+      latitude: e.latlng.lat,
+      longitude: e.latlng.lng,
+    }
+
+    // If editing a specific point, replace it
+    if (this.editingPointIndex !== null) {
+      this.editingCourse.route[this.editingPointIndex] = newCoord
+      this.editingPointIndex = null
+      this.rebuildEditMarkers()
+      return
+    }
+
+    // Otherwise, add to start or end based on proximity
+    const route = this.editingCourse.route
+    const firstPoint = route[0]
+    const lastPoint = route[route.length - 1]
+
+    const distToFirst = this.calculateDistance(newCoord, firstPoint)
+    const distToLast = this.calculateDistance(newCoord, lastPoint)
+
+    if (distToFirst < distToLast) {
+      route.unshift(newCoord)
+    } else {
+      route.push(newCoord)
+    }
+
+    this.rebuildEditMarkers()
+  }
+
+  private calculateDistance(coord1: ICoordinates, coord2: ICoordinates): number {
+    const lat1 = coord1.latitude
+    const lon1 = coord1.longitude
+    const lat2 = coord2.latitude
+    const lon2 = coord2.longitude
+
+    const R = 6371 // Radius of Earth in km
+    const dLat = this.deg2rad(lat2 - lat1)
+    const dLon = this.deg2rad(lon2 - lon1)
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.deg2rad(lat1)) * Math.cos(this.deg2rad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
+    return R * c
+  }
+
+  private deg2rad(deg: number): number {
+    return deg * (Math.PI / 180)
+  }
+
+  private rebuildEditMarkers() {
+    if (!this.editingCourse) return
+
+    // Clear existing markers
+    this.editLayer?.clearLayers()
+    this.editMarkers = []
+
+    // Recreate markers
+    this.editingCourse.route.forEach((coord, index) => {
+      this.createEditMarker(coord, index)
+    })
+
+    // Redraw polyline
+    this.redrawEditPolyline()
+  }
+
+  private redrawEditPolyline() {
+    if (!this.map || !this.editingCourse) return
+
+    // Remove old polyline
+    if (this.editPolyline) {
+      this.editPolyline.remove()
+    }
+
+    // Draw new polyline
+    const latLngs = this.editingCourse.route.map(c => L.latLng(c.latitude, c.longitude))
+    this.editPolyline = L.polyline(latLngs, {
+      color: this.editingCourse.color || 'blue',
+      weight: 3,
+      opacity: 0.6,
+      dashArray: '10, 5',
+    }).addTo(this.editLayer!)
+  }
+
+  getCurrentEditedRoute(): ICoordinates[] | null {
+    return this.editingCourse?.route || null
+  }
+
+  isInEditMode(): boolean {
+    return this.editingCourse !== null
   }
 }
