@@ -10,8 +10,8 @@
     "test:cov": "ng test --watch=false --browsers ChromeHeadlessNoSandbox --code-coverage",
     "lint": "ng lint",
     "lint:check": "ng lint",
-    "format": "f -w",
-    "format:check": "f"
+    "format": "prettier --write src",
+    "format:check": "prettier --check src"
   },
   "prettier": {
     "printWidth": 100,
@@ -69,6 +69,7 @@
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
     "playwright": "^1.56.1",
+    "prettier": "^3.7.4",
     "typescript": "~5.9.2",
     "typescript-eslint": "8.46.3"
   },

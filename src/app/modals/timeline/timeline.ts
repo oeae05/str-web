@@ -1,19 +1,16 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core'
-import { Dot, LucideAngularModule, XIcon } from 'lucide-angular'
-import { DatePipe } from '@angular/common'
-import { IDemonstration, IEquipment } from '@interfaces/response-types'
-import { ITimelineEvent } from '@interfaces/timelineEvent'
-import { toast } from 'ngx-sonner'
-import { ApiService } from '@services/API/api'
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { LucideAngularModule, XIcon } from 'lucide-angular';
+import { IDemonstration } from '@interfaces/response-types';
+import { GanttView } from '@app/modals/timeline/gantt-view/gantt-view';
 
 @Component({
   selector: 'app-timeline',
-  imports: [LucideAngularModule, DatePipe],
+  imports: [LucideAngularModule, GanttView],
   templateUrl: './timeline.html',
   styleUrl: './timeline.scss',
   standalone: true,
 })
-export class Timeline implements OnInit {
+export class Timeline {
   @Input() event: IDemonstration | null = {
     id: 0,
     startDate: '',
@@ -29,78 +26,17 @@ export class Timeline implements OnInit {
     interestPoints: [],
     status: 'EN_ATTENTE',
     warningPoints: [],
-  }
-  @Output() closeModal = new EventEmitter<boolean>()
+  };
+  @Output() closeModal = new EventEmitter<boolean>();
 
-  readonly DotIcon = Dot
-  protected readonly XIcon = XIcon
-
-  totalDurationMs = 0
-  timelineStartDate = new Date()
-  timelineEndDate = new Date()
-
-  timelineEvents: ITimelineEvent[] = []
-
-  equipmentsList: IEquipment[] = []
-  apiServive = inject(ApiService)
-
-  async ngOnInit() {
-    await this.loadEquipments()
-    if (!this.event) {
-      toast.error('Aucun événement fourni pour la timeline.')
-      return
-    }
-    this.timelineStartDate = new Date(this.event.startDate)
-    this.timelineEndDate = new Date(this.event.endDate)
-    await this.loadTimelineEvent(this.event)
-    this.totalDurationMs = this.timelineEndDate.getTime() - this.timelineStartDate.getTime()
-    this.timelineEvents.sort((a, b) => a.date.getTime() - b.date.getTime())
-  }
-
-  getEventPosition(eventDate: Date): number {
-    const eventTimeMs = eventDate.getTime()
-    const startMs = this.timelineStartDate.getTime()
-    if (eventTimeMs < startMs) {
-      return 0
-    }
-    if (eventTimeMs > this.timelineEndDate.getTime()) {
-      return 100
-    }
-    const elapsedMs = eventTimeMs - startMs
-    return (elapsedMs / this.totalDurationMs) * 100
-  }
+  protected readonly XIcon = XIcon;
+  changeModalView = false;
 
   closeTimelineModal() {
-    return this.closeModal.emit(false)
+    return this.closeModal.emit(false);
   }
 
-  async loadTimelineEvent(event: IDemonstration | null): Promise<void> {
-    if (!event) return
-
-    for (const te of event.equipmentPlacements) {
-      const equipment = this.equipmentsList.find(e => e.id === te.equipmentId)
-      if (equipment) {
-        this.timelineEvents.push({
-          date: new Date(te.dropOffDate),
-          title: equipment?.name,
-          description:
-            event.interestPoints.find(poi => poi.id === te.interestPointId)?.comment ||
-            "Placement d'équipement",
-        })
-      }
-    }
-  }
-
-  async loadEquipments(): Promise<void> {
-    return new Promise<void>(resolve => {
-      this.apiServive.get<IEquipment[]>('equipments').subscribe(res => {
-        if (res.success && res.data) {
-          this.equipmentsList = res.data
-        } else {
-          toast.error('Erreur lors du chargement des équipements')
-        }
-        resolve()
-      })
-    })
+  doChangeModalView() {
+    this.changeModalView = !this.changeModalView;
   }
 }

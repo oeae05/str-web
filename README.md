@@ -2,14 +2,14 @@
 
 # STR-Web
 
-**STR-Web** (StrasTaRoute Web) est une application web de gestion et de planification de manifestations routières. Elle permet aux organisateurs de créer, gérer et suivre des événements avec des fonctionnalités avancées de cartographie, de gestion d'équipements de sécurité et de coordination d'équipes.
+**STR-Web** (StrasTaRoute Web) est une application web de gestion et de planification d'évènements sportifs. Elle permet aux organisateurs de créer, gérer et suivre des événements avec des fonctionnalités avancées de cartographie, de gestion d'équipements de sécurité et de coordination d'équipes.
 
 ---
 
 ## Table des matières
 
 - [Authentification](#authentification)
-- [Gestion des Manifestations](#gestion-des-manifestations)
+- [Gestion des Évènements](#gestion-des-évènements)
 - [Carte Interactive](#carte-interactive)
 - [Gestion des Équipements de Sécurité](#gestion-des-équipements-de-sécurité)
 - [Gestion des Géométries](#gestion-des-géométries)
@@ -46,28 +46,28 @@ Une fois inscrit, l'utilisateur peut se connecter avec ses identifiants.
 
 ---
 
-## Gestion des Manifestations
+## Gestion des Évènements
 
 ### Vue d'Ensemble
 
-La page principale affiche la liste complète des manifestations avec des options avancées de filtrage et de recherche.
+La page principale affiche la liste complète des évènements avec des options avancées de filtrage et de recherche.
 
 <img src="assets/Event_List.png" alt="Event_List" width="800"/>
 
-Liste des manifestations avec filtres
+Liste des évènements avec filtres
 
 **Fonctionnalités :**
-- Affichage en liste de toutes les manifestations
+- Affichage en liste de toutes les évènements
 - Recherche par nom ou date
-- Création de nouvelles manifestations
+- Création de nouvelles évènements
 
-### Détails d'une Manifestation
+### Détails d'un Évènement
 
-Chaque manifestation dispose d'une page détaillée permettant sa gestion complète.
+Chaque évènement dispose d'une page détaillée permettant sa gestion complète.
 
 <img src="assets/Event_Detail.png" alt="Event_Detail" width="800"/>
 
-Vue détaillée d'une manifestation
+Vue détaillée d'un évènement
 
 ---
 
@@ -75,7 +75,7 @@ Vue détaillée d'une manifestation
 
 ### Visualisation Cartographique
 
-La carte interactive permet de visualiser et gérer les éléments géographiques de la manifestation en temps réel.
+La carte interactive permet de visualiser et gérer les éléments géographiques de l'évènement en temps réel.
 
 <img src="assets/Event_POI.png" alt="Event_POI" width="200"/>
 
@@ -105,7 +105,7 @@ La barre d'outils située à gauche de la carte permet d'interagir avec les diff
 Barre d'outils
 
 **Outils disponibles :**
-- **Retour** : Retourner à la liste des manifestations
+- **Retour** : Retourner à la liste des évènements
 - **Filtrer** : Afficher/masquer les équipements de sécurité
 - **Ajouter une géométrie** : Dessiner des tracés ou zones sur la carte
 - **Ajouter un équipement** : Placer des équipements de sécurité
@@ -183,7 +183,7 @@ Modal de timeline
 
 ### Vue d'Ensemble des Équipes
 
-L'onglet équipes permet de gérer l'ensemble du personnel affecté aux manifestations.
+L'onglet équipes permet de gérer l'ensemble du personnel affecté aux évènements.
 
 <img src="assets/Team_List.png" alt="Team_List" width="800"/>
 
@@ -199,7 +199,7 @@ Modal de modification d'équipe
 
 **Fonctionnalités :**
 - Liste de toutes les équipes
-- Affichage des membres par équipe
+- Affichage des employées par équipe
 - Création de nouvelles équipes
 - Modification des équipes existantes
 - Suppression des équipes
@@ -210,7 +210,7 @@ Chaque équipe peut être gérée en détail avec l'ajout, la modification et la
 
 <img src="assets/Employee_List.png" alt="Employee_List" width="800"/>
 
-Gestion détaillée des membres d'équipes
+Gestion détaillée des employées d'équipes
 
 <img src="assets/Employee_Edit.png" alt="Employee_Edit" width="200"/>
 
@@ -227,7 +227,7 @@ Modal de modification d'un employé
 
 ### Options d'Export
 
-L'application permet d'exporter les données des manifestations dans différents formats.
+L'application permet d'exporter les données des évènements dans différents formats.
 
 <img src="assets/Export_Buttons.png" alt="Export_Buttons" width="150"/>
 
@@ -246,7 +246,7 @@ Résultat de l'export CSV
 - Export CSV (données tabulaires)
 
 **Fonctionnalités :**
-- Export complet d'une manifestation et de ses details
+- Export complet d'un évènement et de ses details
 
 ---
 
@@ -263,7 +263,7 @@ Modal de synchronisation avec QR code
 **Fonctionnalités :**
 - Génération automatique de QR code unique
 - Synchronisation sécurisée avec l'application mobile
-- Transfert des données de manifestation
+- Transfert des données de évènement
 - Mise à jour en temps réel
 
 ---

@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 @use 'globalVariables' as *;
 
+@use 'app/styles/appLogo';
 @use 'app/styles/custom/poi';
 @use 'app/styles/custom/icons';
 @use 'app/styles/custom/checkbox';
@@ -61,4 +62,28 @@ body {
 body {
   margin: 0;
   font-family: Roboto, 'Helvetica Neue', sans-serif;
+}
+
+.error-state {
+  color: red;
+  font-weight: $font-weight-bold;
+  margin-top: $small-spacing;
+}
+
+.valid-state {
+  color: green;
+  font-weight: $font-weight-bold;
+  margin-top: $small-spacing;
+}
+
+.warning-state {
+  color: orange;
+  font-weight: $font-weight-bold;
+  margin-top: $small-spacing;
+}
+
+.info-state {
+  color: #0077ff;
+  font-weight: $font-weight-bold;
+  margin-top: $small-spacing;
 }

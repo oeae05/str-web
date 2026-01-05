@@ -1,309 +1,309 @@
-import { inject, Injectable } from '@angular/core'
-import * as L from 'leaflet'
-import { environment } from '@env/environment'
+import { inject, Injectable } from '@angular/core';
+import * as L from 'leaflet';
+import { environment } from '@env/environment';
 import {
   ICoordinates,
   IEquipment,
   IEquipmentPlacement,
   IPointOfInterest,
-} from '@interfaces/response-types'
-import { toSignal } from '@angular/core/rxjs-interop'
-import { map } from 'rxjs'
-import { ApiService } from '../API/api'
-import { BehaviorSubject } from 'rxjs'
+} from '@interfaces/response-types';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
+import { ApiService } from '../API/api';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
-  private map: L.Map | null = null
-  private poiLayer: L.LayerGroup | null = null
-  private zoneLayer: L.LayerGroup | null = null
-  private routeLayer: L.LayerGroup | null = null
-  private equipmentLayer: L.LayerGroup | null = null
-  private poiMarkers = new Map<number, L.Marker>()
+  private map: L.Map | null = null;
+  private poiLayer: L.LayerGroup | null = null;
+  private zoneLayer: L.LayerGroup | null = null;
+  private routeLayer: L.LayerGroup | null = null;
+  private equipmentLayer: L.LayerGroup | null = null;
+  private poiMarkers = new Map<number, L.Marker>();
 
-  private readonly apiService = inject(ApiService)
-  private readonly baseUrl = environment.apiUrl.replace(/\/$/, '')
+  private readonly apiService = inject(ApiService);
+  private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
 
-  private mapSubject = new BehaviorSubject<L.Map | null>(null)
+  private mapSubject = new BehaviorSubject<L.Map | null>(null);
 
   pois = toSignal(
-    this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map(res => res.data ?? [])),
+    this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map((res) => res.data ?? [])),
     { initialValue: [] },
-  )
+  );
 
   equipementList = toSignal(
-    this.apiService.get<IEquipment[]>('equipments').pipe(map(res => res.data ?? [])),
+    this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
     { initialValue: [] },
-  )
+  );
 
   /**
    * Attach a Leaflet map instance (or detach with null).
    * Ensures existing poiLayer is attached to the active map and markers are re-rendered.
    */
   setMap(map: L.Map | null) {
-    if (map === this.map) return
+    if (map === this.map) return;
 
-    const prevMap = this.map
-    this.map = map
-    this.mapSubject.next(this.map)
+    const prevMap = this.map;
+    this.map = map;
+    this.mapSubject.next(this.map);
 
     if (!this.map) {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
-        this.poiLayer.remove()
+        this.poiLayer.remove();
       }
       if (this.zoneLayer && prevMap && prevMap.hasLayer(this.zoneLayer)) {
-        this.zoneLayer.remove()
+        this.zoneLayer.remove();
       }
       if (this.routeLayer && prevMap && prevMap.hasLayer(this.routeLayer)) {
-        this.routeLayer.remove()
+        this.routeLayer.remove();
       }
       if (this.equipmentLayer && prevMap && prevMap.hasLayer(this.equipmentLayer)) {
-        this.equipmentLayer.remove()
+        this.equipmentLayer.remove();
       }
-      return
+      return;
     }
 
     if (!this.poiLayer) {
-      this.poiLayer = L.layerGroup().addTo(this.map)
+      this.poiLayer = L.layerGroup().addTo(this.map);
     } else if (!this.map.hasLayer(this.poiLayer)) {
-      this.poiLayer.addTo(this.map)
+      this.poiLayer.addTo(this.map);
     }
 
     if (!this.zoneLayer) {
-      this.zoneLayer = L.layerGroup().addTo(this.map)
+      this.zoneLayer = L.layerGroup().addTo(this.map);
     } else if (!this.map.hasLayer(this.zoneLayer)) {
-      this.zoneLayer.addTo(this.map)
+      this.zoneLayer.addTo(this.map);
     }
 
     if (!this.routeLayer) {
-      this.routeLayer = L.layerGroup().addTo(this.map)
+      this.routeLayer = L.layerGroup().addTo(this.map);
     } else if (!this.map.hasLayer(this.routeLayer)) {
-      this.routeLayer.addTo(this.map)
+      this.routeLayer.addTo(this.map);
     }
 
     if (!this.equipmentLayer) {
-      this.equipmentLayer = L.layerGroup().addTo(this.map)
+      this.equipmentLayer = L.layerGroup().addTo(this.map);
     } else if (!this.map.hasLayer(this.equipmentLayer)) {
-      this.equipmentLayer.addTo(this.map)
+      this.equipmentLayer.addTo(this.map);
     }
 
-    const currentPois = this.pois()
-    if (currentPois && currentPois.length) {
-      this.addPOIMarkers(currentPois)
-    } else {
-      this.map.invalidateSize()
-    }
+    this.map.invalidateSize();
   }
 
   getMap() {
-    return this.mapSubject.asObservable()
+    return this.mapSubject.asObservable();
   }
 
   clearAllLayers() {
-    this.poiLayer?.clearLayers()
-    this.zoneLayer?.clearLayers()
-    this.routeLayer?.clearLayers()
-    this.equipmentLayer?.clearLayers()
+    this.poiLayer?.clearLayers();
+    this.zoneLayer?.clearLayers();
+    this.routeLayer?.clearLayers();
+    this.equipmentLayer?.clearLayers();
   }
 
   addEquipmentMarkers(equipments: IEquipmentPlacement[]) {
-    if (!this.map) return
-    this.equipmentLayer ??= L.layerGroup().addTo(this.map)
-    this.equipmentLayer.clearLayers()
+    if (!this.map) return;
+    this.equipmentLayer ??= L.layerGroup().addTo(this.map);
+    this.equipmentLayer.clearLayers();
 
-    equipments.forEach(equipmentPlacement => {
-      console.log('Processing placement:', equipmentPlacement)
+    equipments.forEach((equipmentPlacement) => {
+      console.log('Processing placement:', equipmentPlacement);
       if (equipmentPlacement.coordinates) {
-        const equipment = this.equipementList().find(e => e.id === equipmentPlacement.equipmentId)
-        console.log(`Looking for equipment ID ${equipmentPlacement.equipmentId}, found:`, equipment)
+        const equipment = this.equipementList().find(
+          (e) => e.id === equipmentPlacement.equipmentId,
+        );
+        console.log(
+          `Looking for equipment ID ${equipmentPlacement.equipmentId}, found:`,
+          equipment,
+        );
 
         if (equipment) {
-          const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`
-          console.log('Creating marker with icon:', iconUrl)
+          const iconUrl = `${this.baseUrl}/uploads/${equipment.image}`;
+          console.log('Creating marker with icon:', iconUrl);
           const customIcon = L.icon({
             iconUrl: iconUrl,
             iconSize: [40, 40],
             iconAnchor: [20, 40],
             popupAnchor: [0, -40],
-          })
+          });
 
           const marker = L.marker(
             [equipmentPlacement.coordinates.latitude, equipmentPlacement.coordinates.longitude],
             { icon: customIcon },
-          )
+          );
 
-          const popupHtml = this.buildEquipmentPopupHtml(equipment, equipmentPlacement.quantity)
-          marker.bindPopup(popupHtml)
+          const popupHtml = this.buildEquipmentPopupHtml(equipment, equipmentPlacement.quantity);
+          marker.bindPopup(popupHtml);
 
-          marker.addTo(this.equipmentLayer!)
+          marker.addTo(this.equipmentLayer!);
         }
       }
-    })
+    });
 
-    this.map.invalidateSize()
+    this.map.invalidateSize();
   }
 
   addPOIMarkers(pois: IPointOfInterest[]) {
-    if (!this.map) return
+    if (!this.map) return;
 
-    this.poiLayer ??= L.layerGroup().addTo(this.map)
-    this.poiLayer.clearLayers()
-    this.poiMarkers.clear()
+    this.poiLayer ??= L.layerGroup().addTo(this.map);
+    this.poiLayer.clearLayers();
+    this.poiMarkers.clear();
 
-    pois.forEach(poi => this.addSinglePOIMarker(poi))
+    pois.forEach((poi) => this.addSinglePOIMarker(poi));
 
-    this.map.invalidateSize()
+    this.map.invalidateSize();
   }
 
   addZone(geometry: ICoordinates[][]) {
-    if (!this.map) return
+    if (!this.map) return;
 
-    this.zoneLayer ??= L.layerGroup().addTo(this.map)
-    this.zoneLayer.clearLayers()
+    this.zoneLayer ??= L.layerGroup().addTo(this.map);
+    this.zoneLayer.clearLayers();
 
-    if (!geometry) return
+    if (!geometry) return;
 
-    const bounds = L.latLngBounds([])
+    const bounds = L.latLngBounds([]);
 
-    geometry.forEach(zoneCoordinates => {
-      const latLngs = zoneCoordinates.map(c => L.latLng(c.latitude, c.longitude))
-      const polygon = L.polygon(latLngs, { color: 'rgb(43, 214, 131)' }).addTo(this.zoneLayer!)
+    geometry.forEach((zoneCoordinates) => {
+      const latLngs = zoneCoordinates.map((c) => L.latLng(c.latitude, c.longitude));
+      const polygon = L.polygon(latLngs, { color: 'rgb(43, 214, 131)' }).addTo(this.zoneLayer!);
       if (latLngs.length > 0) {
-        bounds.extend(polygon.getBounds())
+        bounds.extend(polygon.getBounds());
       }
-    })
+    });
 
     if (bounds.isValid()) {
-      this.map.fitBounds(bounds)
+      this.map.fitBounds(bounds);
     }
   }
 
   drawPolyline(eventRoutes: ICoordinates[][]) {
-    if (!this.map || !eventRoutes) return
+    if (!this.map || !eventRoutes) return;
 
-    this.routeLayer ??= L.layerGroup().addTo(this.map)
-    this.routeLayer.clearLayers()
+    this.routeLayer ??= L.layerGroup().addTo(this.map);
+    this.routeLayer.clearLayers();
 
-    const bounds = L.latLngBounds([])
+    const bounds = L.latLngBounds([]);
 
-    eventRoutes.forEach(route => {
+    eventRoutes.forEach((route) => {
       if (route && route.length >= 2) {
-        const latLngs = route.map(c => L.latLng(c.latitude, c.longitude))
-        const polyline = L.polyline(latLngs, { color: 'blue' }).addTo(this.routeLayer!)
-        bounds.extend(polyline.getBounds())
+        const latLngs = route.map((c) => L.latLng(c.latitude, c.longitude));
+        const polyline = L.polyline(latLngs, { color: 'blue' }).addTo(this.routeLayer!);
+        bounds.extend(polyline.getBounds());
       }
-    })
+    });
 
     if (bounds.isValid()) {
-      this.map.fitBounds(bounds)
+      this.map.fitBounds(bounds);
     }
   }
 
   private addSinglePOIMarker(poi: IPointOfInterest) {
-    const marker = L.marker([poi.coordinates.latitude, poi.coordinates.longitude])
-    const popupHtml = this.buildPopupHtml(poi)
+    const marker = L.marker([poi.coordinates.latitude, poi.coordinates.longitude]);
+    const popupHtml = this.buildPopupHtml(poi);
 
-    marker.bindPopup(popupHtml).addTo(this.poiLayer!)
+    marker.bindPopup(popupHtml).addTo(this.poiLayer!);
 
     marker.on('popupopen', () => {
       if (poi.images && poi.images.length >= 2) {
-        this.initCarousel(poi)
+        this.initCarousel(poi);
       }
-      this.initPopupButtons(poi, marker)
-    })
+      this.initPopupButtons(poi, marker);
+    });
 
     if (poi.id != null) {
-      this.poiMarkers.set(poi.id, marker)
+      this.poiMarkers.set(poi.id, marker);
     }
   }
 
   private initCarousel(poi: IPointOfInterest) {
-    const carouselId = `carousel-${poi.id ?? Math.random()}`
-    const carousel = document.getElementById(carouselId)
+    const carouselId = `carousel-${poi.id ?? Math.random()}`;
+    const carousel = document.getElementById(carouselId);
     if (!carousel) {
-      return
+      return;
     }
 
-    const slides = carousel.querySelectorAll('.carousel-slide')
-    const indicators = carousel.querySelectorAll('.carousel-indicator')
-    const prevBtn = carousel.querySelector('.carousel-prev')
-    const nextBtn = carousel.querySelector('.carousel-next')
-    let currentIndex = 0
+    const slides = carousel.querySelectorAll('.carousel-slide');
+    const indicators = carousel.querySelectorAll('.carousel-indicator');
+    const prevBtn = carousel.querySelector('.carousel-prev');
+    const nextBtn = carousel.querySelector('.carousel-next');
+    let currentIndex = 0;
 
     const showSlide = (index: number) => {
       slides.forEach((slide, i) => {
-        ;(slide as HTMLElement).style.display = i === index ? 'block' : 'none'
-      })
+        (slide as HTMLElement).style.display = i === index ? 'block' : 'none';
+      });
       indicators.forEach((indicator, i) => {
-        ;(indicator as HTMLElement).style.background = i === index ? '#333' : '#bbb'
-      })
-      currentIndex = index
-    }
+        (indicator as HTMLElement).style.background = i === index ? '#333' : '#bbb';
+      });
+      currentIndex = index;
+    };
 
     if (prevBtn) {
-      prevBtn.addEventListener('click', e => {
-        e.preventDefault()
-        e.stopPropagation()
-        const newIndex = (currentIndex - 1 + slides.length) % slides.length
-        showSlide(newIndex)
-      })
+      prevBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const newIndex = (currentIndex - 1 + slides.length) % slides.length;
+        showSlide(newIndex);
+      });
     }
 
     if (nextBtn) {
-      nextBtn.addEventListener('click', e => {
-        e.preventDefault()
-        e.stopPropagation()
-        const newIndex = (currentIndex + 1) % slides.length
-        showSlide(newIndex)
-      })
+      nextBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const newIndex = (currentIndex + 1) % slides.length;
+        showSlide(newIndex);
+      });
     }
 
     indicators.forEach((indicator, index) => {
-      indicator.addEventListener('click', e => {
-        e.preventDefault()
-        e.stopPropagation()
-        showSlide(index)
-      })
-    })
+      indicator.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showSlide(index);
+      });
+    });
   }
 
   private initPopupButtons(poi: IPointOfInterest, marker: L.Marker) {
-    const deleteBtn = document.getElementById(`delete-poi-${poi.id}`)
+    const deleteBtn = document.getElementById(`delete-poi-${poi.id}`);
 
     if (deleteBtn) {
-      deleteBtn.addEventListener('click', async e => {
-        e.preventDefault()
-        e.stopPropagation()
+      deleteBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
 
         if (confirm("Êtes-vous sûr de vouloir supprimer ce point d'intérêt ?")) {
           try {
-            await this.apiService.delete(`interest-points/${poi.id}`).toPromise()
+            await this.apiService.delete(`interest-points/${poi.id}`).toPromise();
 
             // Remove marker from map
             if (this.poiMarkers.has(poi.id!)) {
-              const markerToRemove = this.poiMarkers.get(poi.id!)
-              markerToRemove?.remove()
-              this.poiMarkers.delete(poi.id!)
+              const markerToRemove = this.poiMarkers.get(poi.id!);
+              markerToRemove?.remove();
+              this.poiMarkers.delete(poi.id!);
             }
 
             // Close popup
-            marker.closePopup()
+            marker.closePopup();
           } catch (error) {
-            console.error('Error deleting POI:', error)
-            alert("Erreur lors de la suppression du point d'intérêt")
+            console.error('Error deleting POI:', error);
+            alert("Erreur lors de la suppression du point d'intérêt");
           }
         }
-      })
+      });
     }
   }
 
   private buildPopupHtml(poi: IPointOfInterest): string {
-    console.log('Building popup HTML for POI:', poi)
-    const images = poi.images ?? []
-    const hasImages = images.length > 0
-    const carouselId = `carousel-${poi.id ?? Math.random()}`
+    console.log('Building popup HTML for POI:', poi);
+    const images = poi.images ?? [];
+    const hasImages = images.length > 0;
+    const carouselId = `carousel-${poi.id ?? Math.random()}`;
 
-    let imagesHtml: string
+    let imagesHtml: string;
     if (hasImages && images.length >= 2) {
       const imageSlides = images
         .map(
@@ -312,14 +312,14 @@ export class MapService {
               <img src="${this.baseUrl}/uploads/${img}" style="width:300px;height:auto;" alt="Image ${index + 1}"/>
             </div>`,
         )
-        .join('')
+        .join('');
 
       const indicators = images
         .map(
           (_, index) =>
             `<span class="carousel-indicator" data-index="${index}" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${index === 0 ? '#333' : '#bbb'};margin:0 4px;cursor:pointer;"></span>`,
         )
-        .join('')
+        .join('');
 
       imagesHtml = `
         <div class="poi-carousel" id="${carouselId}" style="position:relative;width:300px;">
@@ -338,13 +338,13 @@ export class MapService {
               : ''
           }
         </div>
-      `
+      `;
     } else {
       imagesHtml = images.length
         ? `<div class="poi-images"><img src="${this.baseUrl}/uploads/${images[0]}" style="width:300px;height:auto;" alt="Image 1"/></div>`
-        : ''
+        : '';
     }
-    const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : ''
+    const commentHtml = poi.comment ? `<div class="poi-comment"><b>${poi.comment}</b></div>` : '';
 
     const deleteButtonHtml = poi.id
       ? `
@@ -354,21 +354,21 @@ export class MapService {
         </button>
       </div>
     `
-      : ''
+      : '';
 
-    return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`
+    return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`;
   }
 
   private buildEquipmentRow(id?: number, quantity = 0) {
-    const equip = this.equipementList().find(e => e.id === id)
-    const name = equip?.name ?? `#${id ?? 'unknown'}`
-    return `<div class="poi-equipments">${name} — x${quantity}</div>`
+    const equip = this.equipementList().find((e) => e.id === id);
+    const name = equip?.name ?? `#${id ?? 'unknown'}`;
+    return `<div class="poi-equipments">${name} — x${quantity}</div>`;
   }
 
   private buildEquipmentPopupHtml(equipment: IEquipment, quantity: number): string {
     const imageHtml = equipment.image
       ? `<img src="${this.baseUrl}/uploads/${equipment.image}" style="width:200px;height:auto;margin-bottom:8px;" alt="${equipment.name}"/>`
-      : ''
+      : '';
 
     return `
       <div class="equipment-popup">
@@ -378,12 +378,12 @@ export class MapService {
           <div class="equipment-quantity">Quantité: <b>${quantity}</b></div>
         </div>
       </div>
-    `
+    `;
   }
 
   panTo(lat: number, lng: number, zoom?: number) {
-    if (!this.map) return
+    if (!this.map) return;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    zoom != null ? this.map.flyTo([lat, lng], zoom) : this.map.panTo([lat, lng])
+    zoom != null ? this.map.flyTo([lat, lng], zoom) : this.map.panTo([lat, lng]);
   }
 }

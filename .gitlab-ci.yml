@@ -6,21 +6,22 @@ include:
       - '/.gitlab-ci-templates/test.yml'
       - '/.gitlab-ci-templates/coverage.yml'
       - '/.gitlab-ci-templates/deps.yml'
+      - '/.gitlab-ci-templates/quality.yml'
       - '/.gitlab-ci-templates/sast.yml'
       - '/.gitlab-ci-templates/build.yml'
       - '/.gitlab-ci-templates/deploy.yml'
       - '/.gitlab-ci-templates/pages.yml'
-    ref: release
+    ref: prod
 
 
 # Jobs lancés sur les branches feat/*, fix/*, chore/*, hotfix/*
-format:
+code:format:
   extends: .format-template
 
-lint:
+code:lint:
   extends: .lint-template
 
-test:
+test:unit:
   extends: .test-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
 
@@ -30,16 +31,12 @@ test:
     - export CHROME_BIN=$(node -e "console.log(require('playwright').chromium.executablePath())")
   script:
     - npx ng test --watch=false --browsers ChromeHeadlessNoSandbox
-  tags:
-    - raspi
 
 
 # Jobs lancés uniquement sur release
 test:coverage:
   extends: .coverage-template
   image: mcr.microsoft.com/playwright:v1.49.1-jammy
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "release"'
 
   before_script:
     - npm ci
@@ -50,6 +47,9 @@ test:coverage:
     - mkdir -p public/cobertura
     - cp -r coverage/strastaroute-web/html/* public/cobertura/
     - cp coverage/strastaroute-web/cobertura-coverage.xml coverage/
+
+code:quality:
+  extends: .quality-template
 
 sec:deps:
   extends: .deps-template
@@ -69,6 +69,9 @@ sec:dast:runtime:
   image: zaproxy/zap-stable
   variables:
     GIT_STRATEGY: none
+  
+  needs:
+    - deploy:app
 
   rules:
     - if: '$CI_COMMIT_BRANCH =~ /^(main|prod)$/'
@@ -77,12 +80,13 @@ sec:dast:runtime:
   script:
     - mkdir -p /zap/wrk
     - mkdir -p public
-    - zap-full-scan.py -t $WEB_STAGING_URL -g gen.conf -r zap_report.html || true
-    - cp /zap/wrk/zap_report.html public/
+    - zap-full-scan.py -t $WEB_STAGING_URL -g gen.conf -r /zap/wrk/dast_report.html || true
+    - cp /zap/wrk/dast_report.html public/dast_report.html
+
   artifacts:
     when: always
     paths:
-      - public/zap_report.html
+      - public/dast_report.html
     expire_in:
       1 week
 

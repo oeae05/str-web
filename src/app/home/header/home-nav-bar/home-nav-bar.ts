@@ -1,5 +1,5 @@
-import { Component, inject } from '@angular/core'
-import { Router, RouterLink, RouterLinkActive } from '@angular/router'
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import {
   LucideAngularModule,
   Map,
@@ -8,7 +8,7 @@ import {
   QrCodeIcon,
   DoorOpen,
   UserCircle,
-} from 'lucide-angular'
+} from 'lucide-angular';
 
 @Component({
   selector: 'app-home-nav-bar',
@@ -18,18 +18,18 @@ import {
   standalone: true,
 })
 export class HomeNavBar {
-  protected router = inject(Router)
-  readonly Map = Map
-  readonly UsersIcon = Users
-  readonly UserCircleIcon = UserCircle
-  protected readonly localStorage = localStorage
+  protected router = inject(Router);
+  readonly Map = Map;
+  readonly UsersIcon = Users;
+  readonly UserCircleIcon = UserCircle;
+  protected readonly localStorage = localStorage;
 
-  readonly XIcon = XIcon
-  readonly QrCodeIcon = QrCodeIcon
-  readonly DoorIcon = DoorOpen
+  readonly XIcon = XIcon;
+  readonly QrCodeIcon = QrCodeIcon;
+  readonly DoorIcon = DoorOpen;
 
   doDisconnect() {
-    localStorage.removeItem('access_token')
-    window.location.reload()
+    localStorage.removeItem('access_token');
+    window.location.reload();
   }
 }
