@@ -1,7 +1,8 @@
-import { Component, Input, OnInit, computed, inject, signal } from '@angular/core';
-import { IDemonstration, IEquipment, IEquipmentPlacement } from '@interfaces/response-types';
+import { Component, Input, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { IDemonstration, IEquipment, IEquipmentPlacement, ITeam } from '@interfaces/response-types';
 import { DatePipe } from '@angular/common';
 import { ApiService } from '@services/API/api';
+import { GanttService } from '@services/timeline/gantt-service';
 
 interface TimeMarker {
   date: Date;
@@ -23,9 +24,19 @@ interface GanttItem {
   styleUrl: './gantt-view.scss',
 })
 export class GanttView implements OnInit {
+  private ganttService = inject(GanttService);
   private apiService = inject(ApiService);
   private eventSignal = signal<IDemonstration | null>(null);
   private equipmentsList: IEquipment[] = [];
+
+  constructor() {
+    effect(() => {
+      const event = this.eventSignal();
+      if (event?.id) {
+        this.ganttService.loadTeamActions(event.id);
+      }
+    });
+  }
 
   @Input()
   set event(value: IDemonstration | null) {
@@ -143,5 +154,63 @@ export class GanttView implements OnInit {
   getEquipmentName(equipmentId: number): string {
     const equipment = this.equipmentsList.find((e) => e.id === equipmentId);
     return equipment?.name ?? `Équipement #${equipmentId}`;
+  }
+
+  openDropdown = signal<{ placementId: number; actionType: 'DROPOFF' | 'REMOVE' } | null>(null);
+
+  toggleDropdown(placementId: number, actionType: 'DROPOFF' | 'REMOVE', event: Event) {
+    event.stopPropagation();
+    const current = this.openDropdown();
+    if (current?.placementId === placementId && current?.actionType === actionType) {
+      this.openDropdown.set(null);
+    } else {
+      this.openDropdown.set({ placementId, actionType });
+    }
+  }
+
+  isDropdownOpen(placementId: number, actionType: 'DROPOFF' | 'REMOVE'): boolean {
+    const current = this.openDropdown();
+    return current?.placementId === placementId && current?.actionType === actionType;
+  }
+
+  getAssignedTeam(placementId: number, actionType: 'DROPOFF' | 'REMOVE'): ITeam | undefined {
+    const teamAction = this.ganttService.getTeamActionForPlacement(placementId, actionType);
+    if (!teamAction) return undefined;
+    return this.event?.teams.find((team) => team.id === teamAction.teamId);
+  }
+
+  async assignTeam(placementId: number, action: 'DROPOFF' | 'REMOVE', teamId: number, event: Event) {
+    event.stopPropagation();
+    const existingAction = this.ganttService.getTeamActionForPlacement(placementId,
+
+
+      action);
+
+    if (existingAction) {
+      await this.ganttService.patchTeamAction(existingAction.id, { teamId });
+    } else {
+      await this.ganttService.createTeamAction({
+        teamId,
+        eventId: this.event!.id,
+        equipmentPlacementId: placementId,
+        action,
+      });
+    }
+    this.openDropdown.set(null);
+  }
+
+  async removeTeamAssignment(placementId: number, actionType: 'DROPOFF' | 'REMOVE', event: Event) {
+    event.stopPropagation();
+    const existingAction = this.ganttService.getTeamActionForPlacement(placementId, actionType);
+    if (existingAction) {
+      await this.ganttService.deleteTeamAction(existingAction.id);
+    }
+    this.openDropdown.set(null);
+  }
+
+  getAssignmentStatus(placementId: number): 'complete' | 'incomplete' {
+    const hasDropoff = !!this.ganttService.getTeamActionForPlacement(placementId, 'DROPOFF');
+    const hasRemove = !!this.ganttService.getTeamActionForPlacement(placementId, 'REMOVE');
+    return hasDropoff && hasRemove ? 'complete' : 'incomplete';
   }
 }

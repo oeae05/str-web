@@ -80,9 +80,25 @@
   background: #4a5568;
   border-radius: 4px;
   cursor: pointer;
+  transition: background 0.2s;
+
+  &.incomplete {
+    background: #e53e3e;
+
+    &:hover {
+      background: #c53030;
+    }
+  }
+
+  &.complete {
+    background: #38a169;
+
+    &:hover {
+      background: #2f855a;
+    }
+  }
 
   &:hover {
-    background: #5a6578;
     z-index: 10;
     .line-popup {
       opacity: 1;
@@ -130,6 +146,87 @@
       color: #e2e8f0;
       font-weight: 500;
     }
+
+    .popup-divider {
+      height: 1px;
+      background: #4a5568;
+      margin: 8px 0;
+    }
+
+    .team-assignment {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      margin-bottom: 4px;
+    }
+
+    .team-dropdown-container {
+      position: relative;
+    }
+
+    .team-btn {
+      background: #3d4756;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      color: #a0aec0;
+      padding: 2px 8px;
+      font-size: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+
+      &:hover {
+        background: #4a5568;
+        color: #e2e8f0;
+      }
+
+      &.assigned {
+        background: #2d6a4f;
+        border-color: #40916c;
+        color: #b7e4c7;
+      }
+    }
+
+    .team-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      right: 0;
+      background: #2d3748;
+      border: 1px solid #4a5568;
+      border-radius: 4px;
+      min-width: 100px;
+      z-index: 200;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+
+      .dropdown-item {
+        display: block;
+        width: 100%;
+        padding: 6px 10px;
+        background: none;
+        border: none;
+        color: #e2e8f0;
+        font-size: 10px;
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.15s;
+
+        &:hover {
+          background: #4a5568;
+        }
+
+        &:not(:last-child) {
+          border-bottom: 1px solid #3d4756;
+        }
+
+        &.remove {
+          color: #fc8181;
+
+          &:hover {
+            background: #742a2a;
+          }
+        }
+      }
+    }
   }
 }
 
@@ -153,12 +250,12 @@
   }
 
   &.drop-off {
-    background: #48bb78;
-    border: 2px solid #38a169;
+    background: #28edff;
+    border: 2px solid #18919b;
   }
   &.removal {
-    background: #fc8181;
-    border: 2px solid #f56565;
+    background: #28edff;
+    border: 2px solid #18919b;
   }
 
   .point-label {
