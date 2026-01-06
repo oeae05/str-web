@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import Fuse from 'fuse.js';
 import { FormsModule } from '@angular/forms';
 import {
+  Calendar,
   Delete,
   Folder,
   LayoutList,
@@ -18,6 +19,7 @@ import { ApiRequestOptions, IDemonstration, ITeam, ITeamMember } from '@interfac
 import { ApiService } from '@services/API/api';
 import { toast } from 'ngx-sonner';
 import { DatePipe } from '@angular/common';
+import { DownloadService } from '@services/download/download.service';
 
 @Component({
   selector: 'app-team-management',
@@ -51,12 +53,14 @@ export class TeamManagement implements OnInit, OnChanges {
   readonly MemberIcon = Users;
   readonly FolderIcon = Folder;
   readonly EditIcon = SquarePen;
+  readonly CalendarIcon = Calendar;
   readonly TrashIcon = Trash2;
   readonly PlusIcon = Plus;
   readonly DeleteIcon = Delete;
 
   apiService = inject(ApiService);
   router = inject(Router);
+  downloadService = inject(DownloadService);
 
   allMembers: ITeamMember[] = [];
   allTeams: ITeam[] = [];
@@ -195,6 +199,23 @@ export class TeamManagement implements OnInit, OnChanges {
 
   editTeam(id: number) {
     this.router.navigate(['/home/management/teams', id]);
+  }
+
+  generatePlanning(teamId: number, eventId: number) {
+    this.apiService.getFile(`export/planning?eventId=${eventId}&teamId=${teamId}`).subscribe((res) => {
+      if (!res.success || !res.data) {
+        return;
+      }
+
+      const httpResponse = res.data;
+      const blob = httpResponse.body!;
+      const fileName = this.downloadService.extractFileName(
+        httpResponse.headers.get('Content-Disposition'),
+        'export',
+      );
+
+      this.downloadService.downloadBlob(blob, fileName);
+    });
   }
 
   async deleteTeam(id: number) {
