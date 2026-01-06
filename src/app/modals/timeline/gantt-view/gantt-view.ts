@@ -179,12 +179,18 @@ export class GanttView implements OnInit {
     return this.event?.teams.find((team) => team.id === teamAction.teamId);
   }
 
-  async assignTeam(placementId: number, action: 'DROPOFF' | 'REMOVE', teamId: number, event: Event) {
+  async assignTeam(
+    placementId: number,
+    action: 'DROPOFF' | 'REMOVE',
+    teamId: number,
+    event: Event,
+  ) {
     event.stopPropagation();
-    const existingAction = this.ganttService.getTeamActionForPlacement(placementId,
+    const existingAction = this.ganttService.getTeamActionForPlacement(
+      placementId,
 
-
-      action);
+      action,
+    );
 
     if (existingAction) {
       await this.ganttService.patchTeamAction(existingAction.id, { teamId });

@@ -59,23 +59,35 @@
                     <span class="popup-label">Équipe dépôt:</span>
                     <div class="team-dropdown-container">
                       @if (getAssignedTeam(item.placement.id, 'DROPOFF'); as team) {
-                        <button class="team-btn assigned" (click)="toggleDropdown(item.placement.id, 'DROPOFF', $event)">
+                        <button
+                          class="team-btn assigned"
+                          (click)="toggleDropdown(item.placement.id, 'DROPOFF', $event)"
+                        >
                           {{ team.name }}
                         </button>
                       } @else {
-                        <button class="team-btn" (click)="toggleDropdown(item.placement.id, 'DROPOFF', $event)">
+                        <button
+                          class="team-btn"
+                          (click)="toggleDropdown(item.placement.id, 'DROPOFF', $event)"
+                        >
                           Assigner
                         </button>
                       }
                       @if (isDropdownOpen(item.placement.id, 'DROPOFF')) {
                         <div class="team-dropdown">
                           @for (team of event?.teams; track team.id) {
-                            <button class="dropdown-item" (click)="assignTeam(item.placement.id, 'DROPOFF', team.id, $event)">
+                            <button
+                              class="dropdown-item"
+                              (click)="assignTeam(item.placement.id, 'DROPOFF', team.id, $event)"
+                            >
                               {{ team.name }}
                             </button>
                           }
                           @if (getAssignedTeam(item.placement.id, 'DROPOFF')) {
-                            <button class="dropdown-item remove" (click)="removeTeamAssignment(item.placement.id, 'DROPOFF', $event)">
+                            <button
+                              class="dropdown-item remove"
+                              (click)="removeTeamAssignment(item.placement.id, 'DROPOFF', $event)"
+                            >
                               Retirer
                             </button>
                           }
@@ -89,23 +101,35 @@
                     <span class="popup-label">Équipe retrait:</span>
                     <div class="team-dropdown-container">
                       @if (getAssignedTeam(item.placement.id, 'REMOVE'); as team) {
-                        <button class="team-btn assigned" (click)="toggleDropdown(item.placement.id, 'REMOVE', $event)">
+                        <button
+                          class="team-btn assigned"
+                          (click)="toggleDropdown(item.placement.id, 'REMOVE', $event)"
+                        >
                           {{ team.name }}
                         </button>
                       } @else {
-                        <button class="team-btn" (click)="toggleDropdown(item.placement.id, 'REMOVE', $event)">
+                        <button
+                          class="team-btn"
+                          (click)="toggleDropdown(item.placement.id, 'REMOVE', $event)"
+                        >
                           Assigner
                         </button>
                       }
                       @if (isDropdownOpen(item.placement.id, 'REMOVE')) {
                         <div class="team-dropdown">
                           @for (team of event?.teams; track team.id) {
-                            <button class="dropdown-item" (click)="assignTeam(item.placement.id, 'REMOVE', team.id, $event)">
+                            <button
+                              class="dropdown-item"
+                              (click)="assignTeam(item.placement.id, 'REMOVE', team.id, $event)"
+                            >
                               {{ team.name }}
                             </button>
                           }
                           @if (getAssignedTeam(item.placement.id, 'REMOVE')) {
-                            <button class="dropdown-item remove" (click)="removeTeamAssignment(item.placement.id, 'REMOVE', $event)">
+                            <button
+                              class="dropdown-item remove"
+                              (click)="removeTeamAssignment(item.placement.id, 'REMOVE', $event)"
+                            >
                               Retirer
                             </button>
                           }
