@@ -7,15 +7,48 @@
   align-items: flex-start;
 }
 
-/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+.tool-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: visible;
+  transition: all 0.3s ease;
+  position: relative;
+  padding: 8px;
+  border-radius: 6px;
 
-@media screen and (max-width: 1440px) {
-  .export-buttons {
-    gap: $small-spacing;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+  }
 
-    .icon {
-      width: 24px;
-      height: 24px;
-    }
+  lucide-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: white;
+  }
+
+  .tool-label {
+    opacity: 0;
+    width: 0;
+    overflow: hidden;
+    transition:
+      opacity 0.3s ease,
+      width 0.3s ease;
+    margin-left: 0;
+    font-size: 14px;
+    color: white;
+    white-space: nowrap;
+  }
+}
+
+:host-context(.column:hover) {
+  .tool-item .tool-label {
+    opacity: 1;
+    width: auto;
+    margin-left: 10px;
   }
 }
