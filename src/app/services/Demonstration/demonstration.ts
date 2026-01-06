@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { ApiService } from '@services/API/api';
 import { IDemonstration } from '@interfaces/response-types';
 
@@ -9,6 +9,16 @@ type DemonstrationFilters = Record<string, string | number | boolean>;
 })
 export class DemonstrationService {
   apiService = inject(ApiService);
+
+  currentDemonstration = signal<IDemonstration | null>(null);
+
+  setCurrentDemonstration(demonstration: IDemonstration | null) {
+    this.currentDemonstration.set(demonstration);
+  }
+
+  clearCurrentDemonstration() {
+    this.currentDemonstration.set(null);
+  }
 
   async getAllDemonstration(filters?: DemonstrationFilters): Promise<IDemonstration[]> {
     return new Promise<IDemonstration[]>((resolve, reject) => {
