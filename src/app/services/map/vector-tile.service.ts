@@ -22,9 +22,6 @@ export interface VectorTileLayer {
   feature(index: number): VectorTileFeature;
 }
 
-/**
- * Service for loading and processing vector tiles (PBF format).
- */
 @Injectable({ providedIn: 'root' })
 export class VectorTileService {
   private readonly base = '/assets/tiles_strasbourg/14';
