@@ -1,6 +1,5 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { LucideAngularModule, XIcon } from 'lucide-angular';
-import { HttpClient } from '@angular/common/http';
 import { IDemonstration } from '@interfaces/response-types';
 import { GanttView } from '@app/modals/timeline/gantt-view/gantt-view';
 import { ApiService } from '@services/API/api';
@@ -34,7 +33,6 @@ export class Timeline {
 
   protected readonly XIcon = XIcon;
   changeModalView = false;
-  constructor(private http: HttpClient) { }
 
   private api = inject(ApiService);
   private downloadService = inject(DownloadService);

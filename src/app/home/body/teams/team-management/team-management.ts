@@ -202,20 +202,22 @@ export class TeamManagement implements OnInit, OnChanges {
   }
 
   generatePlanning(teamId: number, eventId: number) {
-    this.apiService.getFile(`export/planning?eventId=${eventId}&teamId=${teamId}`).subscribe((res) => {
-      if (!res.success || !res.data) {
-        return;
-      }
+    this.apiService
+      .getFile(`export/planning?eventId=${eventId}&teamId=${teamId}`)
+      .subscribe((res) => {
+        if (!res.success || !res.data) {
+          return;
+        }
 
-      const httpResponse = res.data;
-      const blob = httpResponse.body!;
-      const fileName = this.downloadService.extractFileName(
-        httpResponse.headers.get('Content-Disposition'),
-        'export',
-      );
+        const httpResponse = res.data;
+        const blob = httpResponse.body!;
+        const fileName = this.downloadService.extractFileName(
+          httpResponse.headers.get('Content-Disposition'),
+          'export',
+        );
 
-      this.downloadService.downloadBlob(blob, fileName);
-    });
+        this.downloadService.downloadBlob(blob, fileName);
+      });
   }
 
   async deleteTeam(id: number) {
