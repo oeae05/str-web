@@ -22,6 +22,14 @@
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.1);
+
+    lucide-icon {
+      color: #28a745;
+    }
+
+    .tool-label {
+      color: #28a745;
+    }
   }
 
   lucide-icon {
@@ -29,26 +37,30 @@
     width: 24px;
     height: 24px;
     color: white;
+    transition: color 0.3s ease;
   }
 
   .tool-label {
     opacity: 0;
-    width: 0;
+    max-width: 0;
     overflow: hidden;
     transition:
       opacity 0.3s ease,
-      width 0.3s ease;
+      max-width 0.4s ease,
+      margin-left 0.3s ease,
+      color 0.3s ease;
     margin-left: 0;
-    font-size: 14px;
+    font-size: 16px;
     color: white;
     white-space: nowrap;
+    line-height: 24px;
   }
 }
 
 :host-context(.column:hover) {
   .tool-item .tool-label {
     opacity: 1;
-    width: auto;
-    margin-left: 10px;
+    max-width: 300px;
+    margin-left: 16px;
   }
 }
