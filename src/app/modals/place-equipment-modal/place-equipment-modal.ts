@@ -29,7 +29,7 @@ export class PlaceEquipmentModal implements OnInit {
     endDate: '',
     title: '',
     description: '',
-    eventRoute: [[]],
+    courses: [],
     geometries: [[]],
     createdAt: '',
     updatedAt: '',

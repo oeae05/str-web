@@ -24,11 +24,12 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private map!: L.Map;
   private vectorLayer!: L.Layer;
   private mapService = inject(MapService);
+  private tileLayer!: L.TileLayer;
 
-  LAT_MIN = 48.45;
-  LAT_MAX = 48.67;
-  LON_MIN = 7.65;
-  LON_MAX = 7.82;
+  LAT_MIN = 48.43;
+  LAT_MAX = 48.68;
+  LON_MIN = 7.6;
+  LON_MAX = 7.88;
 
   bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX]);
 
@@ -129,31 +130,35 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       zoom: 12,
       maxBounds: this.bounds,
       maxBoundsViscosity: 1.0,
-      maxZoom: 18,
+      maxZoom: 20,
       minZoom: 12,
     });
 
-    // Define tile layers with their respective zoom ranges.
-    // Leaflet will automatically manage which layer is visible.
-    const fond1 = L.tileLayer('/assets/tiles_strasbourg_fond_part1/{z}/{x}/{y}.png', {
+    // Define tile layer from API
+    this.tileLayer = L.tileLayer('http://localhost:3000/uploads/{z}/{x}/{y}.png', {
       minZoom: 12,
-      maxZoom: 16,
-    });
-    const fond2 = L.tileLayer('/assets/tiles_strasbourg_fond_part2/{z}/{x}/{y}.png', {
-      minZoom: 17,
-      maxZoom: 17,
-    });
-    const fond3 = L.tileLayer('/assets/tiles_strasbourg_fond_part3/{z}/{x}/{y}.png', {
-      minZoom: 18,
-      maxZoom: 18,
+      maxZoom: 20,
     });
 
-    // Add all tile layers to the map.
-    this.map.addLayer(fond1);
-    this.map.addLayer(fond2);
-    this.map.addLayer(fond3);
+    // Add tile layer to map
+    this.tileLayer.addTo(this.map);
 
     this.createVectorLayer();
+    this.map.on('zoomend', () => {
+      const currentZoom = this.map.getZoom();
+
+      // Manage vector layer visibility
+      if (currentZoom >= 19) {
+        if (this.vectorLayer && this.map.hasLayer(this.vectorLayer)) {
+          this.map.removeLayer(this.vectorLayer);
+        }
+      } else {
+        if (this.vectorLayer && !this.map.hasLayer(this.vectorLayer)) {
+          this.map.addLayer(this.vectorLayer);
+        }
+      }
+    });
+
     this.mapService.setMap(this.map);
   }
 }

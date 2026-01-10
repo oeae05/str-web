@@ -1,0 +1,138 @@
+<div class="course-modal-content" cdkDrag>
+  @if (!isRecordingRoute) {
+    <h2 cdkDragHandle class="modal-header">
+      Créer une nouvelle course
+      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+    </h2>
+  } @else {
+    <h2 cdkDragHandle class="modal-header-minimal">
+      <span class="drag-indicator">⋮⋮</span>
+      <span class="recording-status">Mode tracé du parcours</span>
+      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+    </h2>
+  }
+
+  <div class="modal-body">
+    @if (!isRecordingRoute) {
+      <div class="form-group">
+        <label for="course-name">Nom de la course *</label>
+        <input
+          id="course-name"
+          type="text"
+          class="form-input"
+          [(ngModel)]="name"
+          placeholder="Ex: Marathon 10km"
+        />
+      </div>
+    }
+    <!-- Couleur -->
+    @if (!isRecordingRoute) {
+      <div class="form-group">
+        <label for="course-color">Couleur *</label>
+        <div class="color-input-wrapper">
+          <input id="course-color" type="color" class="color-input" [(ngModel)]="color" />
+          <span class="color-value">{{ color }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Parcours -->
+    <div class="form-group">
+      <div class="form-label">
+        Parcours *
+        <span class="info-text"
+          >({{ route.length }} points, {{ calculatedDistance.toFixed(2) }} km)</span
+        >
+      </div>
+      <div class="route-controls">
+        @if (!isRecordingRoute) {
+          <button class="btn-secondary" (click)="startRecordingRoute()">
+            <lucide-icon [img]="MapPinIcon"></lucide-icon>
+            Dessiner le parcours
+          </button>
+        } @else {
+          <button class="btn-success" (click)="stopRecordingRoute()">
+            <lucide-icon [img]="CheckIcon"></lucide-icon>
+            Terminer
+          </button>
+          <button class="btn-warning" (click)="removeLastPoint()" [disabled]="route.length === 0">
+            Retirer dernier point
+          </button>
+        }
+        @if (route.length > 0) {
+          <button class="btn-danger" (click)="clearRoute()">
+            <lucide-icon [img]="XIcon"></lucide-icon>
+            Effacer
+          </button>
+        }
+      </div>
+      @if (isRecordingRoute) {
+        <p class="help-text">Cliquez sur la carte pour ajouter des points au parcours</p>
+      }
+    </div>
+
+    <!-- Dates -->
+    @if (!isRecordingRoute) {
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start-date">Date de début *</label>
+          <input id="start-date" type="datetime-local" class="form-input" [(ngModel)]="startDate" />
+        </div>
+
+        <div class="form-group">
+          <label for="end-date">Date de fin *</label>
+          <input id="end-date" type="datetime-local" class="form-input" [(ngModel)]="endDate" />
+        </div>
+      </div>
+    }
+
+    <!-- Vitesses -->
+    @if (!isRecordingRoute) {
+      <div class="form-row">
+        <div class="form-group">
+          <label for="min-speed">Vitesse minimale (km/h) *</label>
+          <input
+            id="min-speed"
+            type="number"
+            class="form-input"
+            [(ngModel)]="minSpeed"
+            min="0"
+            step="0.1"
+            placeholder="Ex: 8"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="high-speed">Vitesse maximale (km/h) *</label>
+          <input
+            id="high-speed"
+            type="number"
+            class="form-input"
+            [(ngModel)]="highSpeed"
+            min="0"
+            step="0.1"
+            placeholder="Ex: 18"
+          />
+        </div>
+      </div>
+    }
+
+    @if (!isRecordingRoute) {
+      <div class="form-group">
+        <div class="form-label">Distance calculée</div>
+        <div class="calculated-distance">{{ calculatedDistance.toFixed(2) }} km</div>
+      </div>
+    }
+  </div>
+
+  <!-- Actions -->
+  @if (!isRecordingRoute) {
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+      <button class="btn-primary" (click)="saveCourse()">
+        <lucide-icon [img]="CheckIcon"></lucide-icon>
+        Créer la course
+      </button>
+    </div>
+  }
+</div>

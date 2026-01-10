@@ -35,7 +35,7 @@ export class ApiService {
   }
 
   private formatError(err: unknown) {
-    // @ts-expect-error -- err peut être de n'importe quel type
+    // @ts-expect-error -- err can be of any type
     return err?.error ?? err;
   }
 

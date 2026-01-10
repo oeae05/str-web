@@ -84,7 +84,7 @@ export interface IDemonstration {
   endDate: string;
   title: string;
   description: string;
-  eventRoute: ICoordinates[][];
+  courses: ICourse[];
   geometries: ICoordinates[][];
   createdAt: string;
   updatedAt: string;
@@ -93,6 +93,21 @@ export interface IDemonstration {
   interestPoints: IPointOfInterest[];
   warningPoints: IWarningPoints[];
   status: 'VALIDEE' | 'EN_ATTENTE';
+}
+
+export interface ICourse {
+  id: number;
+  eventId: number;
+  name: string;
+  route: ICoordinates[];
+  startDate: string;
+  endDate: string;
+  color: string;
+  distance: number;
+  minSpeed: number;
+  highSpeed: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ITeam {
