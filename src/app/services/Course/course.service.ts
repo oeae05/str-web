@@ -1,19 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { ApiService } from '@services/API/api';
-import { ICourse, ICoordinates, ApiResponse } from '@interfaces/response-types';
+import { ICourse, ApiResponse } from '@interfaces/response-types';
 import { calculateRouteDistance } from '@utils/distance.utils';
 import { Observable } from 'rxjs';
-
-export interface CreateCourseRequest {
-  eventId: number;
-  name: string;
-  route: ICoordinates[];
-  startDate: string;
-  endDate: string;
-  color: string;
-  minSpeed: number;
-  highSpeed: number;
-}
+import {CreateCourseRequest} from '../../interfaces/CreateCourseRequest';
 
 @Injectable({
   providedIn: 'root',

@@ -1,9 +1,8 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule } from 'lucide-angular';
+import {GeometryAction, GeometryType} from '@interfaces/actionType';
 
-export type GeometryAction = 'select' | 'create' | 'edit' | 'delete';
-export type GeometryType = 'zone' | 'route';
 
 @Component({
   selector: 'app-geometry-action-menu',

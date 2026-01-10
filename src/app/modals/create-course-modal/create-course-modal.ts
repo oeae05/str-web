@@ -4,11 +4,12 @@ import { LucideAngularModule } from 'lucide-angular';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CommonModule } from '@angular/common';
-import { CourseService, CreateCourseRequest } from '@services/Course/course.service';
+import { CourseService } from '@services/Course/course.service';
 import { MapService } from '@services/map/map.service';
 import { ICoordinates } from '@interfaces/response-types';
 import { calculateRouteDistance } from '@utils/distance.utils';
 import { toast } from 'ngx-sonner';
+import {CreateCourseRequest} from '../../interfaces/CreateCourseRequest';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare const L: any;
