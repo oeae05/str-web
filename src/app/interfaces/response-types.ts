@@ -67,6 +67,14 @@ export interface IEquipmentPlacement {
   updatedAt: string;
 }
 
+export interface ITeamAction {
+  id: number;
+  teamId: number;
+  eventId: number;
+  equipmentPlacementId: number;
+  action: 'DROPOFF' | 'REMOVE';
+}
+
 export interface IAuthResponse {
   access_token: string;
 }

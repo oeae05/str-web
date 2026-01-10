@@ -1,7 +1,6 @@
 <div class="gantt-container">
   @if (ganttItems().length > 0) {
     <div class="gantt-content">
-      <!-- Header avec l'échelle de temps -->
       <div class="timeline-header">
         <div class="header-row">
           <div class="timeline-scale">
@@ -14,7 +13,6 @@
         </div>
       </div>
 
-      <!-- Liste des équipements -->
       <div class="equipment-list">
         @for (item of ganttItems(); track item.placement.id) {
           <div class="equipment-row">
@@ -24,9 +22,10 @@
                 <div class="grid-line" [style.left.%]="marker.position"></div>
               }
 
-              <!-- Ligne entre les deux points -->
               <div
                 class="timeline-line"
+                [class.complete]="getAssignmentStatus(item.placement.id) === 'complete'"
+                [class.incomplete]="getAssignmentStatus(item.placement.id) === 'incomplete'"
                 [style.left.%]="item.dropOffPosition"
                 [style.width.%]="item.lineWidth"
               >
@@ -48,15 +47,97 @@
                       item.placement.removalDate | date: 'dd/MM HH:mm'
                     }}</span>
                   </div>
+
+                  <div class="popup-divider"></div>
+
+                  <div class="team-assignment">
+                    <span class="popup-label">Équipe dépôt:</span>
+                    <div class="team-dropdown-container">
+                      @if (getAssignedTeam(item.placement.id, 'DROPOFF'); as team) {
+                        <button
+                          class="team-btn assigned"
+                          (click)="toggleDropdown(item.placement.id, 'DROPOFF', $event)"
+                        >
+                          {{ team.name }}
+                        </button>
+                      } @else {
+                        <button
+                          class="team-btn"
+                          (click)="toggleDropdown(item.placement.id, 'DROPOFF', $event)"
+                        >
+                          Assigner
+                        </button>
+                      }
+                      @if (isDropdownOpen(item.placement.id, 'DROPOFF')) {
+                        <div class="team-dropdown">
+                          @for (team of event?.teams; track team.id) {
+                            <button
+                              class="dropdown-item"
+                              (click)="assignTeam(item.placement.id, 'DROPOFF', team.id, $event)"
+                            >
+                              {{ team.name }}
+                            </button>
+                          }
+                          @if (getAssignedTeam(item.placement.id, 'DROPOFF')) {
+                            <button
+                              class="dropdown-item remove"
+                              (click)="removeTeamAssignment(item.placement.id, 'DROPOFF', $event)"
+                            >
+                              Retirer
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="team-assignment">
+                    <span class="popup-label">Équipe retrait:</span>
+                    <div class="team-dropdown-container">
+                      @if (getAssignedTeam(item.placement.id, 'REMOVE'); as team) {
+                        <button
+                          class="team-btn assigned"
+                          (click)="toggleDropdown(item.placement.id, 'REMOVE', $event)"
+                        >
+                          {{ team.name }}
+                        </button>
+                      } @else {
+                        <button
+                          class="team-btn"
+                          (click)="toggleDropdown(item.placement.id, 'REMOVE', $event)"
+                        >
+                          Assigner
+                        </button>
+                      }
+                      @if (isDropdownOpen(item.placement.id, 'REMOVE')) {
+                        <div class="team-dropdown">
+                          @for (team of event?.teams; track team.id) {
+                            <button
+                              class="dropdown-item"
+                              (click)="assignTeam(item.placement.id, 'REMOVE', team.id, $event)"
+                            >
+                              {{ team.name }}
+                            </button>
+                          }
+                          @if (getAssignedTeam(item.placement.id, 'REMOVE')) {
+                            <button
+                              class="dropdown-item remove"
+                              (click)="removeTeamAssignment(item.placement.id, 'REMOVE', $event)"
+                            >
+                              Retirer
+                            </button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <!-- Point de pose (vert) -->
               <div class="timeline-point drop-off" [style.left.%]="item.dropOffPosition">
                 <span class="point-label">{{ item.placement.dropOffDate | date: 'HH:mm' }}</span>
               </div>
 
-              <!-- Point de retrait (rouge) -->
               <div class="timeline-point removal" [style.left.%]="item.removalPosition">
                 <span class="point-label">{{ item.placement.removalDate | date: 'HH:mm' }}</span>
               </div>
