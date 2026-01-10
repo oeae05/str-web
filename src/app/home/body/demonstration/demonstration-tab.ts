@@ -34,14 +34,12 @@ import { Timeline } from '@app/modals/timeline/timeline';
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal';
 import { CreateCourseModal } from '@app/modals/create-course-modal/create-course-modal';
 import { CourseListModal } from '@app/modals/course-list-modal/course-list-modal';
-import {
-  GeometryActionMenu,
-} from './geometry-action-menu/geometry-action-menu';
+import { GeometryActionMenu } from './geometry-action-menu/geometry-action-menu';
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons';
 import * as L from 'leaflet';
 import { DemonstrationService } from '@services/Demonstration/demonstration';
 import { CourseService } from '@services/Course/course.service';
-import {GeometryAction, GeometryType} from '@interfaces/actionType';
+import { GeometryAction, GeometryType } from '@interfaces/actionType';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [

@@ -3,7 +3,7 @@ import { ApiService } from '@services/API/api';
 import { ICourse, ApiResponse } from '@interfaces/response-types';
 import { calculateRouteDistance } from '@utils/distance.utils';
 import { Observable } from 'rxjs';
-import {CreateCourseRequest} from '../../interfaces/CreateCourseRequest';
+import { CreateCourseRequest } from '../../interfaces/CreateCourseRequest';
 
 @Injectable({
   providedIn: 'root',

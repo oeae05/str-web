@@ -9,7 +9,7 @@ import { MapService } from '@services/map/map.service';
 import { ICoordinates } from '@interfaces/response-types';
 import { calculateRouteDistance } from '@utils/distance.utils';
 import { toast } from 'ngx-sonner';
-import {CreateCourseRequest} from '../../interfaces/CreateCourseRequest';
+import { CreateCourseRequest } from '../../interfaces/CreateCourseRequest';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare const L: any;

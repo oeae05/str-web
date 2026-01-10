@@ -1,4 +1,4 @@
-import {ICoordinates} from '@interfaces/response-types';
+import { ICoordinates } from '@interfaces/response-types';
 
 export interface CreateCourseRequest {
   eventId: number;
