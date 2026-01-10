@@ -1,7 +1,6 @@
 <div class="gantt-container">
   @if (ganttItems().length > 0) {
     <div class="gantt-content">
-      <!-- Header avec l'échelle de temps -->
       <div class="timeline-header">
         <div class="header-row">
           <div class="timeline-scale">
@@ -14,7 +13,6 @@
         </div>
       </div>
 
-      <!-- Liste des équipements -->
       <div class="equipment-list">
         @for (item of ganttItems(); track item.placement.id) {
           <div class="equipment-row">
@@ -24,7 +22,6 @@
                 <div class="grid-line" [style.left.%]="marker.position"></div>
               }
 
-              <!-- Ligne entre les deux points -->
               <div
                 class="timeline-line"
                 [class.complete]="getAssignmentStatus(item.placement.id) === 'complete'"
@@ -51,10 +48,8 @@
                     }}</span>
                   </div>
 
-                  <!-- Attribution d'équipe -->
                   <div class="popup-divider"></div>
 
-                  <!-- Équipe de dépôt -->
                   <div class="team-assignment">
                     <span class="popup-label">Équipe dépôt:</span>
                     <div class="team-dropdown-container">
@@ -96,7 +91,6 @@
                     </div>
                   </div>
 
-                  <!-- Équipe de retrait -->
                   <div class="team-assignment">
                     <span class="popup-label">Équipe retrait:</span>
                     <div class="team-dropdown-container">
@@ -140,12 +134,10 @@
                 </div>
               </div>
 
-              <!-- Point de pose (vert) -->
               <div class="timeline-point drop-off" [style.left.%]="item.dropOffPosition">
                 <span class="point-label">{{ item.placement.dropOffDate | date: 'HH:mm' }}</span>
               </div>
 
-              <!-- Point de retrait (rouge) -->
               <div class="timeline-point removal" [style.left.%]="item.removalPosition">
                 <span class="point-label">{{ item.placement.removalDate | date: 'HH:mm' }}</span>
               </div>

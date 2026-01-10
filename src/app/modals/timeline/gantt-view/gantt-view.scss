@@ -12,6 +12,7 @@
 }
 
 .gantt-content {
+  width: 100%;
   min-width: 100%;
 }
 
@@ -26,7 +27,7 @@
 
 .timeline-scale {
   position: relative;
-  height: 80px;
+  height: 32px;
 }
 
 .time-marker {
@@ -52,13 +53,22 @@
 
 .equipment-row {
   display: flex;
+  width: 100%;
   &:hover {
     background: #22252b;
+  }
+
+  &:last-child {
+    .timeline-line .line-popup {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
   }
 }
 
 .timeline-area {
   flex: 1;
+  width: 100%;
   position: relative;
   height: 28px;
 }
@@ -108,7 +118,7 @@
 
   .line-popup {
     position: absolute;
-    bottom: calc(100% + 6px);
+    top: calc(100% + 6px);
     left: 50%;
     transform: translateX(-50%);
     background: #2d3748;
@@ -243,6 +253,7 @@
 
   &:hover {
     transform: translate(-50%, -50%) scale(1.2);
+    z-index: 10;
     .point-label {
       opacity: 1;
       visibility: visible;
@@ -272,6 +283,7 @@
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.15s;
+    z-index: 10;
   }
 }
 
