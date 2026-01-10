@@ -13,22 +13,7 @@ import { DownloadService } from '@services/download/download.service';
   standalone: true,
 })
 export class Timeline {
-  @Input() event: IDemonstration | null = {
-    id: 0,
-    startDate: '',
-    endDate: '',
-    title: '',
-    description: '',
-    eventRoute: [[]],
-    geometries: [[]],
-    createdAt: '',
-    updatedAt: '',
-    equipmentPlacements: [],
-    teams: [],
-    interestPoints: [],
-    status: 'EN_ATTENTE',
-    warningPoints: [],
-  };
+  @Input() event: IDemonstration | null = null;
   @Output() closeModal = new EventEmitter<boolean>();
 
   protected readonly XIcon = XIcon;
