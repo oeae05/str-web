@@ -674,7 +674,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   loadWarningPoints() {
     if (!this.demonstration) return;
-
     this.warningPointsService.getWarningPoints().subscribe((res) => {
       if (res.success && res.data) {
         this.warningPoints = res.data.filter((point) => point.eventId === this.demonstration?.id);
@@ -693,7 +692,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   deleteWarningPoint(warningPointId: number) {
     this.mapService.removeWarningPointMarker(warningPointId);
-
     this.warningPointsService.deleteWarningPoint(warningPointId).subscribe((res) => {
       if (res.success) {
         toast.success("Point d'attention supprimé");

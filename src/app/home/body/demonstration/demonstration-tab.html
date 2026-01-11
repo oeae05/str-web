@@ -1,21 +1,23 @@
 <div class="box-container">
   <div class="column">
     <div class="tool-group-top">
-      <div class="tool-item">
+      <div class="tool-item"
+            tabindex="0"
+            (click)="goBack()"
+            (keyup.enter)="goBack()">
         <lucide-icon
           [name]="ChevronLeftIcon"
-          (click)="goBack()"
-          (keyup.enter)="goBack()"
           class="ChevronLeftIcon"
           title="Retour"
         ></lucide-icon>
         <span class="tool-label">Retour</span>
       </div>
-      <div class="tool-item">
+      <div class="tool-item"
+            tabindex="0"
+           (click)="displayFilterModal()"
+           (keyup.enter)="displayFilterModal()">
         <lucide-icon
           [name]="mousePointer"
-          (click)="displayFilterModal()"
-          (keyup.enter)="displayFilterModal()"
           class="mousePointer"
           title="Filtrer"
         ></lucide-icon>
@@ -33,33 +35,52 @@
           <span class="tool-label">Itinéraires</span>
         </div>
       </app-geometry-action-menu>
-      <div class="tool-item">
+      <div class="tool-item"
+           tabindex="0"
+           (click)="addEquipment()"
+           (keyup.enter)="addEquipment()">
         <lucide-icon
           [name]="ConstructionIcon"
-          (click)="addEquipment()"
-          (keyup.enter)="addEquipment()"
           class="ConstructionIcon"
           title="Ajouter un équipement"
         ></lucide-icon>
         <span class="tool-label">Ajouter un équipement</span>
       </div>
-      <div class="tool-item">
+      <div class="tool-item"
+            tabindex="0"
+           (click)="openTimelineModal()"
+           (keyup.enter)="openTimelineModal()">
         <lucide-icon
           [name]="ChartIcon"
-          (click)="openTimelineModal()"
-          (keyup.enter)="openTimelineModal()"
           class="ChartIcon"
           title="Ouvrir la timeline"
         ></lucide-icon>
         <span class="tool-label">Ouvrir la timeline</span>
       </div>
+      <div class="tool-item"
+           tabindex="0"
+           (click)="startPlacingWarningPoint()"
+           (keyup.enter)="startPlacingWarningPoint()"
+      >
+        <lucide-icon
+          [name]="AlertTriangleIcon"
+          class="WarningIcon"
+          title="Ajouter un point d'attention"
+        >
+        </lucide-icon>
+        <span class="tool-label">Ajouter un point d'attention</span>
+      </div>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
-      <div class="tool-item">
+      <div class="tool-item"
+            tabindex="0"
+           (click)="openModal()"
+           (keyup.enter)="openModal()">
         <lucide-icon
           [img]="QrCodeIcon"
           (click)="openModal()"
+          (keyup.enter)="openModal()"
           class="QrCodeIcon"
           title="Synchroniser avec QR Code"
         ></lucide-icon>
@@ -183,15 +204,6 @@
     </div>
   </div>
 }
-
-<button
-  class="warning-point-btn"
-  [class.active]="isPlacingWarningPoint"
-  (click)="startPlacingWarningPoint()"
-  title="Ajouter un point d'attention"
->
-  <lucide-icon [name]="AlertTriangleIcon"></lucide-icon>
-</button>
 
 @if (showAddWarningPointModal) {
   <app-add-warning-point-modal
