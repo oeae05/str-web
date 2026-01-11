@@ -183,3 +183,20 @@
     </div>
   </div>
 }
+
+<button
+  class="warning-point-btn"
+  [class.active]="isPlacingWarningPoint"
+  (click)="startPlacingWarningPoint()"
+  title="Ajouter un point d'attention"
+>
+  <lucide-icon [name]="AlertTriangleIcon"></lucide-icon>
+</button>
+
+@if (showAddWarningPointModal) {
+  <app-add-warning-point-modal
+    [coordinates]="pendingWarningPointCoords"
+    (saved)="saveWarningPoint($event)"
+    (cancelled)="cancelWarningPointModal()"
+  ></app-add-warning-point-modal>
+}

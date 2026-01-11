@@ -1,0 +1,25 @@
+<div class="modal-overlay">
+  <div class="add-warning-point-modal">
+    <h3>Ajouter un point d'attention</h3>
+    <div class="input-field">
+      <label for="description">Description</label>
+      <textarea
+        id="description"
+        [(ngModel)]="description"
+        name="description"
+        placeholder="Entrez une description pour ce point d'attention..."
+        rows="4"
+      ></textarea>
+    </div>
+    <div class="form-btn">
+      <button class="btn-cancel" (click)="cancel()">
+        <lucide-icon [name]="XIcon"></lucide-icon>
+        Annuler
+      </button>
+      <button class="btn-save" (click)="save()">
+        <lucide-icon [name]="CheckIcon"></lucide-icon>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
