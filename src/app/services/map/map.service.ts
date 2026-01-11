@@ -121,6 +121,12 @@ export class MapService {
       this.editLayer.addTo(this.map);
     }
 
+    if (!this.warningPointLayer) {
+      this.warningPointLayer = L.layerGroup().addTo(this.map);
+    } else if (!this.map.hasLayer(this.warningPointLayer)) {
+      this.warningPointLayer.addTo(this.map);
+    }
+
     const currentPois = this.pois();
     if (currentPois && currentPois.length) {
       this.addPOIMarkers(currentPois);

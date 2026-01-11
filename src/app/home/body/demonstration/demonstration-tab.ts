@@ -677,7 +677,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
     this.warningPointsService.getWarningPoints().subscribe((res) => {
       if (res.success && res.data) {
-        this.warningPoints = res.data;
+        this.warningPoints = res.data.filter((point) => point.eventId === this.demonstration?.id);
         this.addWarningPointsToMap(this.warningPoints);
       }
     });
