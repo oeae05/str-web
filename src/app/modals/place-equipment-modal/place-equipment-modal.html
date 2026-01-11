@@ -31,7 +31,7 @@
     }
   </div>
 
-  <h3>Type :</h3>
+  <h3>Type d'équipement :</h3>
   <div class="filter-option equipments">
     <div
       class="dropdown"
@@ -44,7 +44,7 @@
       (keydown.space)="$event.preventDefault(); toggleDropdown()"
     >
       <span class="dropdown-label">
-        {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
+        {{ selectedEquipment ? selectedEquipment.name : 'Choisir un équipement' }}
       </span>
       @if (dropdownOpen) {
         <span class="arrow">▼</span>
@@ -55,7 +55,11 @@
     @if (dropdownOpen) {
       <div class="dropdown-panel">
         @for (equipment of ListOfEquipments; track equipment) {
-          <div class="dropdown-item">
+          <div
+            class="dropdown-item"
+            [class.selected]="selectedEquipment?.id === equipment.id"
+            (click)="selectEquipment(equipment)"
+          >
             <div class="equipment-row">
               <img
                 class="equipment-icon"
@@ -63,20 +67,34 @@
                 alt="{{ equipment.name }}"
               />
               <span class="equipment-name">{{ equipment.name }}</span>
-              <input
-                type="number"
-                class="equipment-qty"
-                name="qty-{{ equipment.id }}"
-                min="0"
-                [value]="selectedEquipments[equipment.id]"
-                (input)="setQuantity(equipment.id, $any($event.target).value)"
-              />
             </div>
           </div>
         }
       </div>
     }
   </div>
+
+  @if (selectedEquipment) {
+    <div class="placement-info">
+      <h3>Placement :</h3>
+      @if (isRecordingPoint) {
+        <p class="recording-active">✅ Mode placement actif - Cliquez sur la carte</p>
+      } @else {
+        <p>Cliquez sur "Commencer" puis cliquez sur la carte</p>
+      }
+      @if (equipmentCoordinate.length > 0) {
+        <p class="points-count">{{ equipmentCoordinate.length }} point(s) sélectionné(s)</p>
+      }
+      <div class="placement-buttons">
+        @if (!isRecordingPoint) {
+          <button class="btn-secondary" (click)="placerPoint()">Commencer</button>
+        }
+        @if (equipmentCoordinate.length > 0) {
+          <button class="btn-secondary" (click)="annulerPoint()">Réinitialiser</button>
+        }
+      </div>
+    </div>
+  }
 
   <button class="btn" (click)="saveSelection()">
     <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>

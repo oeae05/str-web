@@ -1,9 +1,10 @@
-import { Component, inject, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { Component, inject, Input, Output, OnInit, OnDestroy, EventEmitter } from '@angular/core';
 import { Check, LucideAngularModule } from 'lucide-angular';
 import {
   IEquipment,
   IEquipmentPlacement,
   IPointOfInterest,
+  ICoordinates,
   ApiRequestOptions,
   IDemonstration,
 } from '@interfaces/response-types';
@@ -13,6 +14,7 @@ import { environment } from '@env/environment';
 import { MapService } from '@services/map/map.service';
 import { toast } from 'ngx-sonner';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import * as L from 'leaflet';
 
 @Component({
   selector: 'app-place-equipment-modal',
@@ -21,7 +23,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
   styleUrl: './place-equipment-modal.scss',
   standalone: true,
 })
-export class PlaceEquipmentModal implements OnInit {
+export class PlaceEquipmentModal implements OnInit, OnDestroy {
   @Input() ListOfEquipments: IEquipment[] = [];
   @Input() event: IDemonstration | null = {
     id: 0,
@@ -45,7 +47,7 @@ export class PlaceEquipmentModal implements OnInit {
   isModalOpen = false;
   protected selectedPOIId = '-1';
   dropdownOpen = false;
-  selectedEquipments: Record<number, number> = {};
+  selectedEquipment: IEquipment | null = null;
   EventPois: IPointOfInterest[] = [];
 
   apiService = inject(ApiService);
@@ -55,25 +57,31 @@ export class PlaceEquipmentModal implements OnInit {
   selectedRemoveDate = '';
   latitude = 0;
   longitude = 0;
-  equipmentCoordinate = [
-    {
-      latitude: 0,
-      longitude: 0,
-    },
-  ];
-  isRecordingPoint = true;
+  equipmentCoordinate: ICoordinates[] = [];
+  isRecordingPoint = false;
   private map: L.Map | null = null;
+  private tempMarkers: L.CircleMarker[] = [];
+  private tempPolyline: L.Polyline | null = null;
 
   async ngOnInit() {
     await this.loadEventPois();
     await this.loadEquipments();
     this.mapService.getMap().subscribe((map) => {
       this.map = map;
-      if (this.map) {
-        this.map.on('click', this.onMapClick.bind(this));
-      }
     });
   }
+
+  ngOnDestroy() {
+    console.log('ngOnDestroy - Nettoyage complet');
+    this.isRecordingPoint = false;
+    this.clearTempMarkers();
+    if (this.map && this.mapClickHandler) {
+      this.map.off('click', this.mapClickHandler);
+      console.log('Event listener supprimé');
+    }
+  }
+
+  private mapClickHandler: ((e: L.LeafletMouseEvent) => void) | null = null;
 
   async loadEventPois() {
     if (this.event?.interestPoints && this.event.interestPoints.length > 0) {
@@ -81,24 +89,114 @@ export class PlaceEquipmentModal implements OnInit {
     }
   }
 
+  selectEquipment(equipment: IEquipment) {
+    this.selectedEquipment = equipment;
+    this.dropdownOpen = false;
+    // Automatically start placement mode when equipment is selected
+    this.placerPoint();
+  }
+
   placerPoint() {
     this.annulerPoint();
     this.isRecordingPoint = true;
     this.equipmentCoordinate = [];
+    if (this.map) {
+      // Créer et stocker le handler pour pouvoir le supprimer plus tard
+      this.mapClickHandler = this.onMapClick.bind(this);
+      this.map.on('click', this.mapClickHandler);
+
+      // Changer le curseur pour indiquer le mode placement
+      this.map.getContainer().style.cursor = 'crosshair';
+
+      console.log('Mode placement activé - Event listener ajouté', {
+        zoom: this.map.getZoom(),
+        center: this.map.getCenter()
+      });
+    }
   }
 
   annulerPoint() {
+    console.log('annulerPoint - Désactivation du mode placement');
+    this.isRecordingPoint = false;
     this.equipmentCoordinate = [];
+    this.clearTempMarkers();
+    if (this.map && this.mapClickHandler) {
+      this.map.off('click', this.mapClickHandler);
+      this.mapClickHandler = null;
+      // Restaurer le curseur normal
+      this.map.getContainer().style.cursor = '';
+      console.log('Event listener supprimé');
+    }
   }
 
   private onMapClick(e: L.LeafletMouseEvent) {
-    if (this.isRecordingPoint) {
-      this.latitude = e.latlng.lat;
-      this.longitude = e.latlng.lng;
-      this.equipmentCoordinate.push({
-        latitude: this.latitude,
-        longitude: this.longitude,
+    console.log('onMapClick déclenché', {
+      isRecordingPoint: this.isRecordingPoint,
+      coords: e.latlng,
+      originalEvent: e.originalEvent
+    });
+
+    if (!this.isRecordingPoint) {
+      console.log('Mode placement non actif - clic ignoré');
+      return;
+    }
+
+    // Empêcher la propagation pour éviter les conflits
+    if (e.originalEvent) {
+      e.originalEvent.stopPropagation();
+    }
+
+    this.latitude = e.latlng.lat;
+    this.longitude = e.latlng.lng;
+    this.equipmentCoordinate.push({
+      latitude: this.latitude,
+      longitude: this.longitude,
+    });
+    console.log('Point ajouté:', this.equipmentCoordinate.length, 'points au total', {
+      lat: this.latitude,
+      lng: this.longitude
+    });
+    this.drawTempMarkers();
+  }
+
+  private clearTempMarkers() {
+    this.tempMarkers.forEach((marker) => marker.remove());
+    this.tempMarkers = [];
+    if (this.tempPolyline) {
+      this.tempPolyline.remove();
+      this.tempPolyline = null;
+    }
+  }
+
+  private drawTempMarkers() {
+    if (!this.map) return;
+
+    this.clearTempMarkers();
+
+    // Draw markers for each point
+    this.equipmentCoordinate.forEach((coord) => {
+      const marker = L.circleMarker([coord.latitude, coord.longitude], {
+        radius: 6,
+        fillColor: '#ff6b6b',
+        color: '#fff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.8,
       });
+      marker.addTo(this.map!);
+      this.tempMarkers.push(marker);
+    });
+
+    // Draw polyline if there are at least 2 points
+    if (this.equipmentCoordinate.length >= 2) {
+      const latLngs = this.equipmentCoordinate.map((c) => L.latLng(c.latitude, c.longitude));
+      this.tempPolyline = L.polyline(latLngs, {
+        color: '#ff6b6b',
+        weight: 3,
+        opacity: 0.7,
+        dashArray: '10, 5',
+      });
+      this.tempPolyline.addTo(this.map!);
     }
   }
 
@@ -109,21 +207,12 @@ export class PlaceEquipmentModal implements OnInit {
       this.apiService.get<IEquipment[]>('equipments').subscribe((res) => {
         if (res.success && res.data) {
           this.ListOfEquipments = res.data;
-          this.initQuantities();
         } else {
           console.error('Erreur chargement équipements', res.error);
         }
         resolve();
       });
     });
-  }
-
-  private initQuantities() {
-    if (!this.ListOfEquipments) return;
-    for (const e of this.ListOfEquipments) {
-      const id = e.id;
-      this.selectedEquipments[id] = this.selectedEquipments[id] ?? 0;
-    }
   }
 
   onPOIChange() {
@@ -147,15 +236,40 @@ export class PlaceEquipmentModal implements OnInit {
   }
 
   closeModal() {
+    console.log('closeModal - Fermeture du modal');
+    this.annulerPoint();
+    this.clearTempMarkers();
+    this.selectedEquipment = null;
+    this.isRecordingPoint = false;
     this.isModalOpen = false;
     this.closed.emit(false);
   }
 
   async saveSelection() {
+    console.log('saveSelection appelé', {
+      selectedEquipment: this.selectedEquipment,
+      coordinatesCount: this.equipmentCoordinate.length,
+      isRecordingPoint: this.isRecordingPoint
+    });
+
+    if (!this.selectedEquipment) {
+      toast.error('Aucun équipement sélectionné');
+      return;
+    }
+
+    if (this.equipmentCoordinate.length === 0) {
+      toast.error('Aucun point placé sur la carte. Cliquez sur la carte pour placer des points.');
+      console.error('equipmentCoordinate est vide');
+      return;
+    }
+
     if (!this.selectedPOIId) {
       toast.error("Aucun Point d'intérets sélectionné");
       return;
     }
+
+    // Calculate quantity based on coordinates
+    const calculatedQuantity = this.calculateQuantity();
 
     if (this.selectedPOIId !== '-1') {
       const poi = (this.EventPois || []).find((p) => String(p.id) === String(this.selectedPOIId));
@@ -163,24 +277,17 @@ export class PlaceEquipmentModal implements OnInit {
         toast.error("Point d'intérets introuvable");
         return;
       }
-      const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
-        .map(([equipmentId, quantity]) => ({
-          equipmentId: Number(equipmentId),
-          eventId: poi.eventId,
-          interestPointId: poi.id,
-          quantity: Number(quantity),
-          coordinates: {
-            latitude: this.latitude,
-            longitude: this.longitude,
-          },
-          dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
-          removalDate: new Date(this.selectedRemoveDate).toISOString(),
-        }))
-        .filter((p) => Number(p.quantity) > 0);
-      if (payload.length === 0) {
-        toast.error('Aucun équipement sélectionné');
-        return;
-      }
+
+      const payload: Partial<IEquipmentPlacement>[] = [{
+        equipmentId: this.selectedEquipment.id,
+        eventId: poi.eventId,
+        interestPointId: poi.id,
+        quantity: calculatedQuantity,
+        coordinates: this.equipmentCoordinate,
+        dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+        removalDate: new Date(this.selectedRemoveDate).toISOString(),
+      }];
+
       const apiRequestOptions: ApiRequestOptions = {
         body: payload,
         params: {},
@@ -190,7 +297,9 @@ export class PlaceEquipmentModal implements OnInit {
         .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
         .subscribe(async (res) => {
           if (res.success) {
-            this.selectedEquipments = {};
+            this.selectedEquipment = null;
+            this.clearTempMarkers();
+            this.equipmentCoordinate = [];
             try {
               this.mapService.addPOIMarkers(this.EventPois);
             } catch (err) {
@@ -202,23 +311,15 @@ export class PlaceEquipmentModal implements OnInit {
           }
         });
     } else {
-      const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
-        .map(([equipmentId, quantity]) => ({
-          equipmentId: Number(equipmentId),
-          eventId: this.event?.id,
-          quantity: Number(quantity),
-          coordinates: {
-            latitude: this.latitude,
-            longitude: this.longitude,
-          },
-          dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
-          removalDate: new Date(this.selectedRemoveDate).toISOString(),
-        }))
-        .filter((p) => Number(p.quantity) > 0);
-      if (payload.length === 0) {
-        toast.error('Aucun équipement sélectionné');
-        return;
-      }
+      const payload: Partial<IEquipmentPlacement>[] = [{
+        equipmentId: this.selectedEquipment.id,
+        eventId: this.event?.id,
+        quantity: calculatedQuantity,
+        coordinates: this.equipmentCoordinate,
+        dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+        removalDate: new Date(this.selectedRemoveDate).toISOString(),
+      }];
+
       const apiRequestOptions: ApiRequestOptions = {
         body: payload,
         params: {},
@@ -228,7 +329,9 @@ export class PlaceEquipmentModal implements OnInit {
         .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
         .subscribe(async (res) => {
           if (res.success) {
-            this.selectedEquipments = {};
+            this.selectedEquipment = null;
+            this.clearTempMarkers();
+            this.equipmentCoordinate = [];
             try {
               this.mapService.addPOIMarkers(this.EventPois);
             } catch (err) {
@@ -242,20 +345,48 @@ export class PlaceEquipmentModal implements OnInit {
     }
   }
 
+  private calculateQuantity(): number {
+    // If only one point, quantity is 1
+    if (this.equipmentCoordinate.length === 1) {
+      return 1;
+    }
+
+    // Calculate total distance for multiple points
+    if (!this.selectedEquipment || this.selectedEquipment.length <= 0) {
+      return 1;
+    }
+
+    let totalDistance = 0;
+    for (let i = 0; i < this.equipmentCoordinate.length - 1; i++) {
+      totalDistance += this.calculateDistance(
+        this.equipmentCoordinate[i],
+        this.equipmentCoordinate[i + 1]
+      ) * 1000; // Convert km to meters
+    }
+
+    // Calculate quantity based on equipment length
+    return Math.ceil(totalDistance / this.selectedEquipment.length);
+  }
+
+  private calculateDistance(coord1: ICoordinates, coord2: ICoordinates): number {
+    const R = 6371; // Radius of Earth in km
+    const dLat = this.deg2rad(coord2.latitude - coord1.latitude);
+    const dLon = this.deg2rad(coord2.longitude - coord1.longitude);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.deg2rad(coord1.latitude)) *
+        Math.cos(this.deg2rad(coord2.latitude)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  private deg2rad(deg: number): number {
+    return deg * (Math.PI / 180);
+  }
+
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
-  }
-
-  setQuantity(id: number, qty: number) {
-    const q = Math.floor(Number(qty) || 0);
-    if (!q || q <= 0) {
-      delete this.selectedEquipments[id];
-      return;
-    }
-    this.selectedEquipments[id] = q;
-  }
-
-  get selectedCount(): number {
-    return Object.values(this.selectedEquipments).filter((v) => Number(v) > 0).length;
   }
 }
