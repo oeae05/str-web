@@ -72,6 +72,8 @@
     [ListOfEquipments]="safetyEquipments()"
     (showModal)="displayModal($event)"
     (searchQueryChanged)="onSearch($event)"
+    (streetSelected)="onStreetSelected($event)"
+    (filtersReset)="onFiltersReset()"
   >
     (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
   </app-demonstration-drawer>
@@ -124,6 +126,10 @@
       </button>
     </div>
   </div>
+}
+
+@if (isTimelineModalOpen) {
+  <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
 }
 
 @if (isCreateCourseModalOpen && demonstration) {

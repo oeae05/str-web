@@ -14,6 +14,8 @@ import {
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
+import { DemonstrationService } from '@services/Demonstration/demonstration';
+import { IStreetSelection, IStreetExport } from '@interfaces/street-types';
 import { toast } from 'ngx-sonner';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -37,7 +39,6 @@ import { CourseListModal } from '@app/modals/course-list-modal/course-list-modal
 import { GeometryActionMenu } from './geometry-action-menu/geometry-action-menu';
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons';
 import * as L from 'leaflet';
-import { DemonstrationService } from '@services/Demonstration/demonstration';
 import { CourseService } from '@services/Course/course.service';
 import { GeometryAction, GeometryType } from '@interfaces/actionType';
 @Component({
@@ -81,6 +82,8 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly ConstructionIcon = Construction;
   protected readonly shapeIcon = SquareDashedMousePointer;
   protected readonly routeIcon = Route;
+  selectedStreet: IStreetSelection | null = null;
+  private lastExport: IStreetExport | null = null;
 
   isModalOpen = false;
   qrCodeUrl = '';
@@ -107,6 +110,38 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   private map: L.Map | null = null;
   private tempGeometryLayer: L.Polygon | L.Polyline | null = null;
   courseService = inject(CourseService);
+
+  async onStreetSelected(sel: IStreetSelection) {
+    this.selectedStreet = sel;
+    this.searchQuery = sel.street;
+    // Render highlight and then zoom; this also records highlighted streets
+    try {
+      const ok = await this.mapService.renderStreetHighlight(sel);
+      if (!ok) await this.mapService.zoomToStreet(sel);
+      // Upstream filtering already avoids drawing wrong-city segments; get logical removals
+      const removed = this.mapService.getRemovedStreets();
+
+      // After filtering, keep selection in memory but do not trigger a download
+      this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed);
+    } catch {
+      // Ignore errors
+    }
+  }
+
+  onFiltersReset() {
+    this.searchQuery = '';
+    this.selectedStreet = null;
+  }
+
+  private exportSelectionTxt(query: IStreetSelection, removed: IStreetSelection[] = []) {
+    try {
+      const highlighted = this.mapService.getHighlightedStreets();
+      // Store the last export in memory instead of triggering a file download.
+      this.lastExport = { query, removed, highlighted };
+    } catch {
+      // Ignore errors
+    }
+  }
 
   safetyEquipments = toSignal(
     this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
