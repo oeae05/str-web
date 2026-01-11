@@ -92,7 +92,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   selectEquipment(equipment: IEquipment) {
     this.selectedEquipment = equipment;
     this.dropdownOpen = false;
-    // Automatically start placement mode when equipment is selected
+    // Démarre automatiquement le mode placement quand un équipement est sélectionné
     this.placerPoint();
   }
 
@@ -123,7 +123,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     if (this.map && this.mapClickHandler) {
       this.map.off('click', this.mapClickHandler);
       this.mapClickHandler = null;
-      // Restaurer le curseur normal
       this.map.getContainer().style.cursor = '';
       console.log('Event listener supprimé');
     }
@@ -141,7 +140,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       return;
     }
 
-    // Empêcher la propagation pour éviter les conflits
+    // Empêche la propagation pour éviter les conflits
     if (e.originalEvent) {
       e.originalEvent.stopPropagation();
     }
@@ -173,7 +172,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
     this.clearTempMarkers();
 
-    // Draw markers for each point
     this.equipmentCoordinate.forEach((coord) => {
       const marker = L.circleMarker([coord.latitude, coord.longitude], {
         radius: 6,
@@ -187,7 +185,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       this.tempMarkers.push(marker);
     });
 
-    // Draw polyline if there are at least 2 points
     if (this.equipmentCoordinate.length >= 2) {
       const latLngs = this.equipmentCoordinate.map((c) => L.latLng(c.latitude, c.longitude));
       this.tempPolyline = L.polyline(latLngs, {
@@ -268,7 +265,33 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       return;
     }
 
-    // Calculate quantity based on coordinates
+    // Validation des dates
+    if (!this.selectedDropOffDate || !this.selectedRemoveDate) {
+      toast.error('Veuillez sélectionner les dates de pose et de retrait');
+      return;
+    }
+
+    const dropOffDate = new Date(this.selectedDropOffDate);
+    const removeDate = new Date(this.selectedRemoveDate);
+    const eventStartDate = new Date(this.event?.startDate ?? '');
+    const eventEndDate = new Date(this.event?.endDate ?? '');
+
+    if (removeDate <= dropOffDate) {
+      toast.error('La date de retrait doit être après la date de pose');
+      return;
+    }
+
+    if (dropOffDate < eventStartDate) {
+      toast.error("La date de pose doit être comprise dans les dates de l'événement");
+      return;
+    }
+
+    if (removeDate > eventEndDate) {
+      toast.error("La date de retrait doit être comprise dans les dates de l'événement");
+      return;
+    }
+
+    // Calcule la quantité basée sur les coordonnées
     const calculatedQuantity = this.calculateQuantity();
 
     if (this.selectedPOIId !== '-1') {
@@ -303,7 +326,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
             try {
               this.mapService.addPOIMarkers(this.EventPois);
             } catch (err) {
-              console.warn('Failed to refresh map markers after saving placements', err);
+              console.warn('Échec du rafraîchissement des marqueurs après enregistrement', err);
             }
             this.closed.emit(false);
           } else {
@@ -335,7 +358,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
             try {
               this.mapService.addPOIMarkers(this.EventPois);
             } catch (err) {
-              console.warn('Failed to refresh map markers after saving placements', err);
+              console.warn('Échec du rafraîchissement des marqueurs après enregistrement', err);
             }
             this.closed.emit(false);
           } else {
@@ -346,12 +369,10 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   }
 
   private calculateQuantity(): number {
-    // If only one point, quantity is 1
     if (this.equipmentCoordinate.length === 1) {
       return 1;
     }
 
-    // Calculate total distance for multiple points
     if (!this.selectedEquipment || this.selectedEquipment.length <= 0) {
       return 1;
     }
@@ -361,15 +382,15 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       totalDistance += this.calculateDistance(
         this.equipmentCoordinate[i],
         this.equipmentCoordinate[i + 1]
-      ) * 1000; // Convert km to meters
+      ) * 1000;
     }
 
-    // Calculate quantity based on equipment length
+    // Calcule la quantité en fonction de la longueur de l'équipement
     return Math.ceil(totalDistance / this.selectedEquipment.length);
   }
 
   private calculateDistance(coord1: ICoordinates, coord2: ICoordinates): number {
-    const R = 6371; // Radius of Earth in km
+    const R = 6371;
     const dLat = this.deg2rad(coord2.latitude - coord1.latitude);
     const dLon = this.deg2rad(coord2.longitude - coord1.longitude);
     const a =

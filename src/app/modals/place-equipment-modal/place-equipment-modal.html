@@ -13,23 +13,22 @@
   </select>
 
   <h3>Date de pose :</h3>
-  <input type="datetime-local" class="date-input" [(ngModel)]="selectedDropOffDate" />
+  <input
+    type="datetime-local"
+    class="date-input"
+    [(ngModel)]="selectedDropOffDate"
+    [min]="event?.startDate"
+    [max]="event?.endDate"
+  />
 
   <h3>Date de retrait :</h3>
-  <input type="datetime-local" class="date-input" [(ngModel)]="selectedRemoveDate" />
-
-  <h3>Emplacement :</h3>
-  <div class="placement-coordinates">
-    @if (latitude && longitude) {
-      <span class="valid-state">Coordonnés enregistrées ✅</span>
-      <div>
-        <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
-        <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
-      </div>
-    } @else {
-      <span class="error-state">Aucun coordonnée enregistrée ❌</span>
-    }
-  </div>
+  <input
+    type="datetime-local"
+    class="date-input"
+    [(ngModel)]="selectedRemoveDate"
+    [min]="selectedDropOffDate || event?.startDate"
+    [max]="event?.endDate"
+  />
 
   <h3>Type d'équipement :</h3>
   <div class="filter-option equipments">
@@ -78,7 +77,7 @@
     <div class="placement-info">
       <h3>Placement :</h3>
       @if (isRecordingPoint) {
-        <p class="recording-active">✅ Mode placement actif - Cliquez sur la carte</p>
+        <p class="recording-active">Mode placement actif - Cliquez sur la carte</p>
       } @else {
         <p>Cliquez sur "Commencer" puis cliquez sur la carte</p>
       }
