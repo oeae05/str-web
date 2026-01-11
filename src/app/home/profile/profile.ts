@@ -4,12 +4,8 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '@services/API/api';
 import { AuthService } from '@app/services/Authentication/auth-service';
+import { IUser } from '@app/interfaces/response-types';
 import { toast } from 'ngx-sonner';
-
-interface UserDto {
-  username?: string;
-  email?: string;
-}
 
 @Component({
   selector: 'app-profile',
@@ -37,7 +33,7 @@ export class Profile implements OnInit {
   }
 
   fetchProfile() {
-    this.api.get<UserDto>('users/me').subscribe({
+    this.api.get<IUser>('users/me').subscribe({
       next: (res) => {
         if (res?.success && res.data) {
           this.email = res.data.username || '';

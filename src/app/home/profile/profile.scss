@@ -1,11 +1,12 @@
 @use '../../../globalVariables.scss' as *;
+@use 'sass:color';
 
 * {
   box-sizing: border-box;
 }
 
 .container {
-  padding: 24px;
+  padding: $medium-spacing;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,51 +15,68 @@
 
 h2 {
   color: $text-color-light;
-  margin-bottom: 24px;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  font-size: 1.5rem;
+  margin-bottom: $medium-spacing;
   text-align: center;
 }
 
 .card {
-  background: #20272f;
+  background-color: $secondary-color;
   color: $text-color-light;
-  padding: 2rem;
-  border-radius: 8px;
+  padding: $large-spacing;
+  border-radius: $border-radius-large;
   max-width: 560px;
   width: 100%;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: $box-shadow;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: $medium-spacing;
+  border: 2px solid $text-color-light;
 }
 
 .card-title {
   margin: 0;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
   font-size: 1.1rem;
   color: $accent-color;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  border-bottom: 1px solid rgba(42, 215, 131, 0.2);
-  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba($accent-color, 0.3);
+  padding-bottom: $small-spacing;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: $small-spacing;
+
+  label {
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    color: $text-color-light;
+    font-size: $font-size-base;
+  }
 }
 
 .value {
-  font-weight: 600;
-  color: #fdfdfd;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  color: $text-color-light;
   font-size: 1.1rem;
+  padding: $small-spacing;
+  background-color: rgba($primary-color, 0.5);
+  border-radius: $border-radius-small;
 }
 
 .input-group .input {
   display: block;
   width: 100%;
   height: 50px;
-  background-color: #e8f0fe;
-  color: #333;
+  background-color: $primary-color;
+  color: $text-color-light;
   border: none;
   border-radius: 15px;
   padding: 0 20px;
@@ -68,57 +86,76 @@ h2 {
 }
 
 .input:focus {
-  background-color: #ffffff !important;
-  box-shadow: 0 0 0 2px $accent-color;
+  outline: none;
+  border-color: $accent-color;
+  box-shadow: 0 0 0 2px rgba($accent-color, 0.2);
 }
 
 .input::placeholder {
-  color: #a0a0a0;
-  opacity: 1;
+  color: rgba($text-color-light, 0.5);
 }
 
 .user-label {
   position: absolute;
-  left: 15px;
+  left: $small-spacing;
   top: 50%;
   transform: translateY(-50%);
-  color: #e8e8e8;
+  color: $text-color-light;
+  font-family: $font-family;
   pointer-events: none;
-  transition: 150ms cubic-bezier(0.4, 0, 0.2, 1);
-  background-color: #20272f;
+  transition: all 0.3s ease;
+  background-color: $secondary-color;
   padding: 0 4px;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 24px;
+  gap: $small-spacing;
+  margin-top: $medium-spacing;
   justify-content: flex-end;
 }
 
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .btn-submit {
-  padding: 0.75rem 1.25rem;
-  color: $text-color-light;
-  border: none;
-  font: $font-family;
-  font-weight: $font-weight-bold;
-}
-
-.btn-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $small-spacing;
+  padding: $small-spacing $medium-spacing;
   background-color: $accent-color;
+  color: $text-color-dark;
+  border: none;
+  border-radius: $border-radius-small;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  font-size: $font-size-base;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($accent-color, $lightness: -10%);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-delete {
+  background-color: $color-danger;
+  color: $text-color-light;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($color-danger, $lightness: -10%);
+  }
 }
 
 .checkbox-group {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 10px;
+  gap: $small-spacing;
+  margin-top: $small-spacing;
   color: $text-color-light;
 
   input[type='checkbox'] {
@@ -128,11 +165,49 @@ button:disabled {
     width: 18px;
     height: 18px;
     cursor: pointer;
+    accent-color: $accent-color;
   }
 
   label {
     cursor: pointer;
-    font-size: 0.95rem;
+    font-family: $font-family;
+    font-size: $font-size-base;
     line-height: 1.2;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba($primary-color, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background-color: $secondary-color;
+  padding: $large-spacing;
+  border-radius: $border-radius-large;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: $box-shadow;
+  border: 2px solid $color-danger;
+
+  h3 {
+    color: $color-danger;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    margin-bottom: $medium-spacing;
+  }
+
+  p {
+    color: $text-color-light;
+    font-family: $font-family;
+    margin-bottom: $medium-spacing;
   }
 }
