@@ -67,6 +67,14 @@ export interface IEquipmentPlacement {
   updatedAt: string;
 }
 
+export interface ITeamAction {
+  id: number;
+  teamId: number;
+  eventId: number;
+  equipmentPlacementId: number;
+  action: 'DROPOFF' | 'REMOVE';
+}
+
 export interface IAuthResponse {
   access_token: string;
 }
@@ -76,7 +84,7 @@ export interface IDemonstration {
   endDate: string;
   title: string;
   description: string;
-  eventRoute: ICoordinates[][];
+  courses: ICourse[];
   geometries: ICoordinates[][];
   createdAt: string;
   updatedAt: string;
@@ -85,6 +93,21 @@ export interface IDemonstration {
   interestPoints: IPointOfInterest[];
   warningPoints: IWarningPoints[];
   status: 'VALIDEE' | 'EN_ATTENTE';
+}
+
+export interface ICourse {
+  id: number;
+  eventId: number;
+  name: string;
+  route: ICoordinates[];
+  startDate: string;
+  endDate: string;
+  color: string;
+  distance: number;
+  minSpeed: number;
+  highSpeed: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface ITeam {

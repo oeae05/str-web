@@ -10,6 +10,7 @@ import {
   ICoordinates,
   IPointOfInterest,
   IEquipmentPlacement,
+  ICourse,
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -27,11 +28,19 @@ import {
   ChevronLeft,
   ChartGantt,
   Construction,
+  SquareDashedMousePointer,
+  Route,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
-import { AddGeometrieDrawer } from './sidebar/add-geometrie-drawer/add-geometrie-drawer';
 import { Timeline } from '@app/modals/timeline/timeline';
 import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equipment-modal';
+import { CreateCourseModal } from '@app/modals/create-course-modal/create-course-modal';
+import { CourseListModal } from '@app/modals/course-list-modal/course-list-modal';
+import { GeometryActionMenu } from './geometry-action-menu/geometry-action-menu';
+import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons';
+import * as L from 'leaflet';
+import { CourseService } from '@services/Course/course.service';
+import { GeometryAction, GeometryType } from '@interfaces/actionType';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -40,9 +49,12 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
     ExportButtons,
     LucideAngularModule,
     NgIf,
-    AddGeometrieDrawer,
     Timeline,
     PlaceEquipmentModal,
+    CreateCourseModal,
+    CourseListModal,
+    GeometryActionMenu,
+    GeometryActionButtons,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -51,14 +63,12 @@ import { PlaceEquipmentModal } from '@app/modals/place-equipment-modal/place-equ
 export class DemonstrationTab implements OnInit, OnDestroy {
   displayModalFlag = false;
   displayFilterModalFlag = false;
-  displayAddGeometrieModal = false;
   displayAddEquipmentModal = false;
   apiService = inject(ApiService);
   router = inject(Router);
   searchQuery = '';
   mapService = inject(MapService);
   route = inject(ActivatedRoute);
-  demonstrationService = inject(DemonstrationService);
   POIs: IPointOfInterest[] = [];
   routeId: string | null = null;
   demonstration: IDemonstration | null = null;
@@ -70,6 +80,8 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly XIcon = XIcon;
   protected readonly ChartIcon = ChartGantt;
   protected readonly ConstructionIcon = Construction;
+  protected readonly shapeIcon = SquareDashedMousePointer;
+  protected readonly routeIcon = Route;
   selectedStreet: IStreetSelection | null = null;
   private lastExport: IStreetExport | null = null;
 
@@ -77,6 +89,27 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   qrCodeUrl = '';
   loading = false;
   isTimelineModalOpen = false;
+  isCreateCourseModalOpen = false;
+  isCourseListModalOpen = false;
+  courseListMode: 'select' | 'delete' | 'edit' = 'select';
+  isEditingCourse = false;
+  editingCourse: ICourse | null = null;
+
+  // Zone editing state
+  isEditingZone = false;
+  editingZoneIndex: number | null = null;
+  currentZoneAction: 'edit' | 'delete' | null = null;
+
+  // Geometry management state
+  currentGeometryType: GeometryType | null = null;
+  currentGeometryAction: GeometryAction | null = null;
+  isRecordingGeometry = false;
+  geometryCoordinates: ICoordinates[] = [];
+  demonstrationService = inject(DemonstrationService);
+
+  private map: L.Map | null = null;
+  private tempGeometryLayer: L.Polygon | L.Polyline | null = null;
+  courseService = inject(CourseService);
 
   async onStreetSelected(sel: IStreetSelection) {
     this.selectedStreet = sel;
@@ -125,9 +158,17 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs);
       this.addZoneToMap(this.demonstration.geometries);
-      this.addRouteToMap(this.demonstration.eventRoute);
+      this.addCoursesToMap(this.demonstration.courses);
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
+
+    // Subscribe to map instance
+    this.mapService.getMap().subscribe((map) => {
+      this.map = map;
+      if (this.map) {
+        this.map.on('click', this.onMapClick.bind(this));
+      }
+    });
   }
 
   async loadDemonstration() {
@@ -186,32 +227,36 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  private addZoneToMap(geometry: ICoordinates[][]) {
+  private addZoneToMap(geometry: ICoordinates[][], makeClickable = false) {
     try {
-      this.mapService.addZone(geometry);
+      if (makeClickable) {
+        this.mapService.addZone(geometry, (zoneIndex, zone) => {
+          this.onZoneClicked(zoneIndex, zone);
+        });
+      } else {
+        this.mapService.addZone(geometry);
+      }
     } catch (err) {
       console.warn('Could not add zone to map', err);
     }
   }
 
-  private addRouteToMap(route: ICoordinates[][]) {
+  private addCoursesToMap(courses: ICourse[]) {
     try {
-      this.mapService.drawPolyline(route);
+      this.mapService.drawCourses(courses);
     } catch (err) {
-      console.warn('Could not add route to map', err);
+      console.warn('Could not add courses to map', err);
     }
   }
 
   displayFilterModal() {
+    // Close all other modals
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    // Toggle filter modal
     this.displayFilterModalFlag = !this.displayFilterModalFlag;
-    this.displayAddGeometrieModal = false;
-    this.displayAddEquipmentModal = false;
-  }
-
-  addGeometrie() {
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.displayAddGeometrieModal = !this.displayAddGeometrieModal;
   }
 
   async addEquipment() {
@@ -219,15 +264,26 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs);
       this.addZoneToMap(this.demonstration.geometries);
-      this.addRouteToMap(this.demonstration.eventRoute);
+      this.addCoursesToMap(this.demonstration.courses);
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
+    // Close all other modals
     this.displayFilterModalFlag = false;
-    this.displayAddGeometrieModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    // Toggle equipment modal
     this.displayAddEquipmentModal = !this.displayAddEquipmentModal;
   }
 
   openModal() {
+    // Close all other modals
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+
     this.isModalOpen = true;
 
     if (this.qrCodeUrl || this.loading) return;
@@ -250,6 +306,12 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   openTimelineModal() {
+    // Close all other modals
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+
     this.isTimelineModalOpen = !this.isTimelineModalOpen;
   }
 
@@ -259,5 +321,330 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   goBack() {
     this.router.navigate(['/home/demonstrations']);
+  }
+
+  // Geometry action handlers
+  onZoneAction(action: GeometryAction) {
+    this.handleGeometryAction('zone', action);
+  }
+
+  onRouteAction(action: GeometryAction) {
+    this.handleGeometryAction('route', action);
+  }
+
+  private handleGeometryAction(type: GeometryType, action: GeometryAction) {
+    this.currentGeometryType = type;
+    this.currentGeometryAction = action;
+
+    // Close all modals
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+
+    switch (action) {
+      case 'create':
+        this.startCreatingGeometry();
+        break;
+      case 'select':
+        if (type === 'route') {
+          this.courseListMode = 'select';
+          this.isCourseListModalOpen = true;
+        }
+        break;
+      case 'edit':
+        if (type === 'route') {
+          this.courseListMode = 'edit';
+          this.isCourseListModalOpen = true;
+        } else {
+          this.currentZoneAction = 'edit';
+          toast.info('Cliquez sur une zone pour la modifier');
+          if (this.demonstration) {
+            this.addZoneToMap(this.demonstration.geometries, true);
+          }
+        }
+        break;
+      case 'delete':
+        if (type === 'route') {
+          this.courseListMode = 'delete';
+          this.isCourseListModalOpen = true;
+        } else {
+          this.currentZoneAction = 'delete';
+          toast.info('Cliquez sur une zone pour la supprimer');
+          if (this.demonstration) {
+            this.addZoneToMap(this.demonstration.geometries, true);
+          }
+        }
+        break;
+    }
+  }
+
+  onCourseSelected(course: ICourse) {
+    this.mapService.zoomToCourse(course.id);
+    toast.success(`Zoom sur ${course.name}`);
+  }
+
+  onCourseEditSelected(course: ICourse) {
+    this.editingCourse = course;
+    this.isCourseListModalOpen = false;
+    this.isEditingCourse = true;
+
+    // Enter edit mode
+    this.mapService.enterEditMode(course);
+
+    toast.info(
+      `Mode édition: ${course.name}. Cliquez sur un point pour le modifier/supprimer, ou sur la carte pour ajouter un point.`,
+    );
+  }
+
+  async saveEditedCourse(updatedRoute?: ICoordinates[]) {
+    if (!this.editingCourse) return;
+
+    const route = updatedRoute || this.mapService.getCurrentEditedRoute();
+    if (!route) {
+      toast.error('Impossible de récupérer la route éditée');
+      return;
+    }
+
+    this.courseService.patchCourse(this.editingCourse.id, { route }).subscribe((res) => {
+      if (res.success) {
+        toast.success(`Course "${this.editingCourse?.name}" mise à jour avec succès`);
+        this.cancelCourseEdit();
+        this.loadDemonstration().then(() => {
+          if (this.demonstration) {
+            this.addCoursesToMap(this.demonstration.courses);
+          }
+        });
+      } else {
+        toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'));
+      }
+    });
+  }
+
+  cancelCourseEdit() {
+    this.mapService.exitEditMode();
+    this.isEditingCourse = false;
+    this.editingCourse = null;
+  }
+
+  // Zone editing handlers
+  onZoneClicked(zoneIndex: number, zone: ICoordinates[]) {
+    if (this.currentZoneAction === 'edit') {
+      this.startEditingZone(zoneIndex, zone);
+    } else if (this.currentZoneAction === 'delete') {
+      this.deleteZone(zoneIndex);
+    }
+  }
+
+  startEditingZone(zoneIndex: number, zone: ICoordinates[]) {
+    this.editingZoneIndex = zoneIndex;
+    this.isEditingZone = true;
+    this.currentZoneAction = null;
+
+    this.mapService.enterZoneEditMode(
+      zoneIndex,
+      zone,
+      (updatedZone) => this.saveEditedZone(updatedZone),
+      () => this.cancelZoneEdit(),
+    );
+
+    toast.info(
+      'Mode édition de zone activé. Cliquez sur un point pour le déplacer/supprimer, ou sur la carte pour ajouter un point.',
+    );
+  }
+
+  async saveEditedZone(updatedZone?: ICoordinates[]) {
+    if (!this.demonstration || this.editingZoneIndex === null) return;
+
+    const zone = updatedZone || this.mapService.getCurrentEditedZone();
+    if (!zone) {
+      toast.error('Impossible de récupérer la zone éditée');
+      return;
+    }
+
+    // Update the geometries array
+    const geometries = [...this.demonstration.geometries];
+    geometries[this.editingZoneIndex] = zone;
+
+    // Save to API
+    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
+      geometries: geometries,
+    });
+
+    toast.success('Zone mise à jour avec succès');
+    this.cancelZoneEdit();
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addZoneToMap(this.demonstration.geometries);
+    }
+  }
+
+  cancelZoneEdit() {
+    this.mapService.exitZoneEditMode();
+    this.isEditingZone = false;
+    this.editingZoneIndex = null;
+    this.currentZoneAction = null;
+
+    // Redraw zones normally
+    if (this.demonstration) {
+      this.addZoneToMap(this.demonstration.geometries);
+    }
+  }
+
+  async deleteZone(zoneIndex: number) {
+    if (!this.demonstration) return;
+
+    const zoneName = `Zone ${zoneIndex + 1}`;
+    if (!confirm(`Êtes-vous sûr de vouloir supprimer ${zoneName} ?`)) {
+      this.currentZoneAction = null;
+      if (this.demonstration) {
+        this.addZoneToMap(this.demonstration.geometries);
+      }
+      return;
+    }
+
+    // Remove the zone from geometries
+    const geometries = [...this.demonstration.geometries];
+    geometries.splice(zoneIndex, 1);
+
+    // Save to API
+    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
+      geometries: geometries,
+    });
+
+    toast.success(`${zoneName} supprimée avec succès`);
+    this.currentZoneAction = null;
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addZoneToMap(this.demonstration.geometries);
+    }
+  }
+
+  private startCreatingGeometry() {
+    if (this.currentGeometryType === 'route') {
+      this.isCreateCourseModalOpen = true;
+      this.resetGeometryState();
+    } else {
+      this.isRecordingGeometry = true;
+      this.geometryCoordinates = [];
+      toast.info(
+        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : "l'itinéraire"}`,
+      );
+    }
+  }
+
+  async saveGeometry() {
+    this.isRecordingGeometry = false;
+    if (this.tempGeometryLayer && this.map) {
+      this.map.removeLayer(this.tempGeometryLayer);
+      this.tempGeometryLayer = null;
+    }
+
+    const demonstrationTempo = this.demonstration;
+    if (demonstrationTempo && this.geometryCoordinates.length > 0) {
+      if (this.currentGeometryType === 'zone') {
+        demonstrationTempo.geometries.push(this.geometryCoordinates);
+        await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
+          geometries: demonstrationTempo.geometries,
+        });
+      } else if (this.currentGeometryType === 'route') {
+        toast.info(
+          'Création de course non implémentée - nécessite un appel API pour créer une nouvelle course',
+        );
+        this.resetGeometryState();
+        return;
+      }
+      window.location.reload();
+    }
+
+    this.resetGeometryState();
+  }
+
+  cancelGeometry() {
+    this.isRecordingGeometry = false;
+    if (this.tempGeometryLayer && this.map) {
+      this.map.removeLayer(this.tempGeometryLayer);
+      this.tempGeometryLayer = null;
+    }
+    this.resetGeometryState();
+    toast.info('Création annulée');
+  }
+
+  private resetGeometryState() {
+    this.currentGeometryType = null;
+    this.currentGeometryAction = null;
+    this.geometryCoordinates = [];
+  }
+
+  private onMapClick(e: L.LeafletMouseEvent) {
+    if (this.isRecordingGeometry && this.currentGeometryType) {
+      this.geometryCoordinates.push({
+        latitude: e.latlng.lat,
+        longitude: e.latlng.lng,
+      });
+
+      if (this.currentGeometryType === 'zone') {
+        this.drawTempZone();
+      } else if (this.currentGeometryType === 'route') {
+        this.drawTempRoute();
+      }
+    }
+  }
+
+  private drawTempZone() {
+    if (!this.map) return;
+    const latLngs = this.geometryCoordinates.map((coord) =>
+      L.latLng(coord.latitude, coord.longitude),
+    );
+    if (this.tempGeometryLayer) {
+      (this.tempGeometryLayer as L.Polygon).setLatLngs(latLngs);
+    } else {
+      this.tempGeometryLayer = L.polygon(latLngs, { color: 'grey' }).addTo(this.map);
+    }
+  }
+
+  private drawTempRoute() {
+    if (!this.map) return;
+    const latLngs = this.geometryCoordinates.map((coord) =>
+      L.latLng(coord.latitude, coord.longitude),
+    );
+    if (this.tempGeometryLayer) {
+      (this.tempGeometryLayer as L.Polyline).setLatLngs(latLngs);
+    } else {
+      this.tempGeometryLayer = L.polyline(latLngs, { color: 'grey' }).addTo(this.map);
+    }
+  }
+
+  closeCreateCourseModal() {
+    this.isCreateCourseModalOpen = false;
+  }
+
+  async onCourseCreated() {
+    this.isCreateCourseModalOpen = false;
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses);
+    }
+  }
+
+  closeCourseListModal() {
+    this.isCourseListModalOpen = false;
+  }
+
+  async onCourseDeleted(courseId: number) {
+    if (this.demonstration) {
+      this.demonstration.courses = this.demonstration.courses.filter((c) => c.id !== courseId);
+      this.addCoursesToMap(this.demonstration.courses);
+    }
+
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses);
+    }
   }
 }

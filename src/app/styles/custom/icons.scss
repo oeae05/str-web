@@ -175,3 +175,29 @@
   position: absolute;
   z-index: 10000;
 }
+
+.shapeIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
+
+.routeIcon {
+  width: 2em;
+  height: 2em;
+  margin-bottom: $small-spacing;
+  display: inline-block;
+  color: $text-color-light;
+
+  :hover {
+    color: $accent-color;
+    cursor: pointer;
+  }
+}
