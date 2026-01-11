@@ -78,6 +78,15 @@ export interface ITeamAction {
 export interface IAuthResponse {
   access_token: string;
 }
+
+export interface IUser {
+  id: number;
+  username: string;
+  email?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface IDemonstration {
   id: number;
   startDate: string;

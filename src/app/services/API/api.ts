@@ -106,7 +106,11 @@ export class ApiService {
   }
 
   delete<T>(url: string, options?: ApiRequestOptions) {
-    return this.http.delete<ApiResponse<T>>(this.BASE_URL + url, this.buildOptions(options)).pipe(
+    const httpOptions = {
+      ...this.buildOptions(options),
+      body: options?.body,
+    };
+    return this.http.delete<ApiResponse<T>>(this.BASE_URL + url, httpOptions).pipe(
       catchError((err: HttpErrorResponse) =>
         of({
           success: false,
