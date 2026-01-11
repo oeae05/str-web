@@ -171,6 +171,13 @@
             </div>
 
             <div class="team-actions">
+              <button
+                class="btn-edit"
+                (click)="generatePlanning(team.id, team.eventId); $event.stopPropagation()"
+              >
+                <lucide-icon [name]="CalendarIcon"></lucide-icon>
+                Planning
+              </button>
               <button class="btn-edit" (click)="editTeam(team.id)">
                 <lucide-icon [name]="EditIcon"></lucide-icon>
                 Éditer
