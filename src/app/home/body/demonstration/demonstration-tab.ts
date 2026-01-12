@@ -190,11 +190,13 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.searchQuery = query;
   }
 
-  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+  onEquipmentFilterChanged(selectedEquipmentIds: number[] | null) {
     if (!this.demonstration) return;
 
-    if (selectedEquipmentIds.length === 0) {
+    if (selectedEquipmentIds === null) {
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+    } else if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap([]);
     } else {
       const filteredEquipments = this.demonstration.equipmentPlacements.filter((placement) =>
         selectedEquipmentIds.includes(placement.equipmentId),
