@@ -34,7 +34,7 @@ export class DemonstrationDrawer {
   @Input() ListOfEquipments: IEquipment[] = [];
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
-  @Output() equipmentFilterChanged = new EventEmitter<number[]>();
+  @Output() equipmentFilterChanged = new EventEmitter<number[] | null>();
 
   placeNewEquipment() {
     this.showEquipmentModal = true;
@@ -71,10 +71,10 @@ export class DemonstrationDrawer {
   }
 
   private emitFilterChange() {
-    if (this.filterEnabled && this.selectedEquipments.length > 0) {
-      this.equipmentFilterChanged.emit(this.selectedEquipments);
+    if (!this.filterEnabled) {
+      this.equipmentFilterChanged.emit(null);
     } else {
-      this.equipmentFilterChanged.emit([]);
+      this.equipmentFilterChanged.emit(this.selectedEquipments);
     }
   }
 
