@@ -16,24 +16,6 @@
         <lucide-icon [img]="SearchIcon" class="SearchIcon"></lucide-icon>
       </button>
     </div>
-    <!-- Suggestions overlay window -->
-    @if (suggestionsOpen && suggestions.length > 0) {
-      <div class="suggestions-window" role="listbox" aria-label="Suggestions">
-        @for (s of suggestions; track s.full) {
-          <div
-            class="suggestion-item"
-            role="option"
-            tabindex="0"
-            aria-selected="false"
-            (click)="applySuggestion(s)"
-            (keydown.enter)="applySuggestion(s)"
-            (keydown.space)="$event.preventDefault(); applySuggestion(s)"
-          >
-            {{ s.full }}
-          </div>
-        }
-      </div>
-    }
   </div>
 
   <div class="filters-section">

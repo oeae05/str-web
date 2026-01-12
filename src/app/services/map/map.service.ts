@@ -12,10 +12,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { ApiService } from '../API/api';
 import { BehaviorSubject } from 'rxjs';
-import { IStreet, IStreetSelection } from '@interfaces/street-types';
-import { MapMarkersService } from './map-markers.service';
-import { MapGeometryService } from './map-geometry.service';
-import { StreetHighlightService } from './street-highlight.service';
 
 @Injectable({ providedIn: 'root' })
 export class MapService {
@@ -26,7 +22,6 @@ export class MapService {
   private equipmentLayer: L.LayerGroup | null = null;
   private editLayer: L.LayerGroup | null = null;
   private poiMarkers = new Map<number, L.Marker>();
-  private streetHighlightLayer: L.LayerGroup | null = null;
   private coursePolylines = new Map<number, L.Polyline[]>();
 
   // Course editing state
@@ -47,9 +42,6 @@ export class MapService {
 
   private readonly apiService = inject(ApiService);
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
-  private readonly mapMarkersService = inject(MapMarkersService);
-  private readonly mapGeometryService = inject(MapGeometryService);
-  private readonly streetHighlightService = inject(StreetHighlightService);
 
   private mapSubject = new BehaviorSubject<L.Map | null>(null);
 
@@ -78,12 +70,6 @@ export class MapService {
       if (this.poiLayer && prevMap && prevMap.hasLayer(this.poiLayer)) {
         this.poiLayer.remove();
       }
-      if (this.streetHighlightLayer && prevMap && prevMap.hasLayer(this.streetHighlightLayer)) {
-        this.streetHighlightLayer.remove();
-      }
-      if (this.streetHighlightLayer && prevMap && prevMap.hasLayer(this.streetHighlightLayer)) {
-        this.streetHighlightLayer.remove();
-      }
       if (this.zoneLayer && prevMap && prevMap.hasLayer(this.zoneLayer)) {
         this.zoneLayer.remove();
       }
@@ -103,12 +89,6 @@ export class MapService {
       this.poiLayer = L.layerGroup().addTo(this.map);
     } else if (!this.map.hasLayer(this.poiLayer)) {
       this.poiLayer.addTo(this.map);
-    }
-
-    if (!this.streetHighlightLayer) {
-      this.streetHighlightLayer = L.layerGroup().addTo(this.map);
-    } else if (!this.map.hasLayer(this.streetHighlightLayer)) {
-      this.streetHighlightLayer.addTo(this.map);
     }
 
     if (!this.zoneLayer) {
@@ -155,15 +135,10 @@ export class MapService {
     this.exitEditMode();
   }
 
-  clearStreetHighlights() {
-    this.streetHighlightService.clearStreetHighlights(this.streetHighlightLayer);
-  }
-
   addEquipmentMarkers(equipments: IEquipmentPlacement[]) {
     if (!this.map) return;
     this.equipmentLayer ??= L.layerGroup().addTo(this.map);
     this.equipmentLayer.clearLayers();
-    this.mapMarkersService.addEquipmentMarkers(equipments, this.equipmentLayer, this.map);
 
     equipments.forEach((equipmentPlacement) => {
       if (equipmentPlacement.coordinates) {
@@ -206,35 +181,6 @@ export class MapService {
     pois.forEach((poi) => this.addSinglePOIMarker(poi));
 
     this.map.invalidateSize();
-  }
-  async zoomToStreet(target: IStreet): Promise<boolean> {
-    if (!this.map) return false;
-    return this.streetHighlightService.zoomToStreet(target, this.map);
-  }
-
-  async renderStreetHighlight(target: IStreetSelection): Promise<boolean> {
-    if (!this.map) return false;
-    this.streetHighlightLayer ??= L.layerGroup().addTo(this.map);
-    return this.streetHighlightService.renderStreetHighlight(
-      target,
-      this.map,
-      this.streetHighlightLayer,
-    );
-  }
-
-  filterHighlightedByCity(targetCity?: string): IStreet[] {
-    return this.streetHighlightService.filterHighlightedByCity(
-      targetCity,
-      this.streetHighlightLayer,
-    );
-  }
-
-  getHighlightedStreets(): IStreet[] {
-    return this.streetHighlightService.getHighlightedStreets(this.streetHighlightLayer);
-  }
-
-  getRemovedStreets(): IStreet[] {
-    return this.streetHighlightService.getRemovedStreets();
   }
 
   addZone(
@@ -549,7 +495,6 @@ export class MapService {
     if (!this.map) return;
     // eslint-disable-next-line @typescript-eslint/no-unused-expressions
     zoom != null ? this.map.flyTo([lat, lng], zoom) : this.map.panTo([lat, lng]);
-    this.mapGeometryService.panTo(this.map, lat, lng, zoom);
   }
 
   // Course editing methods
