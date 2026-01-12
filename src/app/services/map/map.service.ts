@@ -152,7 +152,11 @@ export class MapService {
           // Calculate the total number of equipment needed based on line distance
           let calculatedQuantity = equipmentPlacement.quantity;
 
-          if (coords.length >= 2) {
+          // Pour les véhicules avec 2 points, dessiner un rectangle
+          if (equipment.type === 'vehicle' && coords.length === 2) {
+            this.drawVehicleRectangle(coords[0], coords[1], equipment);
+            calculatedQuantity = 1; // Un véhicule = quantité 1
+          } else if (coords.length >= 2) {
             // Draw polyline connecting all coordinates
             const latLngs = coords.map((c) => L.latLng(c.latitude, c.longitude));
             L.polyline(latLngs, {
@@ -199,6 +203,54 @@ export class MapService {
     });
 
     this.map.invalidateSize();
+  }
+
+  private drawVehicleRectangle(rearLeft: ICoordinates, frontLeft: ICoordinates, equipment: IEquipment) {
+    if (!this.equipmentLayer) return;
+
+    // Calculer l'angle de rotation basé sur les deux points
+    const dLat = frontLeft.latitude - rearLeft.latitude;
+    const dLon = frontLeft.longitude - rearLeft.longitude;
+    const angle = Math.atan2(dLon, dLat);
+
+    // Récupérer les dimensions du véhicule (en mètres)
+    const vehicleWidth = equipment.width;
+
+    // Calculer les 4 coins du rectangle
+    // Point 1: Arrière gauche
+    const p1 = L.latLng(rearLeft.latitude, rearLeft.longitude);
+
+    // Point 2: Avant gauche
+    const p2 = L.latLng(frontLeft.latitude, frontLeft.longitude);
+
+    // Calculer la largeur en degrés
+    const metersToLatDegrees = vehicleWidth / 111320;
+    const metersToLonDegrees = vehicleWidth / (111320 * Math.cos(rearLeft.latitude * Math.PI / 180));
+
+    // Vecteur perpendiculaire pour la largeur (rotation de 90 degrés)
+    const perpAngle = angle - Math.PI / 2;
+    const widthLatOffset = metersToLatDegrees * Math.cos(perpAngle);
+    const widthLonOffset = metersToLonDegrees * Math.sin(perpAngle);
+
+    // Point 3: Avant droite
+    const p3 = L.latLng(
+      frontLeft.latitude + widthLatOffset,
+      frontLeft.longitude + widthLonOffset
+    );
+
+    // Point 4: Arrière droite
+    const p4 = L.latLng(
+      rearLeft.latitude + widthLatOffset,
+      rearLeft.longitude + widthLonOffset
+    );
+
+    // Dessiner le rectangle
+    L.polygon([p1, p2, p3, p4], {
+      color: '#3388ff',
+      weight: 3,
+      fillColor: '#3388ff',
+      fillOpacity: 0.3,
+    }).addTo(this.equipmentLayer);
   }
 
   private calculateMidpoint(coords: ICoordinates[]): ICoordinates {

@@ -145,6 +145,12 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       e.originalEvent.stopPropagation();
     }
 
+    // Pour les véhicules, limiter à 2 points
+    if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length >= 2) {
+      toast.error('Un véhicule nécessite exactement 2 points (arrière gauche et avant gauche)');
+      return;
+    }
+
     this.latitude = e.latlng.lat;
     this.longitude = e.latlng.lng;
     this.equipmentCoordinate.push({
@@ -156,6 +162,14 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       lng: this.longitude
     });
     this.drawTempMarkers();
+
+    // Si c'est un véhicule et qu'on a 2 points, désactiver le mode placement
+    if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
+      this.isRecordingPoint = false;
+      if (this.map) {
+        this.map.getContainer().style.cursor = '';
+      }
+    }
   }
 
   private clearTempMarkers() {
@@ -171,6 +185,12 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     if (!this.map) return;
 
     this.clearTempMarkers();
+
+    // Si c'est un véhicule avec 2 points, dessiner un rectangle
+    if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
+      this.drawVehicleRectangle();
+      return;
+    }
 
     this.equipmentCoordinate.forEach((coord) => {
       const marker = L.circleMarker([coord.latitude, coord.longitude], {
@@ -195,6 +215,79 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       });
       this.tempPolyline.addTo(this.map!);
     }
+  }
+
+  private drawVehicleRectangle() {
+    if (!this.map || !this.selectedEquipment || this.equipmentCoordinate.length !== 2) return;
+
+    const rearLeft = this.equipmentCoordinate[0];
+    const frontLeft = this.equipmentCoordinate[1];
+
+    // Calculer l'angle de rotation basé sur les deux points
+    const dLat = frontLeft.latitude - rearLeft.latitude;
+    const dLon = frontLeft.longitude - rearLeft.longitude;
+    const angle = Math.atan2(dLon, dLat);
+
+    // Récupérer les dimensions du véhicule (en mètres)
+    const vehicleLength = this.selectedEquipment.length;
+    const vehicleWidth = this.selectedEquipment.width;
+
+    // Calculer les 4 coins du rectangle
+    // Point 1: Arrière gauche (déjà donné)
+    const p1 = L.latLng(rearLeft.latitude, rearLeft.longitude);
+
+    // Point 2: Avant gauche (déjà donné)
+    const p2 = L.latLng(frontLeft.latitude, frontLeft.longitude);
+
+    // Calculer la largeur en degrés (approximation)
+    // 1 mètre ≈ 0.000009 degrés de latitude
+    // Pour la longitude, il faut tenir compte de la latitude
+    const metersToLatDegrees = vehicleWidth / 111320;
+    const metersToLonDegrees = vehicleWidth / (111320 * Math.cos(rearLeft.latitude * Math.PI / 180));
+
+    // Vecteur perpendiculaire pour la largeur (rotation de 90 degrés)
+    const perpAngle = angle - Math.PI / 2;
+    const widthLatOffset = metersToLatDegrees * Math.cos(perpAngle);
+    const widthLonOffset = metersToLonDegrees * Math.sin(perpAngle);
+
+    // Point 3: Avant droite
+    const p3 = L.latLng(
+      frontLeft.latitude + widthLatOffset,
+      frontLeft.longitude + widthLonOffset
+    );
+
+    // Point 4: Arrière droite
+    const p4 = L.latLng(
+      rearLeft.latitude + widthLatOffset,
+      rearLeft.longitude + widthLonOffset
+    );
+
+    // Dessiner le rectangle
+    const rectangle = L.polygon([p1, p2, p3, p4], {
+      color: '#3388ff',
+      weight: 3,
+      fillColor: '#3388ff',
+      fillOpacity: 0.3,
+    });
+    rectangle.addTo(this.map);
+
+    // Ajouter le rectangle à tempMarkers pour pouvoir le supprimer plus tard
+    // Note: polygon n'est pas un CircleMarker, donc on cast pour la compatibilité
+    this.tempMarkers.push(rectangle as any);
+
+    // Ajouter des marqueurs aux coins pour visualisation
+    [p1, p2, p3, p4].forEach((point, index) => {
+      const marker = L.circleMarker(point, {
+        radius: 4,
+        fillColor: index === 0 ? '#ff0000' : '#3388ff', // Rouge pour arrière gauche
+        color: '#fff',
+        weight: 1,
+        opacity: 1,
+        fillOpacity: 0.8,
+      });
+      marker.addTo(this.map!);
+      this.tempMarkers.push(marker);
+    });
   }
 
   async loadEquipments() {
@@ -258,6 +351,43 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       toast.error('Aucun point placé sur la carte. Cliquez sur la carte pour placer des points.');
       console.error('equipmentCoordinate est vide');
       return;
+    }
+
+    // Validation spécifique pour les véhicules
+    if (this.selectedEquipment.type === 'vehicle' && this.equipmentCoordinate.length !== 2) {
+      toast.error('Un véhicule nécessite exactement 2 points (arrière gauche et avant gauche)');
+      return;
+    }
+
+    // Ajuster les coordonnées du véhicule pour correspondre à sa longueur réelle
+    if (this.selectedEquipment.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
+      const rearLeft = this.equipmentCoordinate[0];
+      const frontLeft = this.equipmentCoordinate[1];
+
+      // Calculer la distance actuelle entre les deux points (en mètres)
+      const currentDistance = this.calculateDistance(rearLeft, frontLeft) * 1000;
+      const targetDistance = this.selectedEquipment.length; // longueur du véhicule en mètres
+
+      // Si la distance ne correspond pas exactement à la longueur du véhicule, ajuster
+      if (Math.abs(currentDistance - targetDistance) > 0.1) { // tolérance de 10cm
+        // Calculer l'angle entre les deux points
+        const dLat = frontLeft.latitude - rearLeft.latitude;
+        const dLon = frontLeft.longitude - rearLeft.longitude;
+        const angle = Math.atan2(dLon, dLat);
+
+        // Calculer la longueur en degrés
+        const metersToLatDegrees = targetDistance / 111320;
+        const metersToLonDegrees = targetDistance / (111320 * Math.cos(rearLeft.latitude * Math.PI / 180));
+
+        // Calculer le nouveau point avant gauche à la bonne distance
+        const newFrontLeft: ICoordinates = {
+          latitude: rearLeft.latitude + metersToLatDegrees * Math.cos(angle),
+          longitude: rearLeft.longitude + metersToLonDegrees * Math.sin(angle)
+        };
+
+        // Remplacer le deuxième point par le point ajusté
+        this.equipmentCoordinate[1] = newFrontLeft;
+      }
     }
 
     if (!this.selectedPOIId) {
@@ -369,6 +499,11 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   }
 
   private calculateQuantity(): number {
+    // Pour les véhicules, la quantité est toujours 1
+    if (this.selectedEquipment?.type === 'vehicle') {
+      return 1;
+    }
+
     if (this.equipmentCoordinate.length === 1) {
       return 1;
     }

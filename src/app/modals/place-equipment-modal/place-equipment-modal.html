@@ -76,6 +76,13 @@
   @if (selectedEquipment) {
     <div class="placement-info">
       <h3>Placement :</h3>
+      @if (selectedEquipment.type === 'vehicle') {
+        <p class="info-message">
+          Pour un véhicule, placez 2 points :<br>
+          1. Arrière gauche du véhicule<br>
+          2. Avant gauche du véhicule
+        </p>
+      }
       @if (isRecordingPoint) {
         <p class="recording-active">Mode placement actif - Cliquez sur la carte</p>
       } @else {
