@@ -1,0 +1,258 @@
+@use '../../../globalVariables' as *;
+@use 'sass:color';
+
+.modal-overlay {
+  z-index: 2000;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: $font-family;
+
+  .teams-modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    max-width: 90%;
+    z-index: 1000;
+    animation: modalFadeIn 0.3s ease-out;
+    background-color: $secondary-color;
+    border: 2px solid $text-color-light;
+    border-radius: $border-radius-small;
+    padding: 20px;
+    width: 700px;
+    max-height: 80vh;
+    color: $text-color-light;
+    display: flex;
+    flex-direction: column;
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: $medium-spacing;
+      padding-bottom: $small-spacing;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+      .header-title {
+        display: flex;
+        align-items: center;
+        gap: $small-spacing;
+
+        h3 {
+          margin: 0;
+          font-size: 1.1rem;
+        }
+      }
+
+      .btn-close {
+        background: none;
+        border: none;
+        color: $text-color-light;
+        cursor: pointer;
+        padding: 4px;
+        border-radius: $border-radius-small;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.1);
+        }
+      }
+    }
+
+    .modal-body {
+      display: flex;
+      gap: $medium-spacing;
+      overflow: hidden;
+
+      h4 {
+        margin: 0 0 $small-spacing 0;
+        font-size: 0.95rem;
+        opacity: 0.8;
+      }
+
+      .create-panel {
+        width: 220px;
+        flex-shrink: 0;
+        padding-right: $medium-spacing;
+        border-right: 1px solid rgba(255, 255, 255, 0.1);
+
+        .create-form {
+          display: flex;
+          flex-direction: column;
+          gap: $small-spacing;
+
+          .input-field {
+            label {
+              display: block;
+              margin-bottom: 4px;
+              font-size: 0.85rem;
+            }
+
+            input[type='text'] {
+              width: 100%;
+              padding: 8px;
+              border: 1px solid rgba(255, 255, 255, 0.3);
+              border-radius: $border-radius-small;
+              font-family: $font-family;
+              background: transparent;
+              color: $text-color-light;
+              box-sizing: border-box;
+
+              &::placeholder {
+                color: rgba(255, 255, 255, 0.5);
+              }
+            }
+
+            .dropdown {
+              background: rgba(0, 0, 0, 0.2);
+              color: $text-color-light;
+              padding: 8px;
+              border-radius: $border-radius-small;
+              cursor: pointer;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              font-size: 0.9rem;
+            }
+
+            .dropdown-panel {
+              background: $secondary-color;
+              box-shadow: $box-shadow;
+              border-radius: $border-radius-small;
+              margin-top: 5px;
+              max-height: 150px;
+              overflow-y: auto;
+              padding: 8px;
+
+              .dropdown-item {
+                padding: 4px 0;
+
+                label {
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  cursor: pointer;
+                  font-size: 0.85rem;
+                  margin-bottom: 0;
+                }
+              }
+            }
+          }
+
+          .btn-create {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: $small-spacing;
+            padding: 10px;
+            background-color: $accent-color;
+            color: $text-color-dark;
+            border: none;
+            border-radius: $border-radius-small;
+            cursor: pointer;
+            font-family: $font-family;
+            font-weight: $font-weight-bold;
+            margin-top: $small-spacing;
+
+            &:hover {
+              background-color: color.adjust($accent-color, $lightness: -10%);
+            }
+          }
+        }
+      }
+
+      .list-panel {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+
+        .teams-list {
+          flex: 1;
+          overflow-y: auto;
+          max-height: 350px;
+        }
+
+        .team-card {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          padding: $small-spacing;
+          background: rgba(0, 0, 0, 0.1);
+          border-radius: $border-radius-small;
+          margin-bottom: 6px;
+
+          .team-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+
+            .team-name {
+              font-weight: $font-weight-bold;
+              font-size: 0.95rem;
+            }
+
+            .team-members {
+              font-size: 0.8rem;
+              opacity: 0.7;
+            }
+          }
+
+          .team-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+          }
+        }
+
+        .empty-state {
+          text-align: center;
+          opacity: 0.6;
+          padding: $medium-spacing;
+          font-size: 0.9rem;
+        }
+      }
+
+      .btn-icon {
+        background: none;
+        border: none;
+        cursor: pointer;
+        padding: 6px;
+        border-radius: $border-radius-small;
+        color: $text-color-light;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        &.danger:hover {
+          color: $color-danger;
+        }
+      }
+    }
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -60%);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%);
+  }
+}

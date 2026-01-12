@@ -13,6 +13,7 @@ import {
   ICourse,
   IWarningPoints,
   IZone,
+  ITeam,
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -31,6 +32,7 @@ import {
   SquareDashedMousePointer,
   Route,
   AlertTriangle,
+  Users,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';
@@ -45,6 +47,8 @@ import { CourseService } from '@services/Course/course.service';
 import { WarningPointsService } from '@services/WarningPoints/warning-points.service';
 import { GeometryAction, GeometryType } from '@interfaces/actionType';
 import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-warning-point-modal';
+import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
+import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -60,6 +64,8 @@ import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-wa
     GeometryActionMenu,
     GeometryActionButtons,
     AddWarningPointModal,
+    EditTeamModal,
+    TeamsModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -88,6 +94,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly shapeIcon = SquareDashedMousePointer;
   protected readonly routeIcon = Route;
   protected readonly AlertTriangleIcon = AlertTriangle;
+  protected readonly UsersIcon = Users;
 
   warningPointsService = inject(WarningPointsService);
 
@@ -105,6 +112,11 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   courseListMode: 'select' | 'delete' | 'edit' = 'select';
   isEditingCourse = false;
   editingCourse: ICourse | null = null;
+
+  // Team state
+  showTeamsModal = false;
+  showEditTeamModal = false;
+  editingTeam: ITeam | null = null;
 
   // Zone editing state
   isEditingZone = false;
@@ -759,5 +771,39 @@ export class DemonstrationTab implements OnInit, OnDestroy {
         this.loadWarningPoints();
       }
     });
+  }
+
+  // Team event handlers
+  openTeamsModal() {
+    // Close other modals
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showTeamsModal = true;
+  }
+
+  closeTeamsModal() {
+    this.showTeamsModal = false;
+  }
+
+  async onTeamCreated() {
+    await this.loadDemonstration();
+  }
+
+  async onTeamDeleted() {
+    await this.loadDemonstration();
+  }
+
+  openEditTeamModal(team: ITeam) {
+    this.editingTeam = team;
+    this.showEditTeamModal = true;
+  }
+
+  async closeEditTeamModal() {
+    this.showEditTeamModal = false;
+    this.editingTeam = null;
+    await this.loadDemonstration();
   }
 }
