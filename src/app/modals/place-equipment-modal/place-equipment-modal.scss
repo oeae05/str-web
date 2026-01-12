@@ -93,6 +93,22 @@
 
   .dropdown-item {
     padding: 5px 0;
+    border-radius: $border-radius-small;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: color.adjust($secondary-color, $lightness: 5%);
+    }
+
+    &.selected {
+      background-color: color.adjust($accent-color, $lightness: -40%);
+
+      .equipment-row {
+        .equipment-name {
+          font-weight: $font-weight-bold;
+        }
+      }
+    }
 
     .equipment-row {
       display: flex;
@@ -100,6 +116,7 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      padding: 5px 10px;
 
       .equipment-icon {
         width: 30px;
@@ -142,6 +159,52 @@
     }
   }
 
+  .placement-info {
+    margin-top: $medium-spacing;
+    padding: $medium-spacing;
+    background-color: color.adjust($secondary-color, $lightness: -3%);
+    border-radius: $border-radius-small;
+    border-left: 4px solid $accent-color;
+
+    h3 {
+      margin-top: 0;
+      margin-bottom: $small-spacing;
+      color: $accent-color;
+    }
+
+    p {
+      margin: $small-spacing 0;
+      font-size: $font-size-small;
+      color: $text-color-light;
+    }
+
+    .points-count {
+      font-weight: $font-weight-bold;
+      color: $accent-color;
+    }
+
+    .recording-active {
+      font-weight: $font-weight-bold;
+      color: #4caf50;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.6;
+      }
+    }
+
+    .placement-buttons {
+      display: flex;
+      gap: $small-spacing;
+      margin-top: $medium-spacing;
+    }
+  }
+
   .btn {
     display: flex;
     justify-content: center;
@@ -159,6 +222,26 @@
 
     &:hover {
       background-color: color.adjust($accent-color, $lightness: -10%);
+    }
+  }
+
+  .btn-secondary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0.5rem 1rem;
+    border: 1px solid $accent-color;
+    border-radius: $border-radius-small;
+    background-color: transparent;
+    color: $accent-color;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+    transition: all 0.3s;
+
+    &:hover {
+      background-color: $accent-color;
+      color: $text-color-dark;
     }
   }
   .modal-close-btn {
