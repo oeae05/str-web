@@ -7,6 +7,7 @@ import {
   IEquipmentPlacement,
   IPointOfInterest,
   ICourse,
+  IWarningPoints,
 } from '@interfaces/response-types';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -21,7 +22,9 @@ export class MapService {
   private routeLayer: L.LayerGroup | null = null;
   private equipmentLayer: L.LayerGroup | null = null;
   private editLayer: L.LayerGroup | null = null;
+  private warningPointLayer: L.LayerGroup | null = null;
   private poiMarkers = new Map<number, L.Marker>();
+  private warningPointMarkers = new Map<number, L.Marker>();
   private coursePolylines = new Map<number, L.Polyline[]>();
 
   // Course editing state
@@ -82,6 +85,9 @@ export class MapService {
       if (this.editLayer && prevMap && prevMap.hasLayer(this.editLayer)) {
         this.editLayer.remove();
       }
+      if (this.warningPointLayer && prevMap && prevMap.hasLayer(this.warningPointLayer)) {
+        this.warningPointLayer.remove();
+      }
       return;
     }
 
@@ -115,12 +121,13 @@ export class MapService {
       this.editLayer.addTo(this.map);
     }
 
-    const currentPois = this.pois();
-    if (currentPois && currentPois.length) {
-      this.addPOIMarkers(currentPois);
-    } else {
-      this.map.invalidateSize();
+    if (!this.warningPointLayer) {
+      this.warningPointLayer = L.layerGroup().addTo(this.map);
+    } else if (!this.map.hasLayer(this.warningPointLayer)) {
+      this.warningPointLayer.addTo(this.map);
     }
+
+    this.map.invalidateSize();
   }
 
   getMap() {
@@ -132,6 +139,8 @@ export class MapService {
     this.zoneLayer?.clearLayers();
     this.routeLayer?.clearLayers();
     this.equipmentLayer?.clearLayers();
+    this.warningPointLayer?.clearLayers();
+    this.warningPointMarkers.clear();
     this.exitEditMode();
   }
 
@@ -584,12 +593,6 @@ export class MapService {
       : '';
 
     return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`;
-  }
-
-  private buildEquipmentRow(id?: number, quantity = 0) {
-    const equip = this.equipementList().find((e) => e.id === id);
-    const name = equip?.name ?? `#${id ?? 'unknown'}`;
-    return `<div class="poi-equipments">${name} — x${quantity}</div>`;
   }
 
   private buildEquipmentPopupHtml(equipment: IEquipment, quantity: number): string {
@@ -1106,5 +1109,82 @@ export class MapService {
 
   isEditingZone(): boolean {
     return this.editingZone !== null;
+  }
+
+  // Warning Points methods
+  addWarningPointMarkers(points: IWarningPoints[], onDelete: (id: number) => void) {
+    if (!this.map) return;
+
+    this.warningPointLayer ??= L.layerGroup().addTo(this.map);
+    this.warningPointLayer.clearLayers();
+    this.warningPointMarkers.clear();
+
+    const icon = L.divIcon({
+      className: 'warning-point-marker',
+      html: '<div class="warning-marker-inner"></div>',
+      iconSize: [20, 20],
+      iconAnchor: [10, 10],
+    });
+
+    points.forEach((point) => {
+      const marker = L.marker([point.coordinates.latitude, point.coordinates.longitude], { icon });
+
+      const popupContent = this.buildWarningPointPopupHtml(point);
+      marker.bindPopup(popupContent);
+
+      marker.on('popupopen', () => {
+        this.initWarningPointPopupButtons(point.id, onDelete, marker);
+      });
+
+      marker.addTo(this.warningPointLayer!);
+
+      if (point.id != null) {
+        this.warningPointMarkers.set(point.id, marker);
+      }
+    });
+  }
+
+  private buildWarningPointPopupHtml(point: IWarningPoints): string {
+    return `
+      <div class="warning-point-popup" style="min-width: 150px;">
+        <div style="font-weight: 600; margin-bottom: 8px; color: #f59e0b;">Point d'attention</div>
+        <div style="margin-bottom: 12px; color: #333;">${point.description || 'Aucune description'}</div>
+        <div style="text-align: center;">
+          <button id="delete-warning-point-${point.id}" style="background-color: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">
+            Supprimer
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  private initWarningPointPopupButtons(
+    pointId: number,
+    onDelete: (id: number) => void,
+    marker: L.Marker,
+  ) {
+    const deleteBtn = document.getElementById(`delete-warning-point-${pointId}`);
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        marker.closePopup();
+        onDelete(pointId);
+      });
+    }
+  }
+
+  clearWarningPointLayer() {
+    this.warningPointLayer?.clearLayers();
+    this.warningPointMarkers.clear();
+  }
+
+  removeWarningPointMarker(pointId: number) {
+    const marker = this.warningPointMarkers.get(pointId);
+    if (marker) {
+      marker.remove();
+      this.warningPointMarkers.delete(pointId);
+    }
   }
 }

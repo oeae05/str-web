@@ -11,6 +11,7 @@ import {
   IPointOfInterest,
   IEquipmentPlacement,
   ICourse,
+  IWarningPoints,
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -28,6 +29,7 @@ import {
   Construction,
   SquareDashedMousePointer,
   Route,
+  AlertTriangle,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';
@@ -39,7 +41,9 @@ import { GeometryActionButtons } from './geometry-action-buttons/geometry-action
 import * as L from 'leaflet';
 import { DemonstrationService } from '@services/Demonstration/demonstration';
 import { CourseService } from '@services/Course/course.service';
+import { WarningPointsService } from '@services/WarningPoints/warning-points.service';
 import { GeometryAction, GeometryType } from '@interfaces/actionType';
+import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-warning-point-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -54,6 +58,7 @@ import { GeometryAction, GeometryType } from '@interfaces/actionType';
     CourseListModal,
     GeometryActionMenu,
     GeometryActionButtons,
+    AddWarningPointModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -81,6 +86,14 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly ConstructionIcon = Construction;
   protected readonly shapeIcon = SquareDashedMousePointer;
   protected readonly routeIcon = Route;
+  protected readonly AlertTriangleIcon = AlertTriangle;
+
+  warningPointsService = inject(WarningPointsService);
+
+  isPlacingWarningPoint = false;
+  pendingWarningPointCoords: ICoordinates | null = null;
+  showAddWarningPointModal = false;
+  warningPoints: IWarningPoints[] = [];
 
   isModalOpen = false;
   qrCodeUrl = '';
@@ -120,18 +133,19 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       return;
     }
     await this.loadDemonstration();
-    if (this.demonstration) {
-      this.addPOIsToMap(this.POIs);
-      this.addZoneToMap(this.demonstration.geometries);
-      this.addCoursesToMap(this.demonstration.courses);
-      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
-    }
 
-    // Subscribe to map instance
     this.mapService.getMap().subscribe((map) => {
       this.map = map;
       if (this.map) {
         this.map.on('click', this.onMapClick.bind(this));
+        // Load all map elements after the map is ready
+        if (this.demonstration) {
+          this.addPOIsToMap(this.POIs);
+          this.addZoneToMap(this.demonstration.geometries);
+          this.addCoursesToMap(this.demonstration.courses);
+          this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+          this.loadWarningPoints();
+        }
       }
     });
   }
@@ -547,6 +561,16 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   private onMapClick(e: L.LeafletMouseEvent) {
+    if (this.isPlacingWarningPoint) {
+      this.pendingWarningPointCoords = {
+        latitude: e.latlng.lat,
+        longitude: e.latlng.lng,
+      };
+      this.showAddWarningPointModal = true;
+      this.isPlacingWarningPoint = false;
+      return;
+    }
+
     if (this.isRecordingGeometry && this.currentGeometryType) {
       this.geometryCoordinates.push({
         latitude: e.latlng.lat,
@@ -611,5 +635,71 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     if (this.demonstration) {
       this.addCoursesToMap(this.demonstration.courses);
     }
+  }
+
+  startPlacingWarningPoint() {
+    this.isPlacingWarningPoint = !this.isPlacingWarningPoint;
+    if (this.isPlacingWarningPoint) {
+      toast.info("Cliquez sur la carte pour placer un point d'attention");
+    }
+  }
+
+  cancelWarningPointModal() {
+    this.showAddWarningPointModal = false;
+    this.pendingWarningPointCoords = null;
+  }
+
+  saveWarningPoint(description: string) {
+    if (!this.pendingWarningPointCoords || !this.demonstration) {
+      toast.error('Coordonnées manquantes');
+      return;
+    }
+
+    this.warningPointsService
+      .createWarningPoint({
+        eventId: this.demonstration.id,
+        coordinates: this.pendingWarningPointCoords,
+        description: description,
+      })
+      .subscribe((res) => {
+        if (res.success) {
+          toast.success("Point d'attention ajouté avec succès");
+          this.showAddWarningPointModal = false;
+          this.pendingWarningPointCoords = null;
+          this.loadWarningPoints();
+        } else {
+          toast.error("Erreur lors de l'ajout du point d'attention");
+        }
+      });
+  }
+
+  loadWarningPoints() {
+    if (!this.demonstration) return;
+    this.warningPointsService.getWarningPoints().subscribe((res) => {
+      if (res.success && res.data) {
+        this.warningPoints = res.data.filter((point) => point.eventId === this.demonstration?.id);
+        this.addWarningPointsToMap(this.warningPoints);
+      }
+    });
+  }
+
+  private addWarningPointsToMap(points: IWarningPoints[]) {
+    try {
+      this.mapService.addWarningPointMarkers(points, (id) => this.deleteWarningPoint(id));
+    } catch (err) {
+      console.warn('Could not add warning points to map', err);
+    }
+  }
+
+  deleteWarningPoint(warningPointId: number) {
+    this.mapService.removeWarningPointMarker(warningPointId);
+    this.warningPointsService.deleteWarningPoint(warningPointId).subscribe((res) => {
+      if (res.success) {
+        toast.success("Point d'attention supprimé");
+      } else {
+        toast.error("Erreur lors de la suppression du point d'attention");
+        this.loadWarningPoints();
+      }
+    });
   }
 }
