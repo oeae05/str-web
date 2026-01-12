@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, effect } from '@angular/core';
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
@@ -127,6 +127,22 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     { initialValue: [] },
   );
 
+  constructor() {
+    // React to selected time changes
+    effect(() => {
+      const selectedTime = this.demonstrationService.selectedTime();
+      const isEnabled = this.demonstrationService.selectedTimeEnabled();
+
+      if (isEnabled && selectedTime && this.demonstration) {
+        this.filterMapByTime(selectedTime);
+      } else if (this.demonstration) {
+        // Reset to show all
+        this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+        this.addCoursesToMap(this.demonstration.courses);
+      }
+    });
+  }
+
   async ngOnInit() {
     this.routeId = this.route.snapshot.paramMap.get('id');
     if (!this.routeId) {
@@ -248,6 +264,24 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     } catch (err) {
       console.warn('Could not add courses to map', err);
     }
+  }
+
+  private filterMapByTime(time: Date) {
+    if (!this.demonstration) return;
+
+    // Filter equipment
+    const filteredEquipment = this.mapService.filterEquipmentByTime(
+      this.demonstration.equipmentPlacements,
+      time,
+    );
+
+    // Render courses with progress
+    this.mapService.drawCoursesWithProgress(this.demonstration.courses, time);
+
+    // Re-render equipment
+    this.addEquipmentsToMap(filteredEquipment);
+
+    // Note: Zones, POIs, Warning Points remain displayed (no filtering)
   }
 
   displayFilterModal() {

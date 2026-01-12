@@ -1187,4 +1187,236 @@ export class MapService {
       this.warningPointMarkers.delete(pointId);
     }
   }
+
+  // Time-based filtering methods
+
+  /**
+   * Calculate the total distance of a route in kilometers
+   */
+  calculateRouteDistance(route: ICoordinates[]): number {
+    if (!route || route.length < 2) return 0;
+
+    let totalDistance = 0;
+    for (let i = 0; i < route.length - 1; i++) {
+      totalDistance += this.calculateDistance(route[i], route[i + 1]);
+    }
+    return totalDistance;
+  }
+
+  /**
+   * Find the index in the route array at a given distance from the start
+   */
+  private findRouteIndexAtDistance(route: ICoordinates[], targetDistance: number): number {
+    if (!route || route.length < 2) return 0;
+
+    let accumulatedDistance = 0;
+
+    for (let i = 0; i < route.length - 1; i++) {
+      const segmentDistance = this.calculateDistance(route[i], route[i + 1]);
+      if (accumulatedDistance + segmentDistance >= targetDistance) {
+        return i;
+      }
+      accumulatedDistance += segmentDistance;
+    }
+
+    return route.length - 1;
+  }
+
+  /**
+   * Get exact coordinates at a specific distance along the route
+   * Uses linear interpolation between route points
+   */
+  private getCoordinatesAtDistance(
+    route: ICoordinates[],
+    targetDistance: number,
+  ): ICoordinates | null {
+    if (!route || route.length < 2) return null;
+
+    let accumulatedDistance = 0;
+
+    for (let i = 0; i < route.length - 1; i++) {
+      const segmentDistance = this.calculateDistance(route[i], route[i + 1]);
+
+      if (accumulatedDistance + segmentDistance >= targetDistance) {
+        // Interpolate within this segment
+        const remainingDistance = targetDistance - accumulatedDistance;
+        const ratio = remainingDistance / segmentDistance;
+
+        const lat = route[i].latitude + (route[i + 1].latitude - route[i].latitude) * ratio;
+        const lng = route[i].longitude + (route[i + 1].longitude - route[i].longitude) * ratio;
+
+        return { latitude: lat, longitude: lng };
+      }
+
+      accumulatedDistance += segmentDistance;
+    }
+
+    // Beyond route end, return last point
+    return route[route.length - 1];
+  }
+
+  /**
+   * Filter equipment placements by time
+   * Shows equipment if: dropOffDate <= time < removalDate
+   */
+  filterEquipmentByTime(equipments: IEquipmentPlacement[], time: Date): IEquipmentPlacement[] {
+    return equipments.filter((eq) => {
+      const dropOffTime = new Date(eq.dropOffDate).getTime();
+      const removalTime = new Date(eq.removalDate).getTime();
+      const selectedTime = time.getTime();
+
+      return dropOffTime <= selectedTime && removalTime > selectedTime;
+    });
+  }
+
+  /**
+   * Draw courses with progress visualization based on selected time
+   * Replaces drawCourses() when time filtering is active
+   */
+  drawCoursesWithProgress(courses: ICourse[], selectedTime: Date) {
+    if (!this.map || !courses) return;
+
+    this.routeLayer ??= L.layerGroup().addTo(this.map);
+    this.routeLayer.clearLayers();
+    this.coursePolylines.clear();
+
+    const timeMs = selectedTime.getTime();
+
+    courses.forEach((course) => {
+      if (!course.route || course.route.length < 2) return;
+
+      const startMs = new Date(course.startDate).getTime();
+      const endMs = new Date(course.endDate).getTime();
+
+      // Case 1: Course hasn't started yet - don't show
+      if (timeMs < startMs) {
+        return;
+      }
+
+      // Case 2: Course is in progress - show partial
+      if (timeMs >= startMs && timeMs <= endMs) {
+        this.drawProgressiveCourse(course, selectedTime);
+        return;
+      }
+
+      // Case 3: Course completed - show full route
+      const latLngs = course.route.map((c) => L.latLng(c.latitude, c.longitude));
+      const polyline = L.polyline(latLngs, {
+        color: course.color || 'blue',
+        weight: 4,
+        opacity: 0.7,
+      }).addTo(this.routeLayer!);
+
+      polyline.bindPopup(`<div class="course-popup"><b>${course.name}</b></div>`);
+      this.coursePolylines.set(course.id, [polyline]);
+    });
+  }
+
+  /**
+   * Draw a course in progress with completed and remaining portions
+   */
+  private drawProgressiveCourse(course: ICourse, selectedTime: Date) {
+    if (!this.routeLayer) return;
+
+    const startMs = new Date(course.startDate).getTime();
+    const endMs = new Date(course.endDate).getTime();
+    const timeMs = selectedTime.getTime();
+    const progress = (timeMs - startMs) / (endMs - startMs);
+
+    // Calculate total route distance
+    const totalDistance = this.calculateRouteDistance(course.route);
+
+    // Calculate distances for fastest and slowest runners
+    const elapsedHours = (timeMs - startMs) / (1000 * 60 * 60);
+    const fastestDistance = course.highSpeed * elapsedHours;
+    const slowestDistance = course.minSpeed * elapsedHours;
+
+    // Find split point in route based on progress
+    const progressDistance = totalDistance * progress;
+    const splitIndex = this.findRouteIndexAtDistance(course.route, progressDistance);
+
+    // Draw completed portion (full color)
+    const completedRoute = course.route.slice(0, splitIndex + 1);
+    if (completedRoute.length >= 2) {
+      const completedLatLngs = completedRoute.map((c) => L.latLng(c.latitude, c.longitude));
+      const completedPolyline = L.polyline(completedLatLngs, {
+        color: course.color || 'blue',
+        weight: 4,
+        opacity: 0.9,
+      }).addTo(this.routeLayer!);
+
+      completedPolyline.bindPopup(
+        `<div class="course-popup"><b>${course.name}</b><br/>Progression: ${Math.round(progress * 100)}%</div>`,
+      );
+    }
+
+    // Draw remaining portion (faded)
+    const remainingRoute = course.route.slice(splitIndex);
+    if (remainingRoute.length >= 2) {
+      const remainingLatLngs = remainingRoute.map((c) => L.latLng(c.latitude, c.longitude));
+      const remainingPolyline = L.polyline(remainingLatLngs, {
+        color: course.color || 'blue',
+        weight: 4,
+        opacity: 0.3,
+        dashArray: '10, 5',
+      }).addTo(this.routeLayer!);
+    }
+
+    // Add runner position markers
+    this.addRunnerMarkers(course, slowestDistance, fastestDistance, totalDistance);
+
+    this.coursePolylines.set(course.id, []);
+  }
+
+  /**
+   * Add circular markers showing theoretical positions of fastest and slowest runners
+   */
+  private addRunnerMarkers(
+    course: ICourse,
+    slowestDistance: number,
+    fastestDistance: number,
+    totalDistance: number,
+  ) {
+    if (!this.routeLayer) return;
+
+    // Clamp distances to route length
+    const clampedSlowest = Math.min(slowestDistance, totalDistance);
+    const clampedFastest = Math.min(fastestDistance, totalDistance);
+
+    // Get coordinates at these distances
+    const slowestPos = this.getCoordinatesAtDistance(course.route, clampedSlowest);
+    const fastestPos = this.getCoordinatesAtDistance(course.route, clampedFastest);
+
+    // Draw slowest runner marker (course color)
+    if (slowestPos) {
+      L.circleMarker([slowestPos.latitude, slowestPos.longitude], {
+        radius: 6,
+        fillColor: course.color || 'blue',
+        color: '#fff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.8,
+      })
+        .bindPopup(
+          `<div style="text-align: center;"><b>${course.name}</b><br/>Plus lent: ${course.minSpeed} km/h<br/>Distance: ${clampedSlowest.toFixed(2)} km</div>`,
+        )
+        .addTo(this.routeLayer!);
+    }
+
+    // Draw fastest runner marker (yellow/gold)
+    if (fastestPos) {
+      L.circleMarker([fastestPos.latitude, fastestPos.longitude], {
+        radius: 6,
+        fillColor: '#ffcc00',
+        color: '#fff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.8,
+      })
+        .bindPopup(
+          `<div style="text-align: center;"><b>${course.name}</b><br/>Plus rapide: ${course.highSpeed} km/h<br/>Distance: ${clampedFastest.toFixed(2)} km</div>`,
+        )
+        .addTo(this.routeLayer!);
+    }
+  }
 }

@@ -11,6 +11,8 @@ export class DemonstrationService {
   apiService = inject(ApiService);
 
   currentDemonstration = signal<IDemonstration | null>(null);
+  selectedTime = signal<Date | null>(null);
+  selectedTimeEnabled = signal<boolean>(false);
 
   setCurrentDemonstration(demonstration: IDemonstration | null) {
     this.currentDemonstration.set(demonstration);
