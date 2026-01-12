@@ -12,6 +12,7 @@ import {
   IEquipmentPlacement,
   ICourse,
   IWarningPoints,
+  IZone,
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -141,7 +142,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
         // Load all map elements after the map is ready
         if (this.demonstration) {
           this.addPOIsToMap(this.POIs);
-          this.addZoneToMap(this.demonstration.geometries);
+          this.addZonesToMap(this.demonstration.zones);
           this.addCoursesToMap(this.demonstration.courses);
           this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
           this.loadWarningPoints();
@@ -206,14 +207,35 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  private addZoneToMap(geometry: ICoordinates[][], makeClickable = false) {
+  /**
+   * Convertit un tableau de zones (IZone[]) en tableau de coordonnées (ICoordinates[][])
+   * pour la compatibilité avec le MapService
+   */
+  private convertZonesToCoordinates(zones: IZone[]): ICoordinates[][] {
+    return zones.map((zone) => zone.coordinates);
+  }
+
+  /**
+   * Nettoie les zones pour le PATCH en retirant id, eventId, createdAt, updatedAt
+   * qui sont gérés par le backend
+   */
+  private cleanZonesForPatch(zones: IZone[]): IZone[] {
+    return zones.map((zone) => ({
+      name: zone.name,
+      description: zone.description,
+      coordinates: zone.coordinates,
+    })) as IZone[];
+  }
+
+  private addZonesToMap(zones: IZone[], makeClickable = false) {
     try {
+      const geometries = this.convertZonesToCoordinates(zones);
       if (makeClickable) {
-        this.mapService.addZone(geometry, (zoneIndex, zone) => {
+        this.mapService.addZone(geometries, (zoneIndex, zone) => {
           this.onZoneClicked(zoneIndex, zone);
         });
       } else {
-        this.mapService.addZone(geometry);
+        this.mapService.addZone(geometries);
       }
     } catch (err) {
       console.warn('Could not add zone to map', err);
@@ -242,7 +264,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     await this.loadDemonstration();
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs);
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
       this.addCoursesToMap(this.demonstration.courses);
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
@@ -340,7 +362,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
           this.currentZoneAction = 'edit';
           toast.info('Cliquez sur une zone pour la modifier');
           if (this.demonstration) {
-            this.addZoneToMap(this.demonstration.geometries, true);
+            this.addZonesToMap(this.demonstration.zones, true);
           }
         }
         break;
@@ -352,7 +374,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
           this.currentZoneAction = 'delete';
           toast.info('Cliquez sur une zone pour la supprimer');
           if (this.demonstration) {
-            this.addZoneToMap(this.demonstration.geometries, true);
+            this.addZonesToMap(this.demonstration.zones, true);
           }
         }
         break;
@@ -436,19 +458,25 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   async saveEditedZone(updatedZone?: ICoordinates[]) {
     if (!this.demonstration || this.editingZoneIndex === null) return;
 
-    const zone = updatedZone || this.mapService.getCurrentEditedZone();
-    if (!zone) {
+    const coordinates = updatedZone || this.mapService.getCurrentEditedZone();
+    if (!coordinates) {
       toast.error('Impossible de récupérer la zone éditée');
       return;
     }
 
-    // Update the geometries array
-    const geometries = [...this.demonstration.geometries];
-    geometries[this.editingZoneIndex] = zone;
+    // Update the zones array
+    const zones = [...this.demonstration.zones];
+    zones[this.editingZoneIndex] = {
+      ...zones[this.editingZoneIndex],
+      coordinates: coordinates,
+    };
 
-    // Save to API
+    // Clean zones for PATCH (remove id, eventId, createdAt, updatedAt)
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API - PATCH the complete demonstration
     await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      geometries: geometries,
+      zones: cleanedZones,
     });
 
     toast.success('Zone mise à jour avec succès');
@@ -457,7 +485,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     // Reload demonstration
     await this.loadDemonstration();
     if (this.demonstration) {
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
     }
   }
 
@@ -469,29 +497,39 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
     // Redraw zones normally
     if (this.demonstration) {
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
     }
   }
 
   async deleteZone(zoneIndex: number) {
     if (!this.demonstration) return;
 
-    const zoneName = `Zone ${zoneIndex + 1}`;
+    // Get the zone object from the demonstration
+    const zoneToDelete = this.demonstration.zones[zoneIndex];
+    if (!zoneToDelete) {
+      toast.error('Zone introuvable');
+      return;
+    }
+
+    const zoneName = zoneToDelete.name || `Zone ${zoneIndex + 1}`;
     if (!confirm(`Êtes-vous sûr de vouloir supprimer ${zoneName} ?`)) {
       this.currentZoneAction = null;
       if (this.demonstration) {
-        this.addZoneToMap(this.demonstration.geometries);
+        this.addZonesToMap(this.demonstration.zones);
       }
       return;
     }
 
-    // Remove the zone from geometries
-    const geometries = [...this.demonstration.geometries];
-    geometries.splice(zoneIndex, 1);
+    // Remove the zone from zones array
+    const zones = [...this.demonstration.zones];
+    zones.splice(zoneIndex, 1);
 
-    // Save to API
+    // Clean zones for PATCH (remove id, eventId, createdAt, updatedAt)
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API - PATCH the complete demonstration
     await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      geometries: geometries,
+      zones: cleanedZones,
     });
 
     toast.success(`${zoneName} supprimée avec succès`);
@@ -500,7 +538,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     // Reload demonstration
     await this.loadDemonstration();
     if (this.demonstration) {
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
     }
   }
 
@@ -527,10 +565,31 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     const demonstrationTempo = this.demonstration;
     if (demonstrationTempo && this.geometryCoordinates.length > 0) {
       if (this.currentGeometryType === 'zone') {
-        demonstrationTempo.geometries.push(this.geometryCoordinates);
+        // Create new zone object (without id, eventId, createdAt, updatedAt - backend will handle these)
+        const newZone: Partial<IZone> = {
+          name: `Zone ${demonstrationTempo.zones.length + 1}`,
+          description: '',
+          coordinates: this.geometryCoordinates,
+        };
+
+        // Add zone to zones array and clean for PATCH
+        const zones = [...demonstrationTempo.zones, newZone as IZone];
+        const cleanedZones = this.cleanZonesForPatch(zones);
+
+        // Save to API - PATCH the complete demonstration
         await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
-          geometries: demonstrationTempo.geometries,
+          zones: cleanedZones,
         });
+
+        toast.success('Zone créée avec succès');
+
+        // Reload demonstration
+        await this.loadDemonstration();
+        if (this.demonstration) {
+          this.addZonesToMap(this.demonstration.zones);
+        }
+
+        this.resetGeometryState();
       } else if (this.currentGeometryType === 'route') {
         toast.info(
           'Création de course non implémentée - nécessite un appel API pour créer une nouvelle course',
@@ -538,10 +597,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
         this.resetGeometryState();
         return;
       }
-      window.location.reload();
+    } else {
+      this.resetGeometryState();
     }
-
-    this.resetGeometryState();
   }
 
   cancelGeometry() {

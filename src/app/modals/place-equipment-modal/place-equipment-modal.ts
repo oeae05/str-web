@@ -32,7 +32,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     title: '',
     description: '',
     courses: [],
-    geometries: [[]],
+    zones: [],
     createdAt: '',
     updatedAt: '',
     equipmentPlacements: [],
