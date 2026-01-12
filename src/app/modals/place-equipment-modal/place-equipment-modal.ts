@@ -110,7 +110,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
       console.log('Mode placement activé - Event listener ajouté', {
         zoom: this.map.getZoom(),
-        center: this.map.getCenter()
+        center: this.map.getCenter(),
       });
     }
   }
@@ -132,7 +132,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     console.log('onMapClick déclenché', {
       isRecordingPoint: this.isRecordingPoint,
       coords: e.latlng,
-      originalEvent: e.originalEvent
+      originalEvent: e.originalEvent,
     });
 
     if (!this.isRecordingPoint) {
@@ -159,7 +159,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     });
     console.log('Point ajouté:', this.equipmentCoordinate.length, 'points au total', {
       lat: this.latitude,
-      lng: this.longitude
+      lng: this.longitude,
     });
     this.drawTempMarkers();
 
@@ -229,7 +229,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     const angle = Math.atan2(dLon, dLat);
 
     // Récupérer les dimensions du véhicule (en mètres)
-    const vehicleLength = this.selectedEquipment.length;
+    // const vehicleLength = this.selectedEquipment.length;
     const vehicleWidth = this.selectedEquipment.width;
 
     // Calculer les 4 coins du rectangle
@@ -243,7 +243,8 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     // 1 mètre ≈ 0.000009 degrés de latitude
     // Pour la longitude, il faut tenir compte de la latitude
     const metersToLatDegrees = vehicleWidth / 111320;
-    const metersToLonDegrees = vehicleWidth / (111320 * Math.cos(rearLeft.latitude * Math.PI / 180));
+    const metersToLonDegrees =
+      vehicleWidth / (111320 * Math.cos((rearLeft.latitude * Math.PI) / 180));
 
     // Vecteur perpendiculaire pour la largeur (rotation de 90 degrés)
     const perpAngle = angle - Math.PI / 2;
@@ -251,16 +252,10 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     const widthLonOffset = metersToLonDegrees * Math.sin(perpAngle);
 
     // Point 3: Avant droite
-    const p3 = L.latLng(
-      frontLeft.latitude + widthLatOffset,
-      frontLeft.longitude + widthLonOffset
-    );
+    const p3 = L.latLng(frontLeft.latitude + widthLatOffset, frontLeft.longitude + widthLonOffset);
 
     // Point 4: Arrière droite
-    const p4 = L.latLng(
-      rearLeft.latitude + widthLatOffset,
-      rearLeft.longitude + widthLonOffset
-    );
+    const p4 = L.latLng(rearLeft.latitude + widthLatOffset, rearLeft.longitude + widthLonOffset);
 
     // Dessiner le rectangle
     const rectangle = L.polygon([p1, p2, p3, p4], {
@@ -273,6 +268,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
     // Ajouter le rectangle à tempMarkers pour pouvoir le supprimer plus tard
     // Note: polygon n'est pas un CircleMarker, donc on cast pour la compatibilité
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     this.tempMarkers.push(rectangle as any);
 
     // Ajouter des marqueurs aux coins pour visualisation
@@ -339,7 +335,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     console.log('saveSelection appelé', {
       selectedEquipment: this.selectedEquipment,
       coordinatesCount: this.equipmentCoordinate.length,
-      isRecordingPoint: this.isRecordingPoint
+      isRecordingPoint: this.isRecordingPoint,
     });
 
     if (!this.selectedEquipment) {
@@ -369,7 +365,8 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       const targetDistance = this.selectedEquipment.length; // longueur du véhicule en mètres
 
       // Si la distance ne correspond pas exactement à la longueur du véhicule, ajuster
-      if (Math.abs(currentDistance - targetDistance) > 0.1) { // tolérance de 10cm
+      if (Math.abs(currentDistance - targetDistance) > 0.1) {
+        // tolérance de 10cm
         // Calculer l'angle entre les deux points
         const dLat = frontLeft.latitude - rearLeft.latitude;
         const dLon = frontLeft.longitude - rearLeft.longitude;
@@ -377,12 +374,13 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
         // Calculer la longueur en degrés
         const metersToLatDegrees = targetDistance / 111320;
-        const metersToLonDegrees = targetDistance / (111320 * Math.cos(rearLeft.latitude * Math.PI / 180));
+        const metersToLonDegrees =
+          targetDistance / (111320 * Math.cos((rearLeft.latitude * Math.PI) / 180));
 
         // Calculer le nouveau point avant gauche à la bonne distance
         const newFrontLeft: ICoordinates = {
           latitude: rearLeft.latitude + metersToLatDegrees * Math.cos(angle),
-          longitude: rearLeft.longitude + metersToLonDegrees * Math.sin(angle)
+          longitude: rearLeft.longitude + metersToLonDegrees * Math.sin(angle),
         };
 
         // Remplacer le deuxième point par le point ajusté
@@ -431,15 +429,17 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
         return;
       }
 
-      const payload: Partial<IEquipmentPlacement>[] = [{
-        equipmentId: this.selectedEquipment.id,
-        eventId: poi.eventId,
-        interestPointId: poi.id,
-        quantity: calculatedQuantity,
-        coordinates: this.equipmentCoordinate,
-        dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
-        removalDate: new Date(this.selectedRemoveDate).toISOString(),
-      }];
+      const payload: Partial<IEquipmentPlacement>[] = [
+        {
+          equipmentId: this.selectedEquipment.id,
+          eventId: poi.eventId,
+          interestPointId: poi.id,
+          quantity: calculatedQuantity,
+          coordinates: this.equipmentCoordinate,
+          dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+          removalDate: new Date(this.selectedRemoveDate).toISOString(),
+        },
+      ];
 
       const apiRequestOptions: ApiRequestOptions = {
         body: payload,
@@ -464,14 +464,16 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
           }
         });
     } else {
-      const payload: Partial<IEquipmentPlacement>[] = [{
-        equipmentId: this.selectedEquipment.id,
-        eventId: this.event?.id,
-        quantity: calculatedQuantity,
-        coordinates: this.equipmentCoordinate,
-        dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
-        removalDate: new Date(this.selectedRemoveDate).toISOString(),
-      }];
+      const payload: Partial<IEquipmentPlacement>[] = [
+        {
+          equipmentId: this.selectedEquipment.id,
+          eventId: this.event?.id,
+          quantity: calculatedQuantity,
+          coordinates: this.equipmentCoordinate,
+          dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
+          removalDate: new Date(this.selectedRemoveDate).toISOString(),
+        },
+      ];
 
       const apiRequestOptions: ApiRequestOptions = {
         body: payload,
@@ -514,10 +516,8 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
     let totalDistance = 0;
     for (let i = 0; i < this.equipmentCoordinate.length - 1; i++) {
-      totalDistance += this.calculateDistance(
-        this.equipmentCoordinate[i],
-        this.equipmentCoordinate[i + 1]
-      ) * 1000;
+      totalDistance +=
+        this.calculateDistance(this.equipmentCoordinate[i], this.equipmentCoordinate[i + 1]) * 1000;
     }
 
     // Calcule la quantité en fonction de la longueur de l'équipement

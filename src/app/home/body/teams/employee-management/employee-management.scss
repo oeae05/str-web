@@ -1,6 +1,11 @@
 @use '../../../../../globalVariables' as *;
 @use 'sass:color';
 
+.employee-page {
+  padding: $large-spacing;
+  height: 100%;
+}
+
 .tab-title {
   color: $text-color-light;
   font-family: $font-family;

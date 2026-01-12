@@ -137,12 +137,12 @@ export interface IWarningPoints {
   updatedAt: string;
 }
 
-export interface IZone{
-  id: number,
-  eventId: number,
-  name: string,
-  description: string,
-  coordinates: ICoordinates[],
-  createdAt: string,
-  updatedAt: string
+export interface IZone {
+  id: number;
+  eventId: number;
+  name: string;
+  description: string;
+  coordinates: ICoordinates[];
+  createdAt: string;
+  updatedAt: string;
 }

@@ -23,6 +23,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 export class DemonstrationDrawer {
   readonly SearchIcon = Search;
   readonly RefreshIcon = RefreshCw;
+  readonly CirclePlus = CirclePlus;
 
   showEquipmentModal = false;
   dropdownOpen = false;
@@ -34,8 +35,6 @@ export class DemonstrationDrawer {
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
   @Output() equipmentFilterChanged = new EventEmitter<number[]>();
-
-  readonly CirclePlus = CirclePlus;
 
   placeNewEquipment() {
     this.showEquipmentModal = true;

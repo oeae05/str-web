@@ -58,6 +58,8 @@
             class="dropdown-item"
             [class.selected]="selectedEquipment?.id === equipment.id"
             (click)="selectEquipment(equipment)"
+            (keydown.enter)="selectEquipment(equipment)"
+            tabindex="0"
           >
             <div class="equipment-row">
               <img
@@ -78,8 +80,8 @@
       <h3>Placement :</h3>
       @if (selectedEquipment.type === 'vehicle') {
         <p class="info-message">
-          Pour un véhicule, placez 2 points :<br>
-          1. Arrière gauche du véhicule<br>
+          Pour un véhicule, placez 2 points :<br />
+          1. Arrière gauche du véhicule<br />
           2. Avant gauche du véhicule
         </p>
       }
