@@ -97,8 +97,9 @@
     [ListOfEquipments]="safetyEquipments()"
     (showModal)="displayModal($event)"
     (searchQueryChanged)="onSearch($event)"
-  >
     (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
+  >
+
   </app-demonstration-drawer>
   <app-place-equipment-modal
     *ngIf="displayAddEquipmentModal"
