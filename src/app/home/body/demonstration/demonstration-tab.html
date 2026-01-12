@@ -128,10 +128,6 @@
   </div>
 }
 
-@if (isTimelineModalOpen) {
-  <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
-}
-
 @if (isCreateCourseModalOpen && demonstration) {
   <app-create-course-modal
     [eventId]="demonstration.id"

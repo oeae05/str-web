@@ -115,32 +115,13 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.selectedStreet = sel;
     this.searchQuery = sel.street;
     // Render highlight and then zoom; this also records highlighted streets
-    try {
-      const ok = await this.mapService.renderStreetHighlight(sel);
-      if (!ok) await this.mapService.zoomToStreet(sel);
-      // Upstream filtering already avoids drawing wrong-city segments; get logical removals
-      const removed = this.mapService.getRemovedStreets();
-
-      // After filtering, keep selection in memory but do not trigger a download
-      this.exportSelectionTxt({ street: sel.street, city: sel.city }, removed);
-    } catch {
-      // Ignore errors
-    }
+    const ok = await this.mapService.renderStreetHighlight(sel);
+    if (!ok) await this.mapService.zoomToStreet(sel);
   }
 
   onFiltersReset() {
     this.searchQuery = '';
     this.selectedStreet = null;
-  }
-
-  private exportSelectionTxt(query: IStreetSelection, removed: IStreetSelection[] = []) {
-    try {
-      const highlighted = this.mapService.getHighlightedStreets();
-      // Store the last export in memory instead of triggering a file download.
-      this.lastExport = { query, removed, highlighted };
-    } catch {
-      // Ignore errors
-    }
   }
 
   safetyEquipments = toSignal(
