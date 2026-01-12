@@ -83,11 +83,11 @@
   &:hover {
     background-color: rgba(255, 255, 255, 0.1);
 
-    lucide-icon {
+    .tool-item-onhover {
       color: $accent-color;
     }
 
-    .tool-label {
+    span {
       color: $accent-color;
     }
   }

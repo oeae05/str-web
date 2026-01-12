@@ -2,7 +2,11 @@
   <div class="column">
     <div class="tool-group-top">
       <div class="tool-item" tabindex="0" (click)="goBack()" (keyup.enter)="goBack()">
-        <lucide-icon [name]="ChevronLeftIcon" class="ChevronLeftIcon" title="Retour"></lucide-icon>
+        <lucide-icon
+          [name]="ChevronLeftIcon"
+          class="ChevronLeftIcon tool-item-onhover"
+          title="Retour"
+        ></lucide-icon>
         <span class="tool-label">Retour</span>
       </div>
       <div
@@ -11,25 +15,37 @@
         (click)="displayFilterModal()"
         (keyup.enter)="displayFilterModal()"
       >
-        <lucide-icon [name]="mousePointer" class="mousePointer" title="Filtrer"></lucide-icon>
+        <lucide-icon
+          [name]="mousePointer"
+          class="mousePointer tool-item-onhover"
+          title="Filtrer"
+        ></lucide-icon>
         <span class="tool-label">Filtrer</span>
       </div>
       <app-geometry-action-menu geometryType="zone" (actionSelected)="onZoneAction($event)">
         <div class="tool-item">
-          <lucide-icon [name]="shapeIcon" class="shapeIcon" title="Zones"></lucide-icon>
+          <lucide-icon
+            [name]="shapeIcon"
+            class="shapeIcon tool-item-onhover"
+            title="Zones"
+          ></lucide-icon>
           <span class="tool-label">Zones</span>
         </div>
       </app-geometry-action-menu>
       <app-geometry-action-menu geometryType="route" (actionSelected)="onRouteAction($event)">
         <div class="tool-item">
-          <lucide-icon [name]="routeIcon" class="routeIcon" title="Itinéraires"></lucide-icon>
+          <lucide-icon
+            [name]="routeIcon"
+            class="routeIcon tool-item-onhover"
+            title="Itinéraires"
+          ></lucide-icon>
           <span class="tool-label">Itinéraires</span>
         </div>
       </app-geometry-action-menu>
       <div class="tool-item" tabindex="0" (click)="addEquipment()" (keyup.enter)="addEquipment()">
         <lucide-icon
           [name]="ConstructionIcon"
-          class="ConstructionIcon"
+          class="ConstructionIcon tool-item-onhover"
           title="Ajouter un équipement"
         ></lucide-icon>
         <span class="tool-label">Ajouter un équipement</span>
@@ -40,7 +56,11 @@
         (click)="openTimelineModal()"
         (keyup.enter)="openTimelineModal()"
       >
-        <lucide-icon [name]="ChartIcon" class="ChartIcon" title="Ouvrir la timeline"></lucide-icon>
+        <lucide-icon
+          [name]="ChartIcon"
+          class="ChartIcon tool-item-onhover"
+          title="Ouvrir la timeline"
+        ></lucide-icon>
         <span class="tool-label">Ouvrir la timeline</span>
       </div>
       <div
@@ -51,7 +71,7 @@
       >
         <lucide-icon
           [name]="AlertTriangleIcon"
-          class="WarningIcon"
+          class="WarningIcon tool-item-onhover"
           title="Ajouter un point d'attention"
         >
         </lucide-icon>
@@ -65,7 +85,7 @@
           [img]="QrCodeIcon"
           (click)="openModal()"
           (keyup.enter)="openModal()"
-          class="QrCodeIcon"
+          class="QrCodeIcon tool-item-onhover"
           title="Synchroniser avec QR Code"
         ></lucide-icon>
         <span class="tool-label">Synchroniser avec QR Code</span>

@@ -133,18 +133,19 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       return;
     }
     await this.loadDemonstration();
-    if (this.demonstration) {
-      this.addPOIsToMap(this.POIs);
-      this.addZoneToMap(this.demonstration.geometries);
-      this.addCoursesToMap(this.demonstration.courses);
-      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
-      this.loadWarningPoints();
-    }
 
     this.mapService.getMap().subscribe((map) => {
       this.map = map;
       if (this.map) {
         this.map.on('click', this.onMapClick.bind(this));
+        // Load all map elements after the map is ready
+        if (this.demonstration) {
+          this.addPOIsToMap(this.POIs);
+          this.addZoneToMap(this.demonstration.geometries);
+          this.addCoursesToMap(this.demonstration.courses);
+          this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+          this.loadWarningPoints();
+        }
       }
     });
   }
