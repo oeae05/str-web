@@ -11,7 +11,6 @@ import * as L from 'leaflet';
 import 'leaflet.vectorgrid';
 import { MapService } from '@services/map/map.service';
 import { IPointOfInterest } from '@interfaces/response-types';
-import { IStreetSelection } from '@interfaces/street-types';
 
 @Component({
   selector: 'app-local-map',
@@ -22,7 +21,6 @@ import { IStreetSelection } from '@interfaces/street-types';
 export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input() searchQuery = '';
   @Input() poiList: IPointOfInterest[] = [];
-  @Input() selectedStreet: IStreetSelection | null = null;
   private map!: L.Map;
   private vectorLayer!: L.Layer;
   private mapService = inject(MapService);
@@ -41,11 +39,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.createVectorLayer();
       this.mapService.addPOIMarkers(this.poiList);
     }
-
-    if (changes['selectedStreet'] && this.selectedStreet && this.map) {
-      // Render precise street highlight using MapService overlay
-      this.mapService.renderStreetHighlight(this.selectedStreet);
-    }
   }
 
   ngAfterViewInit(): void {
@@ -59,29 +52,11 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   private createStyleFunction() {
     const searchQuery = this.searchQuery.toLowerCase().trim();
-    const selectedStreetNorm = (this.selectedStreet?.street || '').toLowerCase().trim();
-    const selectedCityNorm = (this.selectedStreet?.city || '').toLowerCase().trim();
     // eslint-disable-next-line
     return (properties: any) => {
-      const streetName = (
-        properties?.name ||
-        properties?.['name:fr'] ||
-        properties?.['name:en'] ||
-        ''
-      ).toLowerCase();
-      const cityProp = (
-        properties?.['addr:city'] ||
-        properties?.['is_in:city'] ||
-        properties?.['city'] ||
-        ''
-      ).toLowerCase();
+      const streetName = (properties?.name || '').toLowerCase();
 
-      const matchesStreet = selectedStreetNorm
-        ? streetName === selectedStreetNorm
-        : searchQuery && streetName.includes(searchQuery);
-      const matchesCity = selectedCityNorm ? cityProp && cityProp === selectedCityNorm : true;
-
-      if (matchesStreet && matchesCity) {
+      if (searchQuery && streetName && streetName.includes(searchQuery)) {
         return {
           weight: 1.5,
           color: '#1bccc9',
