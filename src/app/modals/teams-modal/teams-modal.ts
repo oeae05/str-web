@@ -85,7 +85,7 @@ export class TeamsModal implements OnInit {
           this.teamCreated.emit();
         }
       },
-      error: () => toast.error('Erreur lors de la creation'),
+      error: () => toast.error('Erreur lors de la création'),
     });
   }
 
@@ -105,7 +105,7 @@ export class TeamsModal implements OnInit {
     this.apiService.delete(`teams/${teamId}`).subscribe({
       next: (res) => {
         if (res.success) {
-          toast.success('Équipe supprimee');
+          toast.success('Équipe supprimée');
           this.teamDeleted.emit();
         }
       },
@@ -120,7 +120,7 @@ export class TeamsModal implements OnInit {
       .getFile(`export/planning?eventId=${this.demonstration.id}&teamId=${teamId}`)
       .subscribe((res) => {
         if (!res.success || !res.data) {
-          toast.error('Erreur lors du telechargement du planning');
+          toast.error('Erreur lors du téléchargement du planning');
           return;
         }
 
@@ -132,7 +132,7 @@ export class TeamsModal implements OnInit {
         );
 
         this.downloadService.downloadBlob(blob, fileName);
-        toast.success('Planning telecharge');
+        toast.success('Planning téléchargé');
       });
   }
 }
