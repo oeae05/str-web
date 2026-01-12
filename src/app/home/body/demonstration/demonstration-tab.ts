@@ -562,7 +562,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       this.isRecordingGeometry = true;
       this.geometryCoordinates = [];
       toast.info(
-        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : "le parcours"}`,
+        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : 'le parcours'}`,
       );
     }
   }
