@@ -42,10 +42,8 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       this.mapService.addPOIMarkers(this.poiList);
     }
 
-    if (changes['selectedStreet'] && this.selectedStreet && this.map) {
-      // Render precise street highlight using MapService overlay
-      this.mapService.renderStreetHighlight(this.selectedStreet);
-    }
+    // Note: selectedStreet highlighting and zoom is now handled in demonstration-tab.ts
+    // to avoid duplicate calls and ensure proper async/await handling
   }
 
   ngAfterViewInit(): void {

@@ -114,9 +114,18 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   async onStreetSelected(sel: IStreetSelection) {
     this.selectedStreet = sel;
     this.searchQuery = sel.street;
-    // Render highlight and then zoom; this also records highlighted streets
-    const ok = await this.mapService.renderStreetHighlight(sel);
-    if (!ok) await this.mapService.zoomToStreet(sel);
+
+    // Try to render highlight first (which also zooms)
+    const highlightSuccess = await this.mapService.renderStreetHighlight(sel);
+
+    // If highlight didn't work, try zoom-only approach
+    if (!highlightSuccess) {
+      const zoomSuccess = await this.mapService.zoomToStreet(sel);
+
+      if (!zoomSuccess) {
+        toast.error('Rue introuvable dans les tuiles vectorielles');
+      }
+    }
   }
 
   onFiltersReset() {

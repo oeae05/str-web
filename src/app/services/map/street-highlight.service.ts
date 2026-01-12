@@ -26,9 +26,12 @@ export class StreetHighlightService {
 
   async zoomToStreet(target: IStreet, map: L.Map): Promise<boolean> {
     const manifest = await this.vectorTileService.loadManifest();
+
     const targetStreetN = this.vectorTileService.normalizeName(target.street);
-    const tokens = targetStreetN.split(' ').filter(Boolean);
+    const targetStreetNoPrefix = this.vectorTileService.removeStreetPrefix(targetStreetN);
+    const tokens = targetStreetNoPrefix.split(' ').filter(Boolean);
     const targetCityN = this.vectorTileService.normalizeName(target.city || '');
+
     const bounds = L.latLngBounds([]);
     let found = false;
 
@@ -61,7 +64,11 @@ export class StreetHighlightService {
                 if (!nm) continue;
 
                 const norm = this.vectorTileService.normalizeName(nm);
-                if (!tokens.every((t) => norm.includes(t))) continue;
+                const normNoPrefix = this.vectorTileService.removeStreetPrefix(norm);
+
+                // Check if all tokens from the search match the street name (without prefix)
+                const matches = tokens.every((t) => normNoPrefix.includes(t));
+                if (!matches) continue;
 
                 const cityRawNorm = this.vectorTileService.normalizeName(
                   this.vectorTileService.extractCityName(props),

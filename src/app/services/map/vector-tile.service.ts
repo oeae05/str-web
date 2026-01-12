@@ -29,9 +29,12 @@ export class VectorTileService {
   private readonly worldSize = 4096 * Math.pow(2, this.Z);
 
   async loadManifest(): Promise<TileManifestEntry[]> {
-    return fetch(`${this.base}/tiles-manifest.json`)
-      .then((r) => (r.ok ? r.json() : []))
-      .catch(() => []);
+    const response = await fetch(`${this.base}/tiles-manifest.json`);
+    if (!response.ok) {
+      return [];
+    }
+    const data = await response.json();
+    return data;
   }
 
   async loadTile(x: number, y: string): Promise<unknown> {
@@ -40,7 +43,13 @@ export class VectorTileService {
     const Pbf = pbfMod.default || pbfMod;
     const VectorTile = vtMod.VectorTile;
 
-    const buf = await fetch(`${this.base}/${x}/${y}`).then((r) => r.arrayBuffer());
+    const url = `${this.base}/${x}/${y}`;
+    const buf = await fetch(url).then((r) => {
+      if (!r.ok) {
+        throw new Error(`Failed to load tile: ${r.status}`);
+      }
+      return r.arrayBuffer();
+    });
     return new VectorTile(new Pbf(buf));
   }
 
@@ -117,5 +126,52 @@ export class VectorTileService {
       .replace(/\s+/g, ' ')
       .trim()
       .toLowerCase();
+  }
+
+  /**
+   * Remove common street prefixes to compare the main part of street names
+   * e.g., "Rue du Général de Gaulle" -> "general de gaulle"
+   */
+  removeStreetPrefix(normalizedName: string): string {
+    const prefixes = [
+      'rue ',
+      'avenue ',
+      'boulevard ',
+      'place ',
+      'impasse ',
+      'chemin ',
+      'allee ',
+      'quai ',
+      'route ',
+      'cours ',
+      'square ',
+      'passage ',
+      'voie ',
+      'pont ',
+      'passerelle ',
+      'montee ',
+      'descente ',
+      'sentier ',
+      'promenade ',
+      'esplanade ',
+      'parvis ',
+      'mail ',
+      'cour ',
+      'cite ',
+      'villa ',
+      'hameau ',
+      'lotissement ',
+      'petite rue ',
+      'grande rue ',
+    ];
+
+    let result = normalizedName;
+    for (const prefix of prefixes) {
+      if (result.startsWith(prefix)) {
+        result = result.substring(prefix.length).trim();
+        break;
+      }
+    }
+    return result;
   }
 }
