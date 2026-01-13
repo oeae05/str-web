@@ -9,141 +9,205 @@
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;
   font-family: $font-family;
 
   .teams-modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-    max-width: 90%;
-    z-index: 1000;
-    animation: modalFadeIn 0.3s ease-out;
     background-color: $secondary-color;
-    border: 2px solid $text-color-light;
-    border-radius: $border-radius-small;
-    padding: 20px;
+    border-radius: $border-radius-large;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     width: 700px;
+    max-width: 90%;
     max-height: 80vh;
-    color: $text-color-light;
+    overflow: hidden;
     display: flex;
     flex-direction: column;
+    color: $text-color-light;
+    animation: modal-appear 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: $medium-spacing;
-      padding-bottom: $small-spacing;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: $large-spacing;
+      border-bottom: 1px solid rgba($text-color-light, 0.1);
 
       .header-title {
         display: flex;
         align-items: center;
         gap: $small-spacing;
 
+        lucide-icon {
+          color: $accent-color;
+        }
+
         h3 {
           margin: 0;
-          font-size: 1.1rem;
+          font-size: $font-size-large;
+          font-weight: $font-weight-bold;
+          color: $text-color-light;
         }
       }
 
       .btn-close {
-        background: none;
-        border: none;
-        color: $text-color-light;
-        cursor: pointer;
-        padding: 4px;
-        border-radius: $border-radius-small;
+        width: 32px;
+        height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
+        background: rgba($text-color-light, 0.1);
+        border: none;
+        border-radius: 50%;
+        color: $text-color-light;
+        cursor: pointer;
+        transition: all 0.2s ease;
 
         &:hover {
-          background-color: rgba(255, 255, 255, 0.1);
+          background: rgba($color-danger, 0.2);
+          color: $color-danger;
         }
       }
     }
 
     .modal-body {
       display: flex;
-      gap: $medium-spacing;
+      gap: $large-spacing;
+      padding: $large-spacing;
       overflow: hidden;
+      flex: 1;
 
       h4 {
-        margin: 0 0 $small-spacing 0;
-        font-size: 0.95rem;
-        opacity: 0.8;
+        font-size: $font-size-small;
+        font-weight: $font-weight-bold;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: rgba($text-color-light, 0.7);
+        margin: 0 0 $medium-spacing 0;
       }
 
+      // Left panel - Create team
       .create-panel {
-        width: 220px;
+        width: 240px;
         flex-shrink: 0;
-        padding-right: $medium-spacing;
-        border-right: 1px solid rgba(255, 255, 255, 0.1);
+        padding-right: $large-spacing;
+        border-right: 1px solid rgba($text-color-light, 0.1);
 
         .create-form {
           display: flex;
           flex-direction: column;
-          gap: $small-spacing;
+          gap: $medium-spacing;
 
           .input-field {
             label {
               display: block;
-              margin-bottom: 4px;
-              font-size: 0.85rem;
+              font-size: $font-size-small;
+              font-weight: $font-weight-bold;
+              text-transform: uppercase;
+              letter-spacing: 0.5px;
+              color: rgba($text-color-light, 0.7);
+              margin-bottom: $small-spacing;
             }
 
             input[type='text'] {
               width: 100%;
-              padding: 8px;
-              border: 1px solid rgba(255, 255, 255, 0.3);
+              padding: 12px $medium-spacing;
+              background-color: $primary-color;
+              border: 1px solid rgba($text-color-light, 0.1);
               border-radius: $border-radius-small;
-              font-family: $font-family;
-              background: transparent;
               color: $text-color-light;
+              font-family: $font-family;
+              font-size: $font-size-small;
+              transition: all 0.2s ease;
               box-sizing: border-box;
 
+              &:focus {
+                outline: none;
+                border-color: $accent-color;
+                box-shadow: 0 0 0 3px rgba($accent-color, 0.15);
+              }
+
               &::placeholder {
-                color: rgba(255, 255, 255, 0.5);
+                color: rgba($text-color-light, 0.4);
               }
             }
 
             .dropdown {
-              background: rgba(0, 0, 0, 0.2);
-              color: $text-color-light;
-              padding: 8px;
-              border-radius: $border-radius-small;
-              cursor: pointer;
               display: flex;
               justify-content: space-between;
               align-items: center;
-              font-size: 0.9rem;
+              padding: 12px $medium-spacing;
+              background-color: $primary-color;
+              border: 1px solid rgba($text-color-light, 0.1);
+              border-radius: $border-radius-small;
+              cursor: pointer;
+              transition: all 0.2s ease;
+
+              &:hover,
+              &:focus {
+                border-color: $accent-color;
+              }
+
+              .dropdown-label {
+                font-size: $font-size-small;
+                color: $text-color-light;
+              }
+
+              .arrow {
+                font-size: 0.7rem;
+                color: rgba($text-color-light, 0.5);
+                transition: transform 0.2s ease;
+              }
             }
 
             .dropdown-panel {
-              background: $secondary-color;
-              box-shadow: $box-shadow;
+              margin-top: $small-spacing;
+              background: $primary-color;
+              border: 1px solid rgba($text-color-light, 0.1);
               border-radius: $border-radius-small;
-              margin-top: 5px;
-              max-height: 150px;
+              max-height: 180px;
               overflow-y: auto;
-              padding: 8px;
+              box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+
+              // Custom scrollbar
+              &::-webkit-scrollbar {
+                width: 6px;
+              }
+
+              &::-webkit-scrollbar-track {
+                background: transparent;
+              }
+
+              &::-webkit-scrollbar-thumb {
+                background: rgba($text-color-light, 0.2);
+                border-radius: 3px;
+              }
 
               .dropdown-item {
-                padding: 4px 0;
+                padding: $small-spacing $medium-spacing;
+                transition: background-color 0.15s ease;
+
+                &:hover {
+                  background-color: rgba($accent-color, 0.1);
+                }
 
                 label {
                   display: flex;
                   align-items: center;
-                  gap: 8px;
+                  gap: 10px;
                   cursor: pointer;
-                  font-size: 0.85rem;
+                  font-size: $font-size-small;
+                  text-transform: none;
+                  letter-spacing: normal;
                   margin-bottom: 0;
+
+                  input[type='checkbox'] {
+                    width: 16px;
+                    height: 16px;
+                    accent-color: $accent-color;
+                  }
                 }
               }
             }
@@ -154,23 +218,37 @@
             align-items: center;
             justify-content: center;
             gap: $small-spacing;
-            padding: 10px;
-            background-color: $accent-color;
+            padding: 12px $medium-spacing;
+            background: linear-gradient(135deg, $accent-color 0%, color.adjust($accent-color, $lightness: -10%) 100%);
             color: $text-color-dark;
             border: none;
             border-radius: $border-radius-small;
             cursor: pointer;
             font-family: $font-family;
+            font-size: $font-size-small;
             font-weight: $font-weight-bold;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba($accent-color, 0.3);
             margin-top: $small-spacing;
 
+            lucide-icon {
+              width: 16px;
+              height: 16px;
+            }
+
             &:hover {
-              background-color: color.adjust($accent-color, $lightness: -10%);
+              transform: translateY(-1px);
+              box-shadow: 0 6px 16px rgba($accent-color, 0.4);
+            }
+
+            &:active {
+              transform: translateY(0);
             }
           }
         }
       }
 
+      // Right panel - Teams list
       .list-panel {
         flex: 1;
         display: flex;
@@ -180,79 +258,127 @@
         .teams-list {
           flex: 1;
           overflow-y: auto;
-          max-height: 350px;
+          max-height: 400px;
+          display: flex;
+          flex-direction: column;
+          gap: $small-spacing;
+
+          // Custom scrollbar
+          &::-webkit-scrollbar {
+            width: 6px;
+          }
+
+          &::-webkit-scrollbar-track {
+            background: transparent;
+          }
+
+          &::-webkit-scrollbar-thumb {
+            background: rgba($text-color-light, 0.2);
+            border-radius: 3px;
+
+            &:hover {
+              background: rgba($text-color-light, 0.3);
+            }
+          }
         }
 
         .team-card {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          padding: $small-spacing;
-          background: rgba(0, 0, 0, 0.1);
+          padding: $medium-spacing;
+          background: $primary-color;
+          border: 1px solid rgba($text-color-light, 0.05);
           border-radius: $border-radius-small;
-          margin-bottom: 6px;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: color.adjust($primary-color, $lightness: 3%);
+            border-color: rgba($text-color-light, 0.1);
+          }
 
           .team-info {
             display: flex;
             flex-direction: column;
+            gap: 4px;
             min-width: 0;
 
             .team-name {
               font-weight: $font-weight-bold;
-              font-size: 0.95rem;
+              font-size: $font-size-base;
+              color: $text-color-light;
             }
 
             .team-members {
-              font-size: 0.8rem;
-              opacity: 0.7;
+              font-size: 12px;
+              color: rgba($text-color-light, 0.5);
             }
           }
 
           .team-actions {
             display: flex;
-            gap: 4px;
+            gap: $small-spacing;
             flex-shrink: 0;
           }
         }
 
         .empty-state {
           text-align: center;
-          opacity: 0.6;
-          padding: $medium-spacing;
-          font-size: 0.9rem;
+          padding: 48px 24px;
+          color: rgba($text-color-light, 0.4);
+          font-size: $font-size-small;
         }
       }
 
       .btn-icon {
-        background: none;
-        border: none;
-        cursor: pointer;
-        padding: 6px;
-        border-radius: $border-radius-small;
-        color: $text-color-light;
+        width: 32px;
+        height: 32px;
         display: flex;
         align-items: center;
         justify-content: center;
+        background: transparent;
+        border: 1px solid rgba($text-color-light, 0.1);
+        border-radius: $border-radius-small;
+        color: $text-color-light;
+        cursor: pointer;
+        opacity: 0.6;
+        transition: all 0.2s ease;
 
-        &:hover {
-          background-color: rgba(255, 255, 255, 0.1);
+        lucide-icon {
+          width: 16px;
+          height: 16px;
         }
 
-        &.danger:hover {
-          color: $color-danger;
+        &:hover {
+          opacity: 1;
+          background: rgba($text-color-light, 0.1);
+          border-color: rgba($text-color-light, 0.2);
+        }
+
+        &.danger {
+          border-color: rgba($color-danger, 0.3);
+
+          lucide-icon {
+            color: $color-danger;
+          }
+
+          &:hover {
+            background: rgba($color-danger, 0.1);
+            border-color: $color-danger;
+          }
         }
       }
     }
   }
 }
 
-@keyframes modalFadeIn {
-  from {
+@keyframes modal-appear {
+  0% {
+    transform: scale(0.9);
     opacity: 0;
-    transform: translate(-50%, -60%);
   }
-  to {
+  100% {
+    transform: scale(1);
     opacity: 1;
-    transform: translate(-50%, -50%);
   }
 }

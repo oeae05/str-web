@@ -2,7 +2,9 @@
 @use 'sass:color';
 
 .equipment-content {
-  position: fixed;
+  position: absolute;
+  top: 50px;
+  left: 50px;
   z-index: 5000;
   color: $text-color-light;
   background-color: $secondary-color;

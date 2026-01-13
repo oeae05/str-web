@@ -7,48 +7,74 @@
   left: 50px;
   background-color: $secondary-color;
   color: $text-color-light;
-  border-radius: $border-radius-small;
-  box-shadow: $box-shadow;
+  border-radius: $border-radius-large;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   z-index: 10000;
-  max-width: 500px;
-  width: auto;
-  min-width: 400px;
-  max-height: 85vh;
-  overflow-y: auto;
-  overflow-x: hidden;
+  width: 380px;
+  max-height: 80vh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: 15px;
   font-family: $font-family;
 
-  h2[cdkDragHandle] {
-    cursor: move;
-  }
-
+  // Header
   h2.modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 0 0 $small-spacing 0;
-    font-size: 1rem;
-    font-weight: 600;
+    padding: $large-spacing;
+    margin: 0;
+    font-size: $font-size-large;
+    font-weight: $font-weight-bold;
     color: $text-color-light;
+    border-bottom: 1px solid rgba($text-color-light, 0.1);
+    cursor: move;
 
     .modal-close-btn {
-      background: none;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba($text-color-light, 0.1);
       border: none;
-      font-size: 24px;
-      cursor: pointer;
+      border-radius: 50%;
       color: $text-color-light;
-      transition: opacity 0.2s;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
 
       &:hover {
-        opacity: 0.7;
+        background: rgba($color-danger, 0.2);
+        color: $color-danger;
       }
     }
   }
 
+  // Body
   .modal-body {
+    padding: $medium-spacing $large-spacing $large-spacing;
+    overflow-y: auto;
+    flex: 1;
+
+    // Custom scrollbar
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba($text-color-light, 0.2);
+      border-radius: 3px;
+
+      &:hover {
+        background: rgba($text-color-light, 0.3);
+      }
+    }
+
     .courses-list {
       display: flex;
       flex-direction: column;
@@ -59,18 +85,25 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border-left: 3px solid transparent;
+      padding: $medium-spacing;
+      background: $primary-color;
+      border: 1px solid rgba($text-color-light, 0.05);
+      border-left: 4px solid transparent;
       border-radius: $border-radius-small;
-      transition: background 0.2s;
+      transition: all 0.2s ease;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.1);
+        background: color.adjust($primary-color, $lightness: 3%);
+        border-color: rgba($text-color-light, 0.1);
       }
 
       &.clickable {
         cursor: pointer;
+
+        &:hover {
+          border-left-color: $accent-color !important;
+          transform: translateX(2px);
+        }
       }
 
       .course-color-indicator {
@@ -78,6 +111,7 @@
         height: 12px;
         border-radius: 50%;
         flex-shrink: 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       }
 
       .course-info {
@@ -85,8 +119,8 @@
         min-width: 0;
 
         .course-name {
-          font-size: 0.95rem;
-          font-weight: 600;
+          font-size: $font-size-small;
+          font-weight: $font-weight-bold;
           color: $text-color-light;
           margin-bottom: 4px;
         }
@@ -94,8 +128,8 @@
         .course-details {
           display: flex;
           gap: 12px;
-          font-size: 0.85rem;
-          color: rgba($text-color-light, 0.7);
+          font-size: 12px;
+          color: rgba($text-color-light, 0.5);
 
           span {
             white-space: nowrap;
@@ -109,38 +143,53 @@
         justify-content: center;
         width: 32px;
         height: 32px;
-        background: rgba(239, 68, 68, 0.2);
-        border: 1px solid rgba(239, 68, 68, 0.4);
+        background: transparent;
+        border: 1px solid rgba($color-danger, 0.3);
         border-radius: $border-radius-small;
         cursor: pointer;
-        transition: all 0.2s;
+        transition: all 0.2s ease;
         flex-shrink: 0;
+        opacity: 0.6;
 
         lucide-icon {
-          display: flex;
-          align-items: center;
-          justify-content: center;
           width: 16px;
           height: 16px;
-          color: #ffa5a5;
+          color: $color-danger;
         }
 
         &:hover {
-          background: rgba(239, 68, 68, 0.3);
-          border-color: rgba(239, 68, 68, 0.6);
+          opacity: 1;
+          background: rgba($color-danger, 0.1);
+          border-color: $color-danger;
         }
       }
     }
 
     .empty-state {
       text-align: center;
-      padding: 40px 20px;
-      color: rgba($text-color-light, 0.6);
+      padding: 48px 24px;
 
       p {
         margin: 0;
-        font-size: 0.95rem;
+        font-size: $font-size-small;
+        color: rgba($text-color-light, 0.4);
       }
     }
+  }
+}
+
+// Animation
+.course-list-modal-content {
+  animation: modal-appear 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+
+@keyframes modal-appear {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
   }
 }
