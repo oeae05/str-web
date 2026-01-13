@@ -204,8 +204,8 @@ export class TeamManagement implements OnInit, OnChanges {
   }
 
   async generatePlanning(teamId: number, eventId: number) {
-    // Capture map screenshot for the event
-    const mapImage = await this.mapService.captureEventScreenshot(eventId);
+    // Capture map screenshot for the event and team
+    const mapImage = await this.mapService.captureEventScreenshot(eventId, teamId);
 
     const formData = new FormData();
     if (mapImage) {

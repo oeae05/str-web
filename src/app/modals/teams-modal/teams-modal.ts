@@ -4,6 +4,7 @@ import { Calendar, LucideAngularModule, Plus, SquarePen, Trash2, Users, X } from
 import { IDemonstration, ITeam, ITeamMember } from '@interfaces/response-types';
 import { ApiService } from '@services/API/api';
 import { DownloadService } from '@services/download/download.service';
+import { MapService } from '@services/map/map.service';
 import { toast } from 'ngx-sonner';
 
 @Component({
@@ -23,6 +24,7 @@ export class TeamsModal implements OnInit {
 
   private apiService = inject(ApiService);
   private downloadService = inject(DownloadService);
+  private mapService = inject(MapService);
 
   @Input() demonstration: IDemonstration | null = null;
   @Output() closed = new EventEmitter<void>();
@@ -116,23 +118,30 @@ export class TeamsModal implements OnInit {
   generatePlanning(teamId: number) {
     if (!this.demonstration) return;
 
-    this.apiService
-      .getFile(`export/planning?eventId=${this.demonstration.id}&teamId=${teamId}`)
-      .subscribe((res) => {
-        if (!res.success || !res.data) {
-          toast.error('Erreur lors du téléchargement du planning');
-          return;
-        }
+    this.mapService.captureEventScreenshot(this.demonstration.id, teamId).then((mapImage) => {
+      const formData = new FormData();
+      if (mapImage) {
+        formData.append('mapImage', mapImage, 'map.png');
+      }
 
-        const httpResponse = res.data;
-        const blob = httpResponse.body!;
-        const fileName = this.downloadService.extractFileName(
-          httpResponse.headers.get('Content-Disposition'),
-          'planning.pdf',
-        );
+      this.apiService
+        .postFile(`export/planning?eventId=${this.demonstration!.id}&teamId=${teamId}`, formData)
+        .subscribe((res) => {
+          if (!res.success || !res.data) {
+            toast.error('Erreur lors du téléchargement du planning');
+            return;
+          }
 
-        this.downloadService.downloadBlob(blob, fileName);
-        toast.success('Planning téléchargé');
-      });
+          const httpResponse = res.data;
+          const blob = httpResponse.body!;
+          const fileName = this.downloadService.extractFileName(
+            httpResponse.headers.get('Content-Disposition'),
+            'planning.pdf',
+          );
+
+          this.downloadService.downloadBlob(blob, fileName);
+          toast.success('Planning téléchargé');
+        });
+    });
   }
 }
