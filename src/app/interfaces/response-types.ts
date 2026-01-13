@@ -28,6 +28,7 @@ export interface IQrCode {
 
 export interface IEquipment {
   id: number;
+  type: 'barrier' | 'block' | 'obstacle' | 'vehicle';
   name: string;
   description: string;
   length: number;
@@ -60,7 +61,7 @@ export interface IEquipmentPlacement {
   interestPointId: number | null;
   eventId: number;
   quantity: number;
-  coordinates: ICoordinates;
+  coordinates: ICoordinates[];
   dropOffDate: string;
   removalDate: string;
   createdAt: string;
@@ -94,7 +95,7 @@ export interface IDemonstration {
   title: string;
   description: string;
   courses: ICourse[];
-  geometries: ICoordinates[][];
+  zones: IZone[];
   createdAt: string;
   updatedAt: string;
   equipmentPlacements: IEquipmentPlacement[];
@@ -141,6 +142,16 @@ export interface IWarningPoints {
   eventId: number;
   coordinates: ICoordinates;
   description: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IZone {
+  id: number;
+  eventId: number;
+  name: string;
+  description: string;
+  coordinates: ICoordinates[];
   createdAt: string;
   updatedAt: string;
 }

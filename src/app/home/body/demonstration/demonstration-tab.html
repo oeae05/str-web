@@ -1,66 +1,119 @@
 <div class="box-container">
   <div class="column">
     <div class="tool-group-top">
-      <div class="tool-item">
+      <div class="tool-item" tabindex="0" (click)="goBack()" (keyup.enter)="goBack()">
         <lucide-icon
           [name]="ChevronLeftIcon"
-          (click)="goBack()"
-          (keyup.enter)="goBack()"
-          class="ChevronLeftIcon"
+          class="ChevronLeftIcon tool-item-onhover"
           title="Retour"
         ></lucide-icon>
         <span class="tool-label">Retour</span>
       </div>
-      <div class="tool-item">
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="displayFilterModal()"
+        (keyup.enter)="displayFilterModal()"
+      >
         <lucide-icon
           [name]="mousePointer"
-          (click)="displayFilterModal()"
-          (keyup.enter)="displayFilterModal()"
-          class="mousePointer"
+          class="mousePointer tool-item-onhover"
           title="Filtrer"
         ></lucide-icon>
         <span class="tool-label">Filtrer</span>
       </div>
       <app-geometry-action-menu geometryType="zone" (actionSelected)="onZoneAction($event)">
         <div class="tool-item">
-          <lucide-icon [name]="shapeIcon" class="shapeIcon" title="Zones"></lucide-icon>
+          <lucide-icon
+            [name]="shapeIcon"
+            class="shapeIcon tool-item-onhover"
+            title="Zones"
+          ></lucide-icon>
           <span class="tool-label">Zones</span>
         </div>
       </app-geometry-action-menu>
       <app-geometry-action-menu geometryType="route" (actionSelected)="onRouteAction($event)">
         <div class="tool-item">
-          <lucide-icon [name]="routeIcon" class="routeIcon" title="Itinéraires"></lucide-icon>
-          <span class="tool-label">Itinéraires</span>
+          <lucide-icon
+            [name]="routeIcon"
+            class="routeIcon tool-item-onhover"
+            title="Parcours"
+          ></lucide-icon>
+          <span class="tool-label">Parcours</span>
         </div>
       </app-geometry-action-menu>
-      <div class="tool-item">
+      <div class="tool-item" tabindex="0" (click)="addEquipment()" (keyup.enter)="addEquipment()">
         <lucide-icon
           [name]="ConstructionIcon"
-          (click)="addEquipment()"
-          (keyup.enter)="addEquipment()"
-          class="ConstructionIcon"
+          class="ConstructionIcon tool-item-onhover"
           title="Ajouter un équipement"
         ></lucide-icon>
         <span class="tool-label">Ajouter un équipement</span>
       </div>
-      <div class="tool-item">
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="openTimelineModal()"
+        (keyup.enter)="openTimelineModal()"
+      >
         <lucide-icon
           [name]="ChartIcon"
-          (click)="openTimelineModal()"
-          (keyup.enter)="openTimelineModal()"
-          class="ChartIcon"
+          class="ChartIcon tool-item-onhover"
           title="Ouvrir la timeline"
         ></lucide-icon>
         <span class="tool-label">Ouvrir la timeline</span>
       </div>
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="startPlacingWarningPoint()"
+        (keyup.enter)="startPlacingWarningPoint()"
+      >
+        <lucide-icon
+          [name]="AlertTriangleIcon"
+          class="WarningIcon tool-item-onhover"
+          title="Ajouter un point d'attention"
+        >
+        </lucide-icon>
+        <span class="tool-label">Ajouter un point d'attention</span>
+      </div>
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="openTeamsModal()"
+        (keyup.enter)="openTeamsModal()"
+      >
+        <lucide-icon
+          [img]="UsersIcon"
+          class="UsersIcon tool-item-onhover"
+          title="Gérer les équipes"
+        >
+        </lucide-icon>
+        <span class="tool-label">Équipes</span>
+      </div>
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="openDetailsModal()"
+        (keyup.enter)="openDetailsModal()"
+      >
+        <lucide-icon
+          [img]="InfoIcon"
+          class="InfoIcon tool-item-onhover"
+          title="Afficher les détails de l'évènement"
+        >
+        </lucide-icon>
+        <span class="tool-label">Détails de l'évènement</span>
+      </div>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
-      <div class="tool-item">
+      <div class="tool-item" tabindex="0" (click)="openModal()" (keyup.enter)="openModal()">
         <lucide-icon
           [img]="QrCodeIcon"
           (click)="openModal()"
-          class="QrCodeIcon"
+          (keyup.enter)="openModal()"
+          class="QrCodeIcon tool-item-onhover"
           title="Synchroniser avec QR Code"
         ></lucide-icon>
         <span class="tool-label">Synchroniser avec QR Code</span>
@@ -72,8 +125,8 @@
     [ListOfEquipments]="safetyEquipments()"
     (showModal)="displayModal($event)"
     (searchQueryChanged)="onSearch($event)"
-  >
     (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
+  >
   </app-demonstration-drawer>
   <app-place-equipment-modal
     *ngIf="displayAddEquipmentModal"
@@ -182,4 +235,34 @@
       </div>
     </div>
   </div>
+}
+
+@if (showAddWarningPointModal) {
+  <app-add-warning-point-modal
+    [coordinates]="pendingWarningPointCoords"
+    (saved)="saveWarningPoint($event)"
+    (cancelled)="cancelWarningPointModal()"
+  ></app-add-warning-point-modal>
+}
+
+@if (showTeamsModal) {
+  <app-teams-modal
+    [demonstration]="demonstration"
+    (closed)="closeTeamsModal()"
+    (teamCreated)="onTeamCreated()"
+    (teamDeleted)="onTeamDeleted()"
+    (editTeam)="openEditTeamModal($event)"
+  ></app-teams-modal>
+}
+
+@if (showEditTeamModal && editingTeam) {
+  <app-edit-team-modal [team]="editingTeam" (closed)="closeEditTeamModal()"></app-edit-team-modal>
+}
+
+@if (showDetailsModal && demonstration) {
+  <app-event-details-modal
+    [demonstration]="demonstration"
+    (closed)="showDetailsModal = false"
+    (updated)="loadDemonstration()"
+  ></app-event-details-modal>
 }

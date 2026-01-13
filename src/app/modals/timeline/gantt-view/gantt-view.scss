@@ -14,6 +14,18 @@
 .gantt-content {
   width: 100%;
   min-width: 100%;
+  position: relative;
+}
+
+.time-indicator {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(239, 68, 68, 0.7);
+  pointer-events: none;
+  z-index: 50;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
 }
 
 // Header

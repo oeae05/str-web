@@ -13,25 +13,24 @@
   </select>
 
   <h3>Date de pose :</h3>
-  <input type="datetime-local" class="date-input" [(ngModel)]="selectedDropOffDate" />
+  <input
+    type="datetime-local"
+    class="date-input"
+    [(ngModel)]="selectedDropOffDate"
+    [min]="event?.startDate"
+    [max]="event?.endDate"
+  />
 
   <h3>Date de retrait :</h3>
-  <input type="datetime-local" class="date-input" [(ngModel)]="selectedRemoveDate" />
+  <input
+    type="datetime-local"
+    class="date-input"
+    [(ngModel)]="selectedRemoveDate"
+    [min]="selectedDropOffDate || event?.startDate"
+    [max]="event?.endDate"
+  />
 
-  <h3>Emplacement :</h3>
-  <div class="placement-coordinates">
-    @if (latitude && longitude) {
-      <span class="valid-state">Coordonnés enregistrées ✅</span>
-      <div>
-        <input type="number" class="latitude" [(ngModel)]="latitude" disabled />
-        <input type="number" class="longitude" [(ngModel)]="longitude" disabled />
-      </div>
-    } @else {
-      <span class="error-state">Aucun coordonnée enregistrée ❌</span>
-    }
-  </div>
-
-  <h3>Type :</h3>
+  <h3>Type d'équipement :</h3>
   <div class="filter-option equipments">
     <div
       class="dropdown"
@@ -44,7 +43,7 @@
       (keydown.space)="$event.preventDefault(); toggleDropdown()"
     >
       <span class="dropdown-label">
-        {{ selectedCount > 0 ? selectedCount + ' sélectionnés' : 'Choisir des équipements' }}
+        {{ selectedEquipment ? selectedEquipment.name : 'Choisir un équipement' }}
       </span>
       @if (dropdownOpen) {
         <span class="arrow">▼</span>
@@ -55,7 +54,13 @@
     @if (dropdownOpen) {
       <div class="dropdown-panel">
         @for (equipment of ListOfEquipments; track equipment) {
-          <div class="dropdown-item">
+          <div
+            class="dropdown-item"
+            [class.selected]="selectedEquipment?.id === equipment.id"
+            (click)="selectEquipment(equipment)"
+            (keydown.enter)="selectEquipment(equipment)"
+            tabindex="0"
+          >
             <div class="equipment-row">
               <img
                 class="equipment-icon"
@@ -63,20 +68,41 @@
                 alt="{{ equipment.name }}"
               />
               <span class="equipment-name">{{ equipment.name }}</span>
-              <input
-                type="number"
-                class="equipment-qty"
-                name="qty-{{ equipment.id }}"
-                min="0"
-                [value]="selectedEquipments[equipment.id]"
-                (input)="setQuantity(equipment.id, $any($event.target).value)"
-              />
             </div>
           </div>
         }
       </div>
     }
   </div>
+
+  @if (selectedEquipment) {
+    <div class="placement-info">
+      <h3>Placement :</h3>
+      @if (selectedEquipment.type === 'vehicle') {
+        <p class="info-message">
+          Pour un véhicule, placez 2 points :<br />
+          1. Arrière gauche du véhicule<br />
+          2. Avant gauche du véhicule
+        </p>
+      }
+      @if (isRecordingPoint) {
+        <p class="recording-active">Mode placement actif - Cliquez sur la carte</p>
+      } @else {
+        <p>Cliquez sur "Commencer" puis cliquez sur la carte</p>
+      }
+      @if (equipmentCoordinate.length > 0) {
+        <p class="points-count">{{ equipmentCoordinate.length }} point(s) sélectionné(s)</p>
+      }
+      <div class="placement-buttons">
+        @if (!isRecordingPoint) {
+          <button class="btn-secondary" (click)="placerPoint()">Commencer</button>
+        }
+        @if (equipmentCoordinate.length > 0) {
+          <button class="btn-secondary" (click)="annulerPoint()">Réinitialiser</button>
+        }
+      </div>
+    </div>
+  }
 
   <button class="btn" (click)="saveSelection()">
     <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>

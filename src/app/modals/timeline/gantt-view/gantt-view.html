@@ -1,6 +1,10 @@
 <div class="gantt-container">
   @if (ganttItems().length > 0) {
     <div class="gantt-content">
+      @if (selectedTimePosition() !== null) {
+        <div class="time-indicator" [style.left.%]="selectedTimePosition()"></div>
+      }
+
       <div class="timeline-header">
         <div class="header-row">
           <div class="timeline-scale">

@@ -3,6 +3,7 @@ import { IDemonstration, IEquipment, IEquipmentPlacement, ITeam } from '@interfa
 import { DatePipe } from '@angular/common';
 import { ApiService } from '@services/API/api';
 import { GanttService } from '@services/timeline/gantt-service';
+import { DemonstrationService } from '@services/Demonstration/demonstration';
 
 interface TimeMarker {
   date: Date;
@@ -26,6 +27,7 @@ interface GanttItem {
 export class GanttView implements OnInit {
   private ganttService = inject(GanttService);
   private apiService = inject(ApiService);
+  private demonstrationService = inject(DemonstrationService);
   private eventSignal = signal<IDemonstration | null>(null);
   private equipmentsList: IEquipment[] = [];
 
@@ -134,6 +136,18 @@ export class GanttView implements OnInit {
         lineWidth: removalPosition - dropOffPosition,
       };
     });
+  });
+
+  selectedTimePosition = computed(() => {
+    const selectedTime = this.demonstrationService.selectedTime();
+    const isEnabled = this.demonstrationService.selectedTimeEnabled();
+    if (!isEnabled || !selectedTime) return null;
+
+    const { start, duration } = this.timeRange();
+    if (duration === 0) return null;
+
+    const timeMs = selectedTime.getTime() - start.getTime();
+    return (timeMs / duration) * 100;
   });
 
   private formatMarkerLabel(date: Date, intervalHours: number): string {

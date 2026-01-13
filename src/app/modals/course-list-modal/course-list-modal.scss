@@ -117,9 +117,12 @@
         flex-shrink: 0;
 
         lucide-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
           width: 16px;
           height: 16px;
-          color: #ef4444;
+          color: #ffa5a5;
         }
 
         &:hover {

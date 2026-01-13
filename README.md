@@ -155,7 +155,7 @@ L'outil de géométrie permet de dessiner des parcours et définir des zones sur
 Modal d'ajout de géométrie
 
 **Fonctionnalités :**
-- Dessin de lignes (parcours, itinéraires)
+- Dessin de lignes (Parcours)
 - Création de polygones (zones de sécurité, périmètres)
 - Modification des tracés existants
 - Suppression de géométries

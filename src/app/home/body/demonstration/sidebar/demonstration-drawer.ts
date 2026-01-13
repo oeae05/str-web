@@ -23,6 +23,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 export class DemonstrationDrawer {
   readonly SearchIcon = Search;
   readonly RefreshIcon = RefreshCw;
+  readonly CirclePlus = CirclePlus;
 
   showEquipmentModal = false;
   dropdownOpen = false;
@@ -33,9 +34,7 @@ export class DemonstrationDrawer {
   @Input() ListOfEquipments: IEquipment[] = [];
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
-  @Output() equipmentFilterChanged = new EventEmitter<number[]>();
-
-  readonly CirclePlus = CirclePlus;
+  @Output() equipmentFilterChanged = new EventEmitter<number[] | null>();
 
   placeNewEquipment() {
     this.showEquipmentModal = true;
@@ -72,10 +71,10 @@ export class DemonstrationDrawer {
   }
 
   private emitFilterChange() {
-    if (this.filterEnabled && this.selectedEquipments.length > 0) {
-      this.equipmentFilterChanged.emit(this.selectedEquipments);
+    if (!this.filterEnabled) {
+      this.equipmentFilterChanged.emit(null);
     } else {
-      this.equipmentFilterChanged.emit([]);
+      this.equipmentFilterChanged.emit(this.selectedEquipments);
     }
   }
 

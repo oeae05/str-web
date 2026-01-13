@@ -2,12 +2,13 @@ import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { LucideAngularModule, XIcon } from 'lucide-angular';
 import { IDemonstration } from '@interfaces/response-types';
 import { GanttView } from '@app/modals/timeline/gantt-view/gantt-view';
+import { TimelineSlider } from '@app/modals/timeline/timeline-slider/timeline-slider';
 import { ApiService } from '@services/API/api';
 import { DownloadService } from '@services/download/download.service';
 
 @Component({
   selector: 'app-timeline',
-  imports: [LucideAngularModule, GanttView],
+  imports: [LucideAngularModule, GanttView, TimelineSlider],
   templateUrl: './timeline.html',
   styleUrl: './timeline.scss',
   standalone: true,
