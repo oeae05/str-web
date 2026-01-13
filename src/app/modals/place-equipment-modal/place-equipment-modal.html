@@ -102,6 +102,32 @@
         }
       </div>
     </div>
+
+    @if (equipmentCoordinate.length >= 2 && selectedEquipment.type !== 'vehicle') {
+      <div class="quantity-section">
+        <h3>Quantité :</h3>
+        <div class="quantity-row">
+          <input
+            type="number"
+            class="quantity-input"
+            [value]="finalQuantity"
+            (input)="onQuantityChange($any($event.target).valueAsNumber)"
+            min="1"
+          />
+          @if (manualQuantity !== null) {
+            <button class="btn-reset" (click)="resetQuantity()" title="Recalculer automatiquement">
+              ↺
+            </button>
+          }
+        </div>
+        <p class="quantity-info">
+          Calculé automatiquement : {{ autoCalculatedQuantity }}
+          @if (manualQuantity !== null) {
+            <span class="manual-indicator">(modifié manuellement)</span>
+          }
+        </p>
+      </div>
+    }
   }
 
   <button class="btn" (click)="saveSelection()">

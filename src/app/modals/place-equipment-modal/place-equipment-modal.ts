@@ -59,6 +59,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   longitude = 0;
   equipmentCoordinate: ICoordinates[] = [];
   isRecordingPoint = false;
+  manualQuantity: number | null = null;
   private map: L.Map | null = null;
   private tempMarkers: L.Layer[] = [];
   private tempPolyline: L.Polyline | null = null;
@@ -408,8 +409,8 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       return;
     }
 
-    // Calcule la quantité basée sur les coordonnées
-    const calculatedQuantity = this.calculateQuantity();
+    // Utilise la quantité finale (manuelle ou calculée)
+    const quantity = this.finalQuantity;
 
     if (this.selectedPOIId !== '-1') {
       const poi = (this.EventPois || []).find((p) => String(p.id) === String(this.selectedPOIId));
@@ -423,7 +424,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
           equipmentId: this.selectedEquipment.id,
           eventId: poi.eventId,
           interestPointId: poi.id,
-          quantity: calculatedQuantity,
+          quantity: quantity,
           coordinates: this.equipmentCoordinate,
           dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
           removalDate: new Date(this.selectedRemoveDate).toISOString(),
@@ -457,7 +458,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
         {
           equipmentId: this.selectedEquipment.id,
           eventId: this.event?.id,
-          quantity: calculatedQuantity,
+          quantity: quantity,
           coordinates: this.equipmentCoordinate,
           dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
           removalDate: new Date(this.selectedRemoveDate).toISOString(),
@@ -489,7 +490,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     }
   }
 
-  private calculateQuantity(): number {
+  get autoCalculatedQuantity(): number {
     // Pour les véhicules, la quantité est toujours 1
     if (this.selectedEquipment?.type === 'vehicle') {
       return 1;
@@ -511,6 +512,18 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
     // Calcule la quantité en fonction de la longueur de l'équipement
     return Math.ceil(totalDistance / this.selectedEquipment.length);
+  }
+
+  get finalQuantity(): number {
+    return this.manualQuantity ?? this.autoCalculatedQuantity;
+  }
+
+  onQuantityChange(value: number) {
+    this.manualQuantity = value > 0 ? value : null;
+  }
+
+  resetQuantity() {
+    this.manualQuantity = null;
   }
 
   private calculateDistance(coord1: ICoordinates, coord2: ICoordinates): number {
