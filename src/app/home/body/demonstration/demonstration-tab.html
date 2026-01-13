@@ -259,6 +259,10 @@
   <app-edit-team-modal [team]="editingTeam" (closed)="closeEditTeamModal()"></app-edit-team-modal>
 }
 
-@if (showDetailsModal) {
-  <app-event-details-modal></app-event-details-modal>
+@if (showDetailsModal && demonstration) {
+  <app-event-details-modal
+    [demonstration]="demonstration"
+    (closed)="showDetailsModal = false"
+    (updated)="loadDemonstration()"
+  ></app-event-details-modal>
 }

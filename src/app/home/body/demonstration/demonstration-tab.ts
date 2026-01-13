@@ -33,7 +33,7 @@ import {
   Route,
   AlertTriangle,
   Users,
-  Info
+  Info,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';

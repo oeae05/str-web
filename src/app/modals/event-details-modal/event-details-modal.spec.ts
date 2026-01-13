@@ -8,9 +8,8 @@ describe('EventDetailsModal', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EventDetailsModal]
-    })
-    .compileComponents();
+      imports: [EventDetailsModal],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(EventDetailsModal);
     component = fixture.componentInstance;
