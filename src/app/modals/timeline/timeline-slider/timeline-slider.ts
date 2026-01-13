@@ -26,10 +26,7 @@ export class TimelineSlider {
 
   // Compute time range from both equipment placements and courses
   timeRange = computed(() => {
-    if (
-      !this.demonstration?.equipmentPlacements?.length &&
-      !this.demonstration?.courses?.length
-    ) {
+    if (!this.demonstration?.equipmentPlacements?.length && !this.demonstration?.courses?.length) {
       return { start: new Date(), end: new Date(), duration: 0 };
     }
 

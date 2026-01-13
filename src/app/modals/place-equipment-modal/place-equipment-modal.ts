@@ -261,7 +261,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
     this.tempMarkers.push(rectangle);
 
-
     [p1, p2, p3, p4].forEach((point, index) => {
       const marker = L.circleMarker(point, {
         radius: 4,
