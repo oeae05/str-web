@@ -1352,7 +1352,7 @@ export class MapService {
     const remainingRoute = course.route.slice(splitIndex);
     if (remainingRoute.length >= 2) {
       const remainingLatLngs = remainingRoute.map((c) => L.latLng(c.latitude, c.longitude));
-      const remainingPolyline = L.polyline(remainingLatLngs, {
+      L.polyline(remainingLatLngs, {
         color: course.color || 'blue',
         weight: 4,
         opacity: 0.3,
