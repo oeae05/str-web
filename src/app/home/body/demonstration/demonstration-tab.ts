@@ -33,7 +33,7 @@ import {
   Route,
   AlertTriangle,
   Users,
-  ListCollapse
+  Info
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';
@@ -98,7 +98,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly routeIcon = Route;
   protected readonly AlertTriangleIcon = AlertTriangle;
   protected readonly UsersIcon = Users;
-  protected readonly ListCollapseIcon = ListCollapse;
+  protected readonly InfoIcon = Info;
 
   warningPointsService = inject(WarningPointsService);
 

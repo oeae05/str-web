@@ -1,11 +1,5 @@
 @use '../../../globalVariables.scss' as *;
 
-.XIcon {
-  width: 1.2em;
-  height: 1.2em;
-  display: inline-block;
-}
-
 .MapIcon {
   width: 1.2em;
   height: 1.2em;
@@ -13,90 +7,16 @@
   margin-right: $small-spacing;
 }
 
-.ChevronLeftIcon {
-  width: 2em;
-  height: 2em;
-  display: inline-block;
-  margin-right: $small-spacing;
-  color: $text-color-light;
-  margin-bottom: $small-spacing;
-
-  :hover {
-    color: $accent-color;
-    cursor: pointer;
-  }
-}
-
-.QrCodeIcon {
-  width: 2em;
-  height: 2em;
-  display: inline-block;
-  margin-right: $small-spacing;
-  color: $text-color-light;
-  margin-bottom: $small-spacing;
-
-  :hover {
-    color: $accent-color;
-    cursor: pointer;
-  }
-}
-
-.ConstructionIcon {
-  width: 2em;
-  height: 2em;
-  margin-bottom: $small-spacing;
-  display: inline-block;
-  color: $text-color-light;
-
-  :hover {
-    color: $accent-color;
-    cursor: pointer;
-  }
-}
-
-.mousePointer {
-  width: 2em;
-  height: 2em;
-  margin-bottom: $small-spacing;
-  color: $text-color-light;
-  display: inline-block;
-
-  :hover {
-    color: $accent-color;
-    cursor: pointer;
-  }
-}
-
 .ChartIcon,
 .WarningIcon,
 .UsersIcon,
-.ListCollapseIcon {
-  width: 2em;
-  height: 2em;
-  margin-bottom: $small-spacing;
-  display: inline-block;
-  color: $text-color-light;
-
-  :hover {
-    color: $accent-color;
-    cursor: pointer;
-  }
-}
-
-.ExportPDFIcon {
-  width: 2em;
-  height: 2em;
-  margin-bottom: $small-spacing;
-  display: inline-block;
-  color: $text-color-light;
-
-  :hover {
-    color: $accent-color;
-    cursor: pointer;
-  }
-}
-
-.ExportCSVIcon {
+.InfoIcon,
+.ExportPDFIcon,
+.ExportCSVIcon,
+.ConstructionIcon,
+.ChevronLeftIcon,
+.QrCodeIcon,
+.mousePointer {
   width: 2em;
   height: 2em;
   margin-bottom: $small-spacing;
@@ -137,25 +57,11 @@
   color: #00ff99;
 }
 
-.RefreshIcon {
-  width: 1.2em;
-  height: 1.2em;
-  display: inline-block;
-}
-
-.PlusCircleIcon {
-  width: 1.2em;
-  height: 1.2em;
-  display: inline-block;
-}
-
-.FileTextIcon {
-  width: 1.2em;
-  height: 1.2em;
-  display: inline-block;
-}
-
-.Table2Icon {
+.RefreshIcon,
+.Table2Icon,
+.PlusCircleIcon,
+.FileTextIcon,
+.XIcon {
   width: 1.2em;
   height: 1.2em;
   display: inline-block;
