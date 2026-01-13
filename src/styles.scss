@@ -68,8 +68,9 @@ body {
   font-weight: $font-weight-bold;
   cursor: pointer;
   border-radius: $border-radius-small;
-  transition: background-color 0.3s,
-  color 0.3s;
+  transition:
+    background-color 0.3s,
+    color 0.3s;
   gap: 10px;
 
   &:hover {
@@ -81,7 +82,8 @@ body {
   display: flex;
   justify-content: flex-end;
 
-  .btn-add, .btn-save {
+  .btn-add,
+  .btn-save {
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -120,7 +122,6 @@ body {
     }
   }
 }
-
 
 html,
 body {

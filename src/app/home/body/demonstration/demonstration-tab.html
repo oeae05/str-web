@@ -161,11 +161,7 @@
 </div>
 
 @if (isModalOpen) {
-  <app-sync-modal
-  (closeQRModal)="closeModal()"
-  [event]="demonstration"
-  >
-  </app-sync-modal>
+  <app-sync-modal (closeQRModal)="closeModal()" [event]="demonstration"> </app-sync-modal>
 }
 
 @if (isCreateCourseModalOpen && demonstration) {

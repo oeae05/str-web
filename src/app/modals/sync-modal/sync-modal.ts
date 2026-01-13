@@ -52,12 +52,14 @@ export class SyncModal implements OnInit {
   }
 
   getSyncQRCodeURL() {
-    this.api.get<IQrCode>(`event/${this.event?.id}/qrcode`).subscribe((res: ApiResponse<IQrCode>) => {
-      if (res.success && res.data) {
-        this.qrCodeUrl = res.data.qr;
-      }
-      this.loading = false;
-    });
+    this.api
+      .get<IQrCode>(`event/${this.event?.id}/qrcode`)
+      .subscribe((res: ApiResponse<IQrCode>) => {
+        if (res.success && res.data) {
+          this.qrCodeUrl = res.data.qr;
+        }
+        this.loading = false;
+      });
   }
 
   getPlanningQRCodeURL(teamId: number | null) {
@@ -66,11 +68,13 @@ export class SyncModal implements OnInit {
     this.qrCodeUrl = '';
     this.loading = true;
 
-    this.api.get<IQrCode>(`event/${this.event?.id}/qrcode?teamId=${teamId}`).subscribe((res: ApiResponse<IQrCode>) => {
-      if (res.success && res.data) {
-        this.qrCodeUrl = res.data.qr;
-      }
-      this.loading = false;
-    });
+    this.api
+      .get<IQrCode>(`event/${this.event?.id}/qrcode?teamId=${teamId}`)
+      .subscribe((res: ApiResponse<IQrCode>) => {
+        if (res.success && res.data) {
+          this.qrCodeUrl = res.data.qr;
+        }
+        this.loading = false;
+      });
   }
 }

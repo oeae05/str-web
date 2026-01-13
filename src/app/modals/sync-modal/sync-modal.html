@@ -1,5 +1,10 @@
 <div class="modal-overlay" (click)="closeModal()" tabindex="0" (keydown.escape)="closeModal()">
-  <div class="modal-content" (click)="$event.stopPropagation()" (keydown.escape)="closeModal()" tabindex="0">
+  <div
+    class="modal-content"
+    (click)="$event.stopPropagation()"
+    (keydown.escape)="closeModal()"
+    tabindex="0"
+  >
     <div class="QR-selector">
       <button
         class="btn-selector"
@@ -27,7 +32,11 @@
         }
       } @else if (selectedOption === 'planning') {
         <div class="team-selector">
-          <select id="team-select" [(ngModel)]="selectedTeamId" (ngModelChange)="getPlanningQRCodeURL($event)">
+          <select
+            id="team-select"
+            [(ngModel)]="selectedTeamId"
+            (ngModelChange)="getPlanningQRCodeURL($event)"
+          >
             <option [ngValue]="null" disabled>Sélectionner une équipe</option>
             @for (team of event?.teams; track team.id) {
               <option [ngValue]="team.id">{{ team.name }}</option>
