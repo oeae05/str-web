@@ -62,7 +62,7 @@ export class EditTeamModal implements OnInit {
 
     this.api.patch(`teams/${this.team.id}`, payload).subscribe({
       next: () => {
-        toast.success('Equipe modifiée avec succès');
+        toast.success('Équipe modifiée avec succès');
         this.closed.emit(true);
       },
       error: () => {

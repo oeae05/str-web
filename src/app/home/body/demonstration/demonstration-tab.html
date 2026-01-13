@@ -77,6 +77,20 @@
         </lucide-icon>
         <span class="tool-label">Ajouter un point d'attention</span>
       </div>
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="openTeamsModal()"
+        (keyup.enter)="openTeamsModal()"
+      >
+        <lucide-icon
+          [img]="UsersIcon"
+          class="UsersIcon tool-item-onhover"
+          title="Gérer les équipes"
+        >
+        </lucide-icon>
+        <span class="tool-label">Équipes</span>
+      </div>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
@@ -99,7 +113,6 @@
     (searchQueryChanged)="onSearch($event)"
     (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
   >
-
   </app-demonstration-drawer>
   <app-place-equipment-modal
     *ngIf="displayAddEquipmentModal"
@@ -216,4 +229,18 @@
     (saved)="saveWarningPoint($event)"
     (cancelled)="cancelWarningPointModal()"
   ></app-add-warning-point-modal>
+}
+
+@if (showTeamsModal) {
+  <app-teams-modal
+    [demonstration]="demonstration"
+    (closed)="closeTeamsModal()"
+    (teamCreated)="onTeamCreated()"
+    (teamDeleted)="onTeamDeleted()"
+    (editTeam)="openEditTeamModal($event)"
+  ></app-teams-modal>
+}
+
+@if (showEditTeamModal && editingTeam) {
+  <app-edit-team-modal [team]="editingTeam" (closed)="closeEditTeamModal()"></app-edit-team-modal>
 }
