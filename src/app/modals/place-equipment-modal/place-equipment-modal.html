@@ -1,7 +1,9 @@
 <div class="equipment-content scale-in-left" cdkDrag>
   <div class="modal-header" cdkDragHandle>
     <h2>Ajouter des équipements de sécurité</h2>
-    <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+    <button class="btn-close" (click)="closeModal()">
+      <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+    </button>
   </div>
 
   <h3>Point d'intérêt associé :</h3>

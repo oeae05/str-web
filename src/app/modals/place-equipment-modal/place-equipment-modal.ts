@@ -1,5 +1,5 @@
 import { Component, inject, Input, Output, OnInit, OnDestroy, EventEmitter } from '@angular/core';
-import { Check, LucideAngularModule } from 'lucide-angular';
+import { Check, LucideAngularModule, X } from 'lucide-angular';
 import {
   IEquipment,
   IEquipmentPlacement,
@@ -534,4 +534,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
   }
+
+  protected readonly XIcon = X;
 }
