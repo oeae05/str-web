@@ -62,6 +62,29 @@ export class ApiService {
       );
   }
 
+  postFile(url: string, formData: FormData) {
+    return this.http
+      .post(this.BASE_URL + url, formData, {
+        responseType: 'blob',
+        observe: 'response',
+      })
+      .pipe(
+        map((res) => ({
+          success: true,
+          status: res.status,
+          data: res,
+        })),
+        catchError((err) =>
+          of({
+            success: false,
+            status: err.status ?? 500,
+            data: null,
+            error: err,
+          }),
+        ),
+      );
+  }
+
   get<T>(url: string, options?: ApiRequestOptions) {
     return this.http.get<ApiResponse<T>>(this.BASE_URL + url, this.buildOptions(options)).pipe(
       catchError((err: HttpErrorResponse) =>
