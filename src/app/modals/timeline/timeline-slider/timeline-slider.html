@@ -1,0 +1,36 @@
+<div class="timeline-slider-container">
+  <div class="slider-controls">
+    <button class="toggle-button" [class.active]="isEnabled()" (click)="toggleEnabled()">
+      @if (isEnabled()) {
+        <span>Filtrage actif</span>
+      } @else {
+        <span>Activer le filtrage temporel</span>
+      }
+    </button>
+
+    @if (isEnabled()) {
+      <span class="current-time">{{ currentTime() | date: 'dd/MM/yyyy HH:mm' }}</span>
+    }
+  </div>
+
+  <div class="slider-wrapper" [class.disabled]="!isEnabled()">
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="0.1"
+      [value]="sliderValue()"
+      (input)="onSliderChange($event)"
+      [disabled]="!isEnabled()"
+      class="time-slider"
+    />
+
+    <div class="time-markers">
+      @for (marker of timeMarkers(); track marker.position) {
+        <div class="marker" [style.left.%]="marker.position">
+          <span class="marker-tick"></span>
+        </div>
+      }
+    </div>
+  </div>
+</div>

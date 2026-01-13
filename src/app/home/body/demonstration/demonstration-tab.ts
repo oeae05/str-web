@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, effect } from '@angular/core';
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
@@ -13,6 +13,7 @@ import {
   ICourse,
   IWarningPoints,
   IZone,
+  ITeam,
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -31,6 +32,8 @@ import {
   SquareDashedMousePointer,
   Route,
   AlertTriangle,
+  Users,
+  Info,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';
@@ -45,6 +48,9 @@ import { CourseService } from '@services/Course/course.service';
 import { WarningPointsService } from '@services/WarningPoints/warning-points.service';
 import { GeometryAction, GeometryType } from '@interfaces/actionType';
 import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-warning-point-modal';
+import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
+import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
+import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -60,6 +66,9 @@ import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-wa
     GeometryActionMenu,
     GeometryActionButtons,
     AddWarningPointModal,
+    EditTeamModal,
+    TeamsModal,
+    EventDetailsModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -88,6 +97,8 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly shapeIcon = SquareDashedMousePointer;
   protected readonly routeIcon = Route;
   protected readonly AlertTriangleIcon = AlertTriangle;
+  protected readonly UsersIcon = Users;
+  protected readonly InfoIcon = Info;
 
   warningPointsService = inject(WarningPointsService);
 
@@ -105,6 +116,14 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   courseListMode: 'select' | 'delete' | 'edit' = 'select';
   isEditingCourse = false;
   editingCourse: ICourse | null = null;
+
+  // Details State
+  showDetailsModal = false;
+
+  // Team state
+  showTeamsModal = false;
+  showEditTeamModal = false;
+  editingTeam: ITeam | null = null;
 
   // Zone editing state
   isEditingZone = false;
@@ -126,6 +145,22 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
     { initialValue: [] },
   );
+
+  constructor() {
+    // React to selected time changes
+    effect(() => {
+      const selectedTime = this.demonstrationService.selectedTime();
+      const isEnabled = this.demonstrationService.selectedTimeEnabled();
+
+      if (isEnabled && selectedTime && this.demonstration) {
+        this.filterMapByTime(selectedTime);
+      } else if (this.demonstration) {
+        // Reset to show all
+        this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+        this.addCoursesToMap(this.demonstration.courses);
+      }
+    });
+  }
 
   async ngOnInit() {
     this.routeId = this.route.snapshot.paramMap.get('id');
@@ -178,11 +213,13 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.searchQuery = query;
   }
 
-  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+  onEquipmentFilterChanged(selectedEquipmentIds: number[] | null) {
     if (!this.demonstration) return;
 
-    if (selectedEquipmentIds.length === 0) {
+    if (selectedEquipmentIds === null) {
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+    } else if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap([]);
     } else {
       const filteredEquipments = this.demonstration.equipmentPlacements.filter((placement) =>
         selectedEquipmentIds.includes(placement.equipmentId),
@@ -248,6 +285,24 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     } catch (err) {
       console.warn('Could not add courses to map', err);
     }
+  }
+
+  private filterMapByTime(time: Date) {
+    if (!this.demonstration) return;
+
+    // Filter equipment
+    const filteredEquipment = this.mapService.filterEquipmentByTime(
+      this.demonstration.equipmentPlacements,
+      time,
+    );
+
+    // Render courses with progress
+    this.mapService.drawCoursesWithProgress(this.demonstration.courses, time);
+
+    // Re-render equipment
+    this.addEquipmentsToMap(filteredEquipment);
+
+    // Note: Zones, POIs, Warning Points remain displayed (no filtering)
   }
 
   displayFilterModal() {
@@ -759,5 +814,48 @@ export class DemonstrationTab implements OnInit, OnDestroy {
         this.loadWarningPoints();
       }
     });
+  }
+
+  // Team event handlers
+  openTeamsModal() {
+    // Close other modals
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showTeamsModal = true;
+  }
+
+  closeTeamsModal() {
+    this.showTeamsModal = false;
+  }
+
+  async onTeamCreated() {
+    await this.loadDemonstration();
+  }
+
+  async onTeamDeleted() {
+    await this.loadDemonstration();
+  }
+
+  openEditTeamModal(team: ITeam) {
+    this.editingTeam = team;
+    this.showEditTeamModal = true;
+  }
+
+  async closeEditTeamModal() {
+    this.showEditTeamModal = false;
+    this.editingTeam = null;
+    await this.loadDemonstration();
+  }
+
+  openDetailsModal() {
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showDetailsModal = true;
   }
 }

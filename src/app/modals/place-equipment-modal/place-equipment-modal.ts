@@ -60,7 +60,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   equipmentCoordinate: ICoordinates[] = [];
   isRecordingPoint = false;
   private map: L.Map | null = null;
-  private tempMarkers: L.CircleMarker[] = [];
+  private tempMarkers: L.Layer[] = [];
   private tempPolyline: L.Polyline | null = null;
 
   async ngOnInit() {
@@ -92,7 +92,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
   selectEquipment(equipment: IEquipment) {
     this.selectedEquipment = equipment;
     this.dropdownOpen = false;
-    // Démarre automatiquement le mode placement quand un équipement est sélectionné
     this.placerPoint();
   }
 
@@ -101,11 +100,9 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     this.isRecordingPoint = true;
     this.equipmentCoordinate = [];
     if (this.map) {
-      // Créer et stocker le handler pour pouvoir le supprimer plus tard
       this.mapClickHandler = this.onMapClick.bind(this);
       this.map.on('click', this.mapClickHandler);
 
-      // Changer le curseur pour indiquer le mode placement
       this.map.getContainer().style.cursor = 'crosshair';
 
       console.log('Mode placement activé - Event listener ajouté', {
@@ -140,12 +137,10 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
       return;
     }
 
-    // Empêche la propagation pour éviter les conflits
     if (e.originalEvent) {
       e.originalEvent.stopPropagation();
     }
 
-    // Pour les véhicules, limiter à 2 points
     if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length >= 2) {
       toast.error('Un véhicule nécessite exactement 2 points (arrière gauche et avant gauche)');
       return;
@@ -163,7 +158,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     });
     this.drawTempMarkers();
 
-    // Si c'est un véhicule et qu'on a 2 points, désactiver le mode placement
     if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
       this.isRecordingPoint = false;
       if (this.map) {
@@ -186,7 +180,6 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
 
     this.clearTempMarkers();
 
-    // Si c'est un véhicule avec 2 points, dessiner un rectangle
     if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
       this.drawVehicleRectangle();
       return;
@@ -229,7 +222,7 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     const angle = Math.atan2(dLon, dLat);
 
     // Récupérer les dimensions du véhicule (en mètres)
-    const vehicleLength = this.selectedEquipment.length;
+    // const vehicleLength = this.selectedEquipment.length;
     const vehicleWidth = this.selectedEquipment.width;
 
     // Calculer les 4 coins du rectangle
@@ -266,11 +259,8 @@ export class PlaceEquipmentModal implements OnInit, OnDestroy {
     });
     rectangle.addTo(this.map);
 
-    // Ajouter le rectangle à tempMarkers pour pouvoir le supprimer plus tard
-    // Note: polygon n'est pas un CircleMarker, donc on cast pour la compatibilité
-    this.tempMarkers.push(rectangle as any);
+    this.tempMarkers.push(rectangle);
 
-    // Ajouter des marqueurs aux coins pour visualisation
     [p1, p2, p3, p4].forEach((point, index) => {
       const marker = L.circleMarker(point, {
         radius: 4,
