@@ -151,9 +151,11 @@
               ></lucide-icon>
               {{ demonstration?.status === 'VALIDEE' ? 'Validée' : 'En attente' }}
             </span>
-            <button class="btn-icon edit" (click)="startEditing('status')" title="Modifier">
-              <lucide-icon [img]="EditIcon" size="16"></lucide-icon>
-            </button>
+            @if (demonstration?.status !== 'VALIDEE') {
+              <button class="btn-icon edit" (click)="startEditing('status')" title="Modifier">
+                <lucide-icon [img]="EditIcon" size="16"></lucide-icon>
+              </button>
+            }
           }
         </div>
       </div>
