@@ -1,5 +1,5 @@
 import { Component, inject, Input, Output, EventEmitter } from '@angular/core';
-import { Trash2 } from 'lucide-angular';
+import { Trash2, X } from 'lucide-angular';
 import { LucideAngularModule } from 'lucide-angular';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -60,4 +60,6 @@ export class CourseListModal {
       });
     }
   }
+
+  protected readonly XIcon = X;
 }
