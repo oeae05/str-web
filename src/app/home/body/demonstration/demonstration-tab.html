@@ -231,6 +231,13 @@
   ></app-add-warning-point-modal>
 }
 
+@if (showCreateZoneModal) {
+  <app-create-zone-modal
+    (saved)="saveZoneWithDetails($event)"
+    (cancelled)="cancelCreateZoneModal()"
+  ></app-create-zone-modal>
+}
+
 @if (showTeamsModal) {
   <app-teams-modal
     [demonstration]="demonstration"

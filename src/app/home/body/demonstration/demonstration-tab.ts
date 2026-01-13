@@ -52,6 +52,7 @@ import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
 import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 import { SyncModal } from '@app/modals/sync-modal/sync-modal';
+import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -71,6 +72,7 @@ import { SyncModal } from '@app/modals/sync-modal/sync-modal';
     TeamsModal,
     EventDetailsModal,
     SyncModal,
+    CreateZoneModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -131,6 +133,10 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   isEditingZone = false;
   editingZoneIndex: number | null = null;
   currentZoneAction: 'edit' | 'delete' | null = null;
+
+  // Zone creation state
+  showCreateZoneModal = false;
+  pendingZoneCoordinates: ICoordinates[] = [];
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null;
@@ -603,12 +609,10 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     if (this.currentGeometryType === 'route') {
       this.isCreateCourseModalOpen = true;
       this.resetGeometryState();
-    } else {
-      this.isRecordingGeometry = true;
-      this.geometryCoordinates = [];
-      toast.info(
-        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : 'le parcours'}`,
-      );
+    } else if (this.currentGeometryType === 'zone') {
+      // Open the zone creation modal
+      this.showCreateZoneModal = true;
+      this.resetGeometryState();
     }
   }
 
@@ -622,31 +626,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     const demonstrationTempo = this.demonstration;
     if (demonstrationTempo && this.geometryCoordinates.length > 0) {
       if (this.currentGeometryType === 'zone') {
-        // Create new zone object (without id, eventId, createdAt, updatedAt - backend will handle these)
-        const newZone: Partial<IZone> = {
-          name: `Zone ${demonstrationTempo.zones.length + 1}`,
-          description: '',
-          coordinates: this.geometryCoordinates,
-        };
-
-        // Add zone to zones array and clean for PATCH
-        const zones = [...demonstrationTempo.zones, newZone as IZone];
-        const cleanedZones = this.cleanZonesForPatch(zones);
-
-        // Save to API - PATCH the complete demonstration
-        await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
-          zones: cleanedZones,
-        });
-
-        toast.success('Zone créée avec succès');
-
-        // Reload demonstration
-        await this.loadDemonstration();
-        if (this.demonstration) {
-          this.addZonesToMap(this.demonstration.zones);
-        }
-
-        this.resetGeometryState();
+        // Store coordinates and show modal to get name and description
+        this.pendingZoneCoordinates = [...this.geometryCoordinates];
+        this.showCreateZoneModal = true;
       } else if (this.currentGeometryType === 'route') {
         toast.info(
           'Création de course non implémentée - nécessite un appel API pour créer une nouvelle course',
@@ -657,6 +639,49 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     } else {
       this.resetGeometryState();
     }
+  }
+
+  async saveZoneWithDetails(zoneDetails: {
+    name: string;
+    description: string;
+    coordinates: ICoordinates[];
+  }) {
+    const demonstrationTempo = this.demonstration;
+    if (!demonstrationTempo) {
+      toast.error('Erreur: démonstration non chargée');
+      return;
+    }
+
+    // Create new zone object with user-provided data
+    const newZone: Partial<IZone> = {
+      name: zoneDetails.name,
+      description: zoneDetails.description,
+      coordinates: zoneDetails.coordinates,
+    };
+
+    // Add zone to zones array and clean for PATCH
+    const zones = [...demonstrationTempo.zones, newZone as IZone];
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API - PATCH the complete demonstration
+    await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
+      zones: cleanedZones,
+    });
+
+    toast.success('Zone créée avec succès');
+
+    // Close modal
+    this.showCreateZoneModal = false;
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addZonesToMap(this.demonstration.zones);
+    }
+  }
+
+  cancelCreateZoneModal() {
+    this.showCreateZoneModal = false;
   }
 
   cancelGeometry() {
