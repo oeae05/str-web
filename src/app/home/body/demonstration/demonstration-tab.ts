@@ -33,6 +33,7 @@ import {
   Route,
   AlertTriangle,
   Users,
+  Info,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';
@@ -49,6 +50,7 @@ import { GeometryAction, GeometryType } from '@interfaces/actionType';
 import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-warning-point-modal';
 import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
 import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
+import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -66,6 +68,7 @@ import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
     AddWarningPointModal,
     EditTeamModal,
     TeamsModal,
+    EventDetailsModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -95,6 +98,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly routeIcon = Route;
   protected readonly AlertTriangleIcon = AlertTriangle;
   protected readonly UsersIcon = Users;
+  protected readonly InfoIcon = Info;
 
   warningPointsService = inject(WarningPointsService);
 
@@ -112,6 +116,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   courseListMode: 'select' | 'delete' | 'edit' = 'select';
   isEditingCourse = false;
   editingCourse: ICourse | null = null;
+
+  // Details State
+  showDetailsModal = false;
 
   // Team state
   showTeamsModal = false;
@@ -841,5 +848,14 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.showEditTeamModal = false;
     this.editingTeam = null;
     await this.loadDemonstration();
+  }
+
+  openDetailsModal() {
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showDetailsModal = true;
   }
 }

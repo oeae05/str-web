@@ -91,6 +91,20 @@
         </lucide-icon>
         <span class="tool-label">Équipes</span>
       </div>
+      <div
+        class="tool-item"
+        tabindex="0"
+        (click)="openDetailsModal()"
+        (keyup.enter)="openDetailsModal()"
+      >
+        <lucide-icon
+          [img]="InfoIcon"
+          class="InfoIcon tool-item-onhover"
+          title="Afficher les détails de l'évènement"
+        >
+        </lucide-icon>
+        <span class="tool-label">Détails de l'évènement</span>
+      </div>
     </div>
     <div class="tool-group-bottom">
       <app-export-buttons [demonstrationId]="routeId"></app-export-buttons>
@@ -243,4 +257,12 @@
 
 @if (showEditTeamModal && editingTeam) {
   <app-edit-team-modal [team]="editingTeam" (closed)="closeEditTeamModal()"></app-edit-team-modal>
+}
+
+@if (showDetailsModal && demonstration) {
+  <app-event-details-modal
+    [demonstration]="demonstration"
+    (closed)="showDetailsModal = false"
+    (updated)="loadDemonstration()"
+  ></app-event-details-modal>
 }

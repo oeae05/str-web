@@ -21,7 +21,7 @@
     transform: translate(-50%, -50%);
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
     max-width: 90%;
-    z-index: 1000; /* au dessus du backdrop */
+    z-index: 1000;
     animation: modalFadeIn 0.3s ease-out;
 
     background-color: $secondary-color;
