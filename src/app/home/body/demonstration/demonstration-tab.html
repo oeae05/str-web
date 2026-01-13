@@ -259,3 +259,21 @@
     (updated)="loadDemonstration()"
   ></app-event-details-modal>
 }
+
+@if (showEditZonePropertiesModal && editingZoneForProperties) {
+  <app-edit-zone-modal
+    [zone]="editingZoneForProperties"
+    (saved)="saveZoneProperties($event)"
+    (cancelled)="cancelZonePropertiesEdit()"
+  ></app-edit-zone-modal>
+}
+
+@if (showEditCoursePropertiesModal && editingCourse && demonstration) {
+  <app-edit-course-modal
+    [course]="editingCourse"
+    [eventStartDate]="demonstration.startDate"
+    [eventEndDate]="demonstration.endDate"
+    (saved)="saveCourseProperties($event)"
+    (cancelled)="cancelCoursePropertiesEdit()"
+  ></app-edit-course-modal>
+}

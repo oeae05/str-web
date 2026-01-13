@@ -53,6 +53,8 @@ import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 import { SyncModal } from '@app/modals/sync-modal/sync-modal';
 import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal';
+import { EditZoneModal } from '@app/modals/edit-zone-modal/edit-zone-modal';
+import { EditCourseModal } from '@app/modals/edit-course-modal/edit-course-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -73,6 +75,8 @@ import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal
     EventDetailsModal,
     SyncModal,
     CreateZoneModal,
+    EditZoneModal,
+    EditCourseModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -133,10 +137,15 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   isEditingZone = false;
   editingZoneIndex: number | null = null;
   currentZoneAction: 'edit' | 'delete' | null = null;
+  showEditZonePropertiesModal = false;
+  editingZoneForProperties: IZone | null = null;
 
   // Zone creation state
   showCreateZoneModal = false;
   pendingZoneCoordinates: ICoordinates[] = [];
+
+  // Course editing properties state
+  showEditCoursePropertiesModal = false;
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null;
@@ -454,6 +463,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.isCourseListModalOpen = false;
     this.isEditingCourse = true;
 
+    // Show properties edit modal
+    this.showEditCoursePropertiesModal = true;
+
     // Enter edit mode
     this.mapService.enterEditMode(course);
 
@@ -490,6 +502,44 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.mapService.exitEditMode();
     this.isEditingCourse = false;
     this.editingCourse = null;
+    this.showEditCoursePropertiesModal = false;
+  }
+
+  async saveCourseProperties(properties: {
+    name: string;
+    color: string;
+    startDate: string;
+    endDate: string;
+  }) {
+    if (!this.editingCourse) return;
+
+    this.courseService
+      .patchCourse(this.editingCourse.id, {
+        name: properties.name,
+        color: properties.color,
+        startDate: properties.startDate,
+        endDate: properties.endDate,
+      })
+      .subscribe(async (res) => {
+        if (res.success) {
+          toast.success(`Propriétés de "${this.editingCourse?.name}" mises à jour`);
+
+          // Close modal
+          this.showEditCoursePropertiesModal = false;
+
+          // Reload demonstration
+          await this.loadDemonstration();
+          if (this.demonstration) {
+            this.addCoursesToMap(this.demonstration.courses);
+          }
+        } else {
+          toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'));
+        }
+      });
+  }
+
+  cancelCoursePropertiesEdit() {
+    this.showEditCoursePropertiesModal = false;
   }
 
   // Zone editing handlers
@@ -505,6 +555,12 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.editingZoneIndex = zoneIndex;
     this.isEditingZone = true;
     this.currentZoneAction = null;
+
+    // Set the zone for properties editing
+    if (this.demonstration) {
+      this.editingZoneForProperties = this.demonstration.zones[zoneIndex];
+      this.showEditZonePropertiesModal = true;
+    }
 
     this.mapService.enterZoneEditMode(
       zoneIndex,
@@ -557,11 +613,50 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.isEditingZone = false;
     this.editingZoneIndex = null;
     this.currentZoneAction = null;
+    this.showEditZonePropertiesModal = false;
+    this.editingZoneForProperties = null;
 
     // Redraw zones normally
     if (this.demonstration) {
       this.addZonesToMap(this.demonstration.zones);
     }
+  }
+
+  async saveZoneProperties(properties: { name: string; description: string }) {
+    if (!this.demonstration || this.editingZoneIndex === null) return;
+
+    // Update the zone's properties
+    const zones = [...this.demonstration.zones];
+    zones[this.editingZoneIndex] = {
+      ...zones[this.editingZoneIndex],
+      name: properties.name,
+      description: properties.description,
+    };
+
+    // Clean zones for PATCH
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API
+    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
+      zones: cleanedZones,
+    });
+
+    toast.success('Propriétés de la zone mises à jour');
+
+    // Close modal
+    this.showEditZonePropertiesModal = false;
+    this.editingZoneForProperties = null;
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addZonesToMap(this.demonstration.zones);
+    }
+  }
+
+  cancelZonePropertiesEdit() {
+    this.showEditZonePropertiesModal = false;
+    this.editingZoneForProperties = null;
   }
 
   async deleteZone(zoneIndex: number) {
