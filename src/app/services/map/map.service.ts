@@ -170,7 +170,7 @@ export class MapService {
             // Draw polyline connecting all coordinates
             const latLngs = coords.map((c) => L.latLng(c.latitude, c.longitude));
             L.polyline(latLngs, {
-                color: '#ff0062',
+              color: '#ff0062',
               weight: 2,
               opacity: 0.8,
               dashArray: '10, 5',
@@ -199,10 +199,7 @@ export class MapService {
             popupAnchor: [0, -20],
           });
 
-          const marker = L.marker(
-            [midpoint.latitude, midpoint.longitude],
-            { icon: customIcon },
-          );
+          const marker = L.marker([midpoint.latitude, midpoint.longitude], { icon: customIcon });
 
           const popupHtml = this.buildEquipmentPopupHtml(equipment, calculatedQuantity);
           marker.bindPopup(popupHtml);
@@ -215,7 +212,11 @@ export class MapService {
     this.map.invalidateSize();
   }
 
-  private drawVehicleRectangle(rearLeft: ICoordinates, frontLeft: ICoordinates, equipment: IEquipment) {
+  private drawVehicleRectangle(
+    rearLeft: ICoordinates,
+    frontLeft: ICoordinates,
+    equipment: IEquipment,
+  ) {
     if (!this.equipmentLayer) return;
 
     // Calculer l'angle de rotation basé sur les deux points
@@ -235,7 +236,8 @@ export class MapService {
 
     // Calculer la largeur en degrés
     const metersToLatDegrees = vehicleWidth / 111320;
-    const metersToLonDegrees = vehicleWidth / (111320 * Math.cos(rearLeft.latitude * Math.PI / 180));
+    const metersToLonDegrees =
+      vehicleWidth / (111320 * Math.cos((rearLeft.latitude * Math.PI) / 180));
 
     // Vecteur perpendiculaire pour la largeur (rotation de 90 degrés)
     const perpAngle = angle - Math.PI / 2;
@@ -243,16 +245,10 @@ export class MapService {
     const widthLonOffset = metersToLonDegrees * Math.sin(perpAngle);
 
     // Point 3: Avant droite
-    const p3 = L.latLng(
-      frontLeft.latitude + widthLatOffset,
-      frontLeft.longitude + widthLonOffset
-    );
+    const p3 = L.latLng(frontLeft.latitude + widthLatOffset, frontLeft.longitude + widthLonOffset);
 
     // Point 4: Arrière droite
-    const p4 = L.latLng(
-      rearLeft.latitude + widthLatOffset,
-      rearLeft.longitude + widthLonOffset
-    );
+    const p4 = L.latLng(rearLeft.latitude + widthLatOffset, rearLeft.longitude + widthLonOffset);
 
     // Dessiner le rectangle
     L.polygon([p1, p2, p3, p4], {
@@ -285,8 +281,10 @@ export class MapService {
       if (accumulatedDistance + distances[i] >= halfDistance) {
         // The midpoint is on this segment
         const segmentProgress = (halfDistance - accumulatedDistance) / distances[i];
-        const lat = coords[i].latitude + (coords[i + 1].latitude - coords[i].latitude) * segmentProgress;
-        const lng = coords[i].longitude + (coords[i + 1].longitude - coords[i].longitude) * segmentProgress;
+        const lat =
+          coords[i].latitude + (coords[i + 1].latitude - coords[i].latitude) * segmentProgress;
+        const lng =
+          coords[i].longitude + (coords[i + 1].longitude - coords[i].longitude) * segmentProgress;
         return { latitude: lat, longitude: lng };
       }
       accumulatedDistance += distances[i];
@@ -1223,7 +1221,7 @@ export class MapService {
           equipCount++;
         }
       });
-    } 
+    }
     // Routes
     if (this.routeLayer) {
       let routeCount = 0;
@@ -1233,7 +1231,7 @@ export class MapService {
           routeCount++;
         }
       });
-    } 
+    }
     // Warning Points
     if (this.warningPointLayer) {
       let warnCount = 0;
@@ -1243,12 +1241,12 @@ export class MapService {
           warnCount++;
         }
       });
-    } 
+    }
     return bounds;
   }
 
-  getDrawnTileIndices(zoom: number): {x: number, y: number}[] {
-    const tileIndices: {x: number, y: number}[] = [];
+  getDrawnTileIndices(zoom: number): { x: number; y: number }[] {
+    const tileIndices: { x: number; y: number }[] = [];
     const boundsList = this.getDrawnFeaturesBounds();
 
     boundsList.forEach((bounds) => {
@@ -1266,10 +1264,12 @@ export class MapService {
   }
 
   latLngToTile(arg0: L.LatLng, zoom: number) {
-    const latRad = arg0.lat * Math.PI / 180;
+    const latRad = (arg0.lat * Math.PI) / 180;
     const n = Math.pow(2, zoom);
-    const x = Math.floor((arg0.lng + 180) / 360 * n);
-    const y = Math.floor((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2 * n);
+    const x = Math.floor(((arg0.lng + 180) / 360) * n);
+    const y = Math.floor(
+      ((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n,
+    );
     return { x, y };
   }
 
@@ -1440,7 +1440,12 @@ export class MapService {
       console.log('[captureEventScreenshot] Calling leafletImage...');
       const image: Blob | null = await new Promise((resolve) => {
         leafletImage(tempMap, (err: Error | null, canvas: HTMLCanvasElement) => {
-          console.log('[captureEventScreenshot] leafletImage callback - err:', err, 'canvas:', canvas);
+          console.log(
+            '[captureEventScreenshot] leafletImage callback - err:',
+            err,
+            'canvas:',
+            canvas,
+          );
           if (err) {
             console.error('[captureEventScreenshot] leafletImage error:', err);
             return resolve(null);
