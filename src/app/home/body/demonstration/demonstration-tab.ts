@@ -51,6 +51,7 @@ import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-wa
 import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
 import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
+import { SyncModal } from '@app/modals/sync-modal/sync-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -69,6 +70,7 @@ import { EventDetailsModal } from '@app/modals/event-details-modal/event-details
     EditTeamModal,
     TeamsModal,
     EventDetailsModal,
+    SyncModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',

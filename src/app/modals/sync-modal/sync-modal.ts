@@ -1,42 +1,76 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ApiService } from '@services/API/api';
-import { IQrCode, ApiResponse } from '@interfaces/response-types';
-import { LucideAngularModule, QrCodeIcon, XIcon } from 'lucide-angular';
+import { IQrCode, ApiResponse, IDemonstration } from '@interfaces/response-types';
+import { LucideAngularModule, XIcon } from 'lucide-angular';
 
 @Component({
   selector: 'app-sync-modal',
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, FormsModule],
   templateUrl: './sync-modal.html',
   styleUrl: './sync-modal.scss',
   standalone: true,
 })
-export class SyncModal {
+export class SyncModal implements OnInit {
   readonly XIcon = XIcon;
-  readonly QrCodeIcon = QrCodeIcon;
 
   private api = inject(ApiService);
 
-  isModalOpen = false;
+  @Input() event: IDemonstration | null = null;
+  @Output() closeQRModal = new EventEmitter<void>();
+
   qrCodeUrl = '';
   loading = false;
+  selectedTeamId: number | null = null;
 
-  openModal() {
-    this.isModalOpen = true;
+  selectedOption: 'sync' | 'planning' = 'sync';
 
-    if (this.qrCodeUrl || this.loading) return;
+  ngOnInit() {
+    this.loadQRCode();
+  }
 
+  closeModal() {
+    this.closeQRModal.emit();
+  }
+
+  selectOption(option: 'sync' | 'planning') {
+    this.selectedOption = option;
+    this.qrCodeUrl = '';
+
+    if (option === 'sync') {
+      this.loadQRCode();
+    }
+  }
+
+  loadQRCode() {
+    if (this.loading) return;
     this.loading = true;
 
-    this.api.get<IQrCode>('ip').subscribe((res: ApiResponse<IQrCode>) => {
+    if (this.selectedOption === 'sync') {
+      this.getSyncQRCodeURL();
+    }
+  }
+
+  getSyncQRCodeURL() {
+    this.api.get<IQrCode>(`event/${this.event?.id}/qrcode`).subscribe((res: ApiResponse<IQrCode>) => {
       if (res.success && res.data) {
         this.qrCodeUrl = res.data.qr;
       }
-
       this.loading = false;
     });
   }
 
-  closeModal() {
-    this.isModalOpen = false;
+  getPlanningQRCodeURL(teamId: number | null) {
+    if (!teamId) return;
+
+    this.qrCodeUrl = '';
+    this.loading = true;
+
+    this.api.get<IQrCode>(`event/${this.event?.id}/qrcode?teamId=${teamId}`).subscribe((res: ApiResponse<IQrCode>) => {
+      if (res.success && res.data) {
+        this.qrCodeUrl = res.data.qr;
+      }
+      this.loading = false;
+    });
   }
 }

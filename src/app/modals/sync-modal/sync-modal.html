@@ -1,24 +1,53 @@
-<button class="btn-nav" (click)="openModal()">
-  <lucide-icon [img]="QrCodeIcon" class="QrCodeIcon"></lucide-icon>
-  QR Code
-</button>
-
-@if (isModalOpen) {
-  <div class="modal-overlay">
-    <div class="modal-content">
-      <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
-      @if (qrCodeUrl) {
-        <img [src]="qrCodeUrl" alt="QR Code" width="300" />
-      } @else {
-        <ng-template #loading>
-          <p>Génération du QR Code...</p>
-        </ng-template>
-      }
-
-      <button class="btn" (click)="closeModal()">
-        <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
-        Fermer
+<div class="modal-overlay" (click)="closeModal()" tabindex="0" (keydown.escape)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()" (keydown.escape)="closeModal()" tabindex="0">
+    <div class="QR-selector">
+      <button
+        class="btn-selector"
+        [class.active]="selectedOption === 'sync'"
+        (click)="selectOption('sync')"
+      >
+        Synchroniser
+      </button>
+      <button
+        class="btn-selector"
+        [class.active]="selectedOption === 'planning'"
+        (click)="selectOption('planning')"
+      >
+        Planning
       </button>
     </div>
+
+    <div class="QR-display">
+      @if (selectedOption === 'sync') {
+        <h2>Veuillez scanner le QR code pour synchroniser vos données</h2>
+        @if (qrCodeUrl) {
+          <img [src]="qrCodeUrl" alt="QR Code" width="300" />
+        } @else {
+          <p>Génération du QR Code...</p>
+        }
+      } @else if (selectedOption === 'planning') {
+        <div class="team-selector">
+          <select id="team-select" [(ngModel)]="selectedTeamId" (ngModelChange)="getPlanningQRCodeURL($event)">
+            <option [ngValue]="null" disabled>Sélectionner une équipe</option>
+            @for (team of event?.teams; track team.id) {
+              <option [ngValue]="team.id">{{ team.name }}</option>
+            }
+          </select>
+        </div>
+        <h2>Veuillez scanner le QR code pour accéder au planning</h2>
+        @if (qrCodeUrl) {
+          <img [src]="qrCodeUrl" alt="QR Code Planning" width="300" />
+        } @else if (selectedTeamId) {
+          <p>Génération du QR Code...</p>
+        } @else {
+          <p>Veuillez sélectionner une équipe</p>
+        }
+      }
+    </div>
+
+    <button class="btn" (click)="closeModal()">
+      <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
+      Fermer
+    </button>
   </div>
-}
+</div>

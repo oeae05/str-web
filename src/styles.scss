@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use 'globalVariables' as *;
+@use 'sass:color';
 
 @use 'app/styles/appLogo';
 @use 'app/styles/custom/poi';
@@ -54,6 +55,72 @@ body {
 .btn-nav.important {
   background-color: $color-danger;
 }
+
+.btn-delete {
+  display: flex;
+  align-items: center;
+  background-color: $color-danger;
+  color: $text-color-light;
+  border: none;
+  padding: 8px 12px;
+  font-size: $font-size-base;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  cursor: pointer;
+  border-radius: $border-radius-small;
+  transition: background-color 0.3s,
+  color 0.3s;
+  gap: 10px;
+
+  &:hover {
+    color: $text-color-dark;
+  }
+}
+
+.form-btn {
+  display: flex;
+  justify-content: flex-end;
+
+  .btn-add, .btn-save {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    background-color: $accent-color;
+    color: $text-color-dark;
+    border: none;
+    padding: 10px 15px;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+    border-radius: $border-radius-small;
+    margin-left: 10px;
+
+    &:hover {
+      background-color: color.adjust($accent-color, $lightness: -10%);
+    }
+  }
+
+  .btn-cancel {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background-color: $color-danger;
+    color: $text-color-light;
+    padding: 10px 15px;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+    border-radius: $border-radius-small;
+
+    &:hover {
+      color: $text-color-dark;
+    }
+  }
+}
+
 
 html,
 body {
