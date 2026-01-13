@@ -142,9 +142,10 @@ h2 {
   }
 }
 
-.btn-delete {
+.btn-cancel {
   background-color: $color-danger;
   color: $text-color-light;
+  border-radius: $border-radius-small;
 
   &:hover:not(:disabled) {
     background-color: color.adjust($color-danger, $lightness: -10%);

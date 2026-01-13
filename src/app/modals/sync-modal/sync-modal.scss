@@ -23,16 +23,87 @@
 
     border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    width: 300px;
+    width: 350px;
     text-align: center;
 
+    .QR-selector {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1.5rem 0 1rem;
+
+      .btn-selector {
+        padding: 0.5rem 1rem;
+        border: 1px solid $accent-color;
+        border-radius: $border-radius-small;
+        background-color: transparent;
+        color: $text-color-light;
+        font-family: $font-family;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: $font-size-base;
+
+        &:hover {
+          background-color: rgba($accent-color, 0.2);
+        }
+
+        &.active {
+          background-color: $accent-color;
+          color: $text-color-dark;
+        }
+      }
+    }
+
+    .QR-display {
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+
+      .team-selector {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+
+        label {
+          color: $text-color-light;
+          font-size: $font-size-base;
+        }
+
+        select {
+          padding: 0.5rem 1rem;
+          border: 1px solid $accent-color;
+          border-radius: $border-radius-small;
+          background-color: $secondary-color;
+          color: $text-color-light;
+          font-family: $font-family;
+          cursor: pointer;
+          min-width: 200px;
+          font-size: $font-size-base;
+
+          &:focus {
+            outline: none;
+            border-color: $accent-color;
+          }
+        }
+      }
+    }
+
     h2 {
+      font-size: $font-size-large;
       margin-bottom: 1rem;
       color: $text-color-light;
     }
 
     img {
       margin-bottom: 1rem;
+    }
+
+    p {
+      color: $text-color-light;
+      font-size: $font-size-base;
     }
 
     .btn {
@@ -55,7 +126,4 @@
       }
     }
   }
-}
-
-@media screen and (max-width: 1920px) {
 }
