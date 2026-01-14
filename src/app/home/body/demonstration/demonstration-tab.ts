@@ -141,6 +141,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   private map: L.Map | null = null;
   private tempGeometryLayer: L.Polygon | L.Polyline | null = null;
+  private savedMapView: { center: L.LatLng; zoom: number } | null = null;
   courseService = inject(CourseService);
 
   safetyEquipments = toSignal(
@@ -266,24 +267,28 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     })) as IZone[];
   }
 
-  private addZonesToMap(zones: IZone[], makeClickable = false) {
+  private addZonesToMap(zones: IZone[], makeClickable = false, skipFitBounds = false) {
     try {
       const geometries = this.convertZonesToCoordinates(zones);
       if (makeClickable) {
-        this.mapService.addZone(geometries, (zoneIndex, zone) => {
-          this.onZoneClicked(zoneIndex, zone);
-        });
+        this.mapService.addZone(
+          geometries,
+          (zoneIndex, zone) => {
+            this.onZoneClicked(zoneIndex, zone);
+          },
+          skipFitBounds,
+        );
       } else {
-        this.mapService.addZone(geometries);
+        this.mapService.addZone(geometries, undefined, skipFitBounds);
       }
     } catch (err) {
       console.warn('Could not add zone to map', err);
     }
   }
 
-  private addCoursesToMap(courses: ICourse[]) {
+  private addCoursesToMap(courses: ICourse[], skipFitBounds = false) {
     try {
-      this.mapService.drawCourses(courses);
+      this.mapService.drawCourses(courses, skipFitBounds);
     } catch (err) {
       console.warn('Could not add courses to map', err);
     }
@@ -318,13 +323,27 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   async addEquipment() {
+    // save the actual map view
+    if (this.map) {
+      this.savedMapView = {
+        center: this.map.getCenter(),
+        zoom: this.map.getZoom(),
+      };
+    }
+
     await this.loadDemonstration();
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs);
-      this.addZonesToMap(this.demonstration.zones);
-      this.addCoursesToMap(this.demonstration.courses);
+      this.addZonesToMap(this.demonstration.zones, false, true); // skipFitBounds = true
+      this.addCoursesToMap(this.demonstration.courses, true); // skipFitBounds = true
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
+
+    // restore the saved map view
+    if (this.map && this.savedMapView) {
+      this.map.setView(this.savedMapView.center, this.savedMapView.zoom, { animate: false });
+    }
+
     // Close all other modals
     this.displayFilterModalFlag = false;
     this.isTimelineModalOpen = false;
@@ -370,11 +389,39 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.isCreateCourseModalOpen = false;
     this.isCourseListModalOpen = false;
 
+    // save the actual map view
+    if (this.map) {
+      this.savedMapView = {
+        center: this.map.getCenter(),
+        zoom: this.map.getZoom(),
+      };
+    }
+
     this.isTimelineModalOpen = !this.isTimelineModalOpen;
+
+    // Restore the view
+    setTimeout(() => {
+      if (this.map) {
+        if (this.savedMapView) {
+          this.map.setView(this.savedMapView.center, this.savedMapView.zoom, { animate: false });
+        }
+        this.map.invalidateSize();
+      }
+    }, 100);
   }
 
   closeTimelineModal() {
     this.isTimelineModalOpen = false;
+
+    // Restore the view
+    setTimeout(() => {
+      if (this.map) {
+        if (this.savedMapView) {
+          this.map.setView(this.savedMapView.center, this.savedMapView.zoom, { animate: false });
+        }
+        this.map.invalidateSize();
+      }
+    }, 100);
   }
 
   goBack() {

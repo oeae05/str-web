@@ -123,6 +123,7 @@ export class EmployeeManagement implements OnInit {
 
       this.apiService.post<ITeamMember>('members/single', payload).subscribe({
         next: () => {
+          console.log(this.firstname, this.lastname);
           toast.success('Profil créé avec succès !');
           this.fetchEmployeeList();
           this.firstname = '';

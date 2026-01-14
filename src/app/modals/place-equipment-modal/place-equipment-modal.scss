@@ -386,6 +386,17 @@
     }
   }
 
+  .btn-secondary.reinit {
+    background: transparent;
+    border: 1px solid rgba($color-danger, 0.5);
+    color: $color-danger;
+
+    &:hover {
+      background: rgba($color-danger, 0.1);
+      border-color: $color-danger;
+    }
+  }
+
   .btn-secondary {
     display: flex;
     justify-content: center;
