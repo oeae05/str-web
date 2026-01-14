@@ -28,7 +28,7 @@ export class CourseListModal {
 
   get modalTitle(): string {
     if (this.mode === 'delete') return 'Supprimer des parcours';
-    if (this.mode === 'edit') return 'Modifier une parcours';
+    if (this.mode === 'edit') return 'Modifier un parcours';
     return 'Sélectionner un parcours';
   }
 
@@ -49,11 +49,11 @@ export class CourseListModal {
     if (confirm(`Êtes-vous sûr de vouloir supprimer le parcours "${course.name}" ?`)) {
       this.courseService.deleteCourse(course.id).subscribe((res) => {
         if (res.success) {
-          toast.success(`Parcours "${course.name}" supprimée avec succès`);
+          toast.success(`Parcours "${course.name}" supprimé avec succès`);
           this.courseDeleted.emit(course.id);
         } else {
           toast.error(
-            'Erreur lors de la suppression de la Parcours: ' +
+            'Erreur lors de la suppression du parcours: ' +
               (res.error?.message || 'Erreur inconnue'),
           );
         }
