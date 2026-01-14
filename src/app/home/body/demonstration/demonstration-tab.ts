@@ -53,8 +53,8 @@ import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 import { SyncModal } from '@app/modals/sync-modal/sync-modal';
 import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal';
-import { EditCourseModal } from '@app/modals/edit-course-modal/edit-course-modal';
 import { EditZoneCoordinatesModal } from '@app/modals/edit-zone-coordinates-modal/edit-zone-coordinates-modal';
+import { EditCourseCoordinatesModal } from '@app/modals/edit-course-coordinates-modal/edit-course-coordinates-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -75,8 +75,8 @@ import { EditZoneCoordinatesModal } from '@app/modals/edit-zone-coordinates-moda
     EventDetailsModal,
     SyncModal,
     CreateZoneModal,
-    EditCourseModal,
     EditZoneCoordinatesModal,
+    EditCourseCoordinatesModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -142,9 +142,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   // Zone creation state
   showCreateZoneModal = false;
   pendingZoneCoordinates: ICoordinates[] = [];
-
-  // Course editing properties state
-  showEditCoursePropertiesModal = false;
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null;
@@ -461,84 +458,29 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.editingCourse = course;
     this.isCourseListModalOpen = false;
     this.isEditingCourse = true;
-
-    // Show properties edit modal
-    this.showEditCoursePropertiesModal = true;
-
-    // Enter edit mode
-    this.mapService.enterEditMode(course);
-
-    toast.info(
-      `Mode édition: ${course.name}. Cliquez sur un point pour le modifier/supprimer, ou sur la carte pour ajouter un point.`,
-    );
   }
 
-  async saveEditedCourse(updatedRoute?: ICoordinates[]) {
-    if (!this.editingCourse) return;
-
-    const route = updatedRoute || this.mapService.getCurrentEditedRoute();
-    if (!route) {
-      toast.error('Impossible de récupérer la route éditée');
-      return;
-    }
-
-    this.courseService.patchCourse(this.editingCourse.id, { route }).subscribe((res) => {
-      if (res.success) {
-        toast.success(`Course "${this.editingCourse?.name}" mise à jour avec succès`);
-        this.cancelCourseEdit();
-        this.loadDemonstration().then(() => {
-          if (this.demonstration) {
-            this.addCoursesToMap(this.demonstration.courses);
-          }
-        });
-      } else {
-        toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'));
-      }
-    });
-  }
-
-  cancelCourseEdit() {
-    this.mapService.exitEditMode();
+  async onCourseCoordinatesSaved() {
+    // Modal handled the save, now clean up and reload
     this.isEditingCourse = false;
     this.editingCourse = null;
-    this.showEditCoursePropertiesModal = false;
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses);
+    }
   }
 
-  async saveCourseProperties(properties: {
-    name: string;
-    color: string;
-    startDate: string;
-    endDate: string;
-  }) {
-    if (!this.editingCourse) return;
+  onCourseCoordinatesCancelled() {
+    // Modal handled the cleanup
+    this.isEditingCourse = false;
+    this.editingCourse = null;
 
-    this.courseService
-      .patchCourse(this.editingCourse.id, {
-        name: properties.name,
-        color: properties.color,
-        startDate: properties.startDate,
-        endDate: properties.endDate,
-      })
-      .subscribe(async (res) => {
-        if (res.success) {
-          toast.success(`Propriétés de "${this.editingCourse?.name}" mises à jour`);
-
-          // Close modal
-          this.showEditCoursePropertiesModal = false;
-
-          // Reload demonstration
-          await this.loadDemonstration();
-          if (this.demonstration) {
-            this.addCoursesToMap(this.demonstration.courses);
-          }
-        } else {
-          toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'));
-        }
-      });
-  }
-
-  cancelCoursePropertiesEdit() {
-    this.showEditCoursePropertiesModal = false;
+    // Redraw courses normally
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses);
+    }
   }
 
   // Zone editing handlers
