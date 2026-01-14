@@ -34,16 +34,27 @@
     font-weight: 600;
     color: $text-color-light;
 
-    .modal-close-btn {
-      background: none;
+    .btn-close {
+      background: transparent;
       border: none;
-      font-size: 24px;
-      cursor: pointer;
       color: $text-color-light;
-      transition: opacity 0.2s;
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+
+      lucide-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
       &:hover {
-        opacity: 0.7;
+        background-color: rgba($color-danger, 0.2);
+        color: $color-danger;
       }
     }
   }

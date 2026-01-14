@@ -54,7 +54,11 @@
         }
 
         &.active {
-          background: linear-gradient(135deg, $accent-color 0%, color.adjust($accent-color, $lightness: -10%) 100%);
+          background: linear-gradient(
+            135deg,
+            $accent-color 0%,
+            color.adjust($accent-color, $lightness: -10%) 100%
+          );
           color: $text-color-dark;
           box-shadow: 0 2px 8px rgba($accent-color, 0.3);
         }

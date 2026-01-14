@@ -206,7 +206,11 @@
   }
 
   .placement-info {
-    background: linear-gradient(135deg, rgba($accent-color, 0.1) 0%, rgba($accent-color, 0.05) 100%);
+    background: linear-gradient(
+      135deg,
+      rgba($accent-color, 0.1) 0%,
+      rgba($accent-color, 0.05) 100%
+    );
     border: 1px solid rgba($accent-color, 0.2);
     border-radius: $border-radius-small;
     padding: $medium-spacing;
@@ -352,7 +356,11 @@
     gap: $small-spacing;
     width: 100%;
     padding: 14px $medium-spacing;
-    background: linear-gradient(135deg, $accent-color 0%, color.adjust($accent-color, $lightness: -10%) 100%);
+    background: linear-gradient(
+      135deg,
+      $accent-color 0%,
+      color.adjust($accent-color, $lightness: -10%) 100%
+    );
     border: none;
     border-radius: $border-radius-small;
     color: $text-color-dark;

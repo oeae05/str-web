@@ -16,7 +16,6 @@
   max-height: 80vh;
   overflow-y: auto;
 
-  // Custom scrollbar
   &::-webkit-scrollbar {
     width: 6px;
   }
@@ -34,36 +33,47 @@
     }
   }
 
-  .btn-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-    background: transparent;
-    border: none;
-    color: $text-color-light;
-    cursor: pointer;
-    padding: 5px;
+  .modal-header {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s;
-
-    &:hover {
-      background-color: rgba($text-color-light, 0.1);
-    }
-  }
-
-  h2[cdkDragHandle] {
-    cursor: move;
-  }
-
-  h2 {
-    font-size: $font-size-large;
-    font-weight: $font-weight-bold;
-    margin: 0 0 $medium-spacing 0;
+    margin-bottom: $medium-spacing;
     padding-bottom: $medium-spacing;
     border-bottom: 1px solid rgba($text-color-light, 0.1);
+    cursor: move;
+
+    h2 {
+      font-size: $font-size-large;
+      font-weight: $font-weight-bold;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: $text-color-light;
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+
+      lucide-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      &:hover {
+        background-color: rgba($color-danger, 0.2);
+        color: $color-danger;
+      }
+    }
   }
 
   h3 {
@@ -92,8 +102,6 @@
         font-family: $font-family;
         font-size: $font-size-small;
         transition: all 0.2s ease;
-
-
 
         &::placeholder {
           color: rgba($text-color-light, 0.4);
