@@ -5,8 +5,6 @@ import { ApiService } from '@services/API/api';
 import { DownloadService } from '@services/download/download.service';
 import { MapService } from '@services/map/map.service';
 import { environment } from '@env/environment';
-import * as L from 'leaflet';
-import leafletImage from 'leaflet-image';
 
 @Component({
   selector: 'app-export-buttons',
@@ -23,59 +21,16 @@ export class ExportButtons {
   private mapService = inject(MapService);
   private downloadService = inject(DownloadService);
 
-  exportAsPDF() {
-    // Get the existing map from MapService
-    const map = this.mapService['map'] as L.Map | null;
+  async exportAsPDF() {
+    const formData = new FormData();
 
-    if (!map) {
-      this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`);
-      return;
+    const mapImage = await this.mapService.captureCurrentMapState();
+    if (mapImage) {
+      formData.append('mapImage', mapImage, 'map-snapshot.jpeg');
     }
 
-    // Store original map bounds to restore after export
-    const originalBounds = map.getBounds();
-
-    // Fit to map bounds to remove black strips
-    map.fitBounds(map.getBounds(), { padding: [0, 0], animate: false });
-
-    // Small delay to ensure map is fully rendered after fitBounds
-    setTimeout(() => {
-      // Convert the map to an image
-      leafletImage(map, (err: Error | null, canvas: HTMLCanvasElement) => {
-        // Restore original view
-        map.fitBounds(originalBounds, { animate: false });
-
-        if (err) {
-          this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`);
-          return;
-        }
-
-        // Convert the canvas to blob
-        canvas.toBlob(
-          (blob) => {
-            if (blob) {
-              this.downloadFileWithMap(`export/pdf?eventId=${this.demonstrationId}`, blob);
-            } else {
-              this.downloadFile(`export/pdf?eventId=${this.demonstrationId}`);
-            }
-          },
-          'image/jpeg',
-          0.95,
-        );
-      });
-    }, 200);
-  }
-
-  exportAsCSV() {
-    this.downloadFile(`export/excel?eventId=${this.demonstrationId}`);
-  }
-
-  private downloadFileWithMap(endpoint: string, mapImage: Blob) {
-    const formData = new FormData();
-    formData.append('mapImage', mapImage, 'map-snapshot.jpeg');
-
     this.http
-      .post(environment.apiUrl + endpoint, formData, {
+      .post(environment.apiUrl + `export/pdf?eventId=${this.demonstrationId}`, formData, {
         responseType: 'blob',
         observe: 'response',
       })
@@ -89,6 +44,10 @@ export class ExportButtons {
           this.downloadService.downloadBlob(blob, fileName);
         },
       });
+  }
+
+  exportAsCSV() {
+    this.downloadFile(`export/excel?eventId=${this.demonstrationId}`);
   }
 
   private downloadFile(endpoint: string) {
