@@ -28,7 +28,7 @@ export class CourseListModal {
 
   get modalTitle(): string {
     if (this.mode === 'delete') return 'Supprimer des parcours';
-    if (this.mode === 'edit') return 'Modifier une parcours';
+    if (this.mode === 'edit') return 'Modifier un parcours';
     return 'Sélectionner un parcours';
   }
 
