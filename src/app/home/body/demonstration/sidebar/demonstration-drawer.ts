@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CirclePlus, LucideAngularModule, RefreshCw, Search } from 'lucide-angular';
+import { CirclePlus, LucideAngularModule, RefreshCw, Search, X } from 'lucide-angular';
 import { IEquipment } from '@interfaces/response-types';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
@@ -35,6 +35,7 @@ export class DemonstrationDrawer {
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
   @Output() equipmentFilterChanged = new EventEmitter<number[] | null>();
+  @Output() closed = new EventEmitter<void>();
 
   placeNewEquipment() {
     this.showEquipmentModal = true;
@@ -44,6 +45,10 @@ export class DemonstrationDrawer {
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  closeModal() {
+    this.closed.emit();
   }
 
   toggleEquipment(id: number) {
@@ -85,4 +90,6 @@ export class DemonstrationDrawer {
   onEnter() {
     this.searchQueryChanged.emit(this.searchQuery);
   }
+
+  protected readonly XIcon = X;
 }

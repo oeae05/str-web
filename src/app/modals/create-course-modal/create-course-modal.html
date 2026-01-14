@@ -2,13 +2,17 @@
   @if (!isRecordingRoute) {
     <h2 cdkDragHandle class="modal-header">
       Créer une nouvelle parcours
-      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
     </h2>
   } @else {
     <h2 cdkDragHandle class="modal-header-minimal">
       <span class="drag-indicator">⋮⋮</span>
       <span class="recording-status">Mode tracé du parcours</span>
-      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
     </h2>
   }
 

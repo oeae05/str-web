@@ -34,17 +34,36 @@
     }
   }
 
-  // Titles
+  .btn-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: transparent;
+    border: none;
+    color: $text-color-light;
+    cursor: pointer;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: rgba($text-color-light, 0.1);
+    }
+  }
+
+  h2[cdkDragHandle] {
+    cursor: move;
+  }
+
   h2 {
     font-size: $font-size-large;
     font-weight: $font-weight-bold;
     margin: 0 0 $medium-spacing 0;
     padding-bottom: $medium-spacing;
     border-bottom: 1px solid rgba($text-color-light, 0.1);
-
-    &[cdkDragHandle] {
-      cursor: move;
-    }
   }
 
   h3 {
@@ -56,7 +75,6 @@
     margin: 0 0 $small-spacing 0;
   }
 
-  // Search bar
   .search-bar {
     margin-bottom: $large-spacing;
 
@@ -111,7 +129,6 @@
     }
   }
 
-  // Filters section
   .filters-section {
     display: flex;
     flex-direction: column;
@@ -142,7 +159,6 @@
       }
     }
 
-    // Toggle switch
     .toggle-switch {
       position: relative;
       display: inline-block;
@@ -188,7 +204,6 @@
       }
     }
 
-    // Filter options
     .filter-option {
       margin-bottom: $small-spacing;
 
@@ -303,7 +318,6 @@
     }
   }
 
-  // Accent button
   .btn-accent {
     display: flex;
     align-items: center;
