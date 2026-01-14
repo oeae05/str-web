@@ -6,53 +6,107 @@
   z-index: 1000;
   color: $text-color-light;
   background-color: $secondary-color;
-  box-shadow: $box-shadow;
+  border-radius: $border-radius-large;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
-  padding: 20px;
+  padding: $large-spacing;
   font-family: $font-family;
-  width: 15%;
-  border-radius: $border-radius-small;
+  width: 300px;
+  max-height: 80vh;
+  overflow-y: auto;
 
-  .btn-close {
-    position: absolute;
-    top: 10px;
-    right: 10px;
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
     background: transparent;
-    border: none;
-    color: $text-color-light;
-    cursor: pointer;
-    padding: 5px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: rgba($text-color-light, 0.2);
+    border-radius: 3px;
 
     &:hover {
-      background-color: rgba($text-color-light, 0.1);
+      background: rgba($text-color-light, 0.3);
     }
   }
 
-  h2[cdkDragHandle] {
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: $medium-spacing;
+    padding-bottom: $medium-spacing;
+    border-bottom: 1px solid rgba($text-color-light, 0.1);
     cursor: move;
-  }
 
-  h2 {
-    font-size: 1.1rem;
+    h2 {
+      font-size: $font-size-large;
+      font-weight: $font-weight-bold;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+
+    .btn-close {
+      background: transparent;
+      border: none;
+      color: $text-color-light;
+      cursor: pointer;
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+
+      lucide-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      &:hover {
+        background-color: rgba($color-danger, 0.2);
+        color: $color-danger;
+      }
+    }
   }
 
   h3 {
-    font-size: 1rem;
-    margin-bottom: $small-spacing;
+    font-size: $font-size-small;
+    font-weight: $font-weight-bold;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: rgba($text-color-light, 0.7);
+    margin: 0 0 $small-spacing 0;
   }
 
   .search-bar {
+    margin-bottom: $large-spacing;
+
     .InputContainer {
       position: relative;
       display: flex;
       align-items: center;
       gap: 8px;
+
+      .input {
+        width: 100%;
+        padding: 12px $medium-spacing 12px 48px;
+        border-radius: $border-radius-small;
+        color: $text-color-light;
+        font-family: $font-family;
+        font-size: $font-size-small;
+        transition: all 0.2s ease;
+
+        &::placeholder {
+          color: rgba($text-color-light, 0.4);
+        }
+      }
 
       .search-btn {
         position: absolute;
@@ -68,8 +122,7 @@
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        flex-shrink: 0;
-        box-shadow: $box-shadow;
+        transition: all 0.2s ease;
 
         &:hover {
           background-color: color.adjust($accent-color, $lightness: -10%);
@@ -87,12 +140,20 @@
   .filters-section {
     display: flex;
     flex-direction: column;
+    gap: $medium-spacing;
 
     .filters-header {
       display: flex;
-      flex-direction: row;
-      font-size: 1rem;
       align-items: center;
+      justify-content: space-between;
+      margin-bottom: $small-spacing;
+
+      h2 {
+        font-size: $font-size-base;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
     }
 
     .filter-title-row {
@@ -125,8 +186,8 @@
         left: 0;
         right: 0;
         bottom: 0;
-        background-color: #ccc;
-        transition: 0.3s;
+        background-color: rgba($text-color-light, 0.2);
+        transition: 0.3s ease;
         border-radius: 24px;
 
         &::before {
@@ -137,7 +198,7 @@
           left: 3px;
           bottom: 3px;
           background-color: white;
-          transition: 0.3s;
+          transition: 0.3s ease;
           border-radius: 50%;
         }
       }
@@ -155,7 +216,7 @@
       margin-bottom: $small-spacing;
 
       &.disabled {
-        opacity: 0.5;
+        opacity: 0.4;
         pointer-events: none;
       }
     }
@@ -163,47 +224,64 @@
     .filter-option.equipments {
       display: flex;
       flex-direction: column;
-      gap: $small-spacing;
-      background-color: $secondary-color;
-      position: relative;
 
       .dropdown {
-        background: $secondary-color;
-        color: $text-color-light;
-        padding: 10px;
-        border-radius: $border-radius-small;
-        cursor: pointer;
-        box-shadow: $box-shadow;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        top: $large-spacing;
-      }
+        padding: 12px $medium-spacing;
+        background-color: $primary-color;
+        border: 1px solid rgba($text-color-light, 0.1);
+        border-radius: $border-radius-small;
+        cursor: pointer;
+        transition: all 0.2s ease;
 
-      .arrow {
-        font-size: 0.8rem;
+        &:hover,
+        &:focus {
+          border-color: $accent-color;
+        }
+
+        .dropdown-label {
+          font-size: $font-size-small;
+          color: $text-color-light;
+        }
+
+        .arrow {
+          font-size: 0.7rem;
+          color: rgba($text-color-light, 0.5);
+        }
       }
 
       .dropdown-panel {
-        z-index: 20;
-        background: $secondary-color;
-        box-shadow: $box-shadow;
-        width: 100%;
+        margin-top: $small-spacing;
+        background: $primary-color;
+        border: 1px solid rgba($text-color-light, 0.1);
         border-radius: $border-radius-small;
-        margin-top: 5px;
-        max-height: 250px;
+        max-height: 200px;
         overflow-y: auto;
-        padding: 10px;
-      }
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 
-      .dropdown-item {
-        padding: 5px 0;
+        .dropdown-item {
+          padding: $small-spacing $medium-spacing;
+          transition: background-color 0.15s ease;
 
-        label {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          cursor: pointer;
+          &:hover {
+            background-color: rgba($accent-color, 0.1);
+          }
+
+          label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: $font-size-small;
+
+            input[type='checkbox'] {
+              width: 16px;
+              height: 16px;
+              accent-color: $accent-color;
+            }
+          }
         }
       }
     }
@@ -211,20 +289,38 @@
     .filter-option.dates {
       display: flex;
       flex-direction: column;
-      margin-bottom: $medium-spacing;
+      gap: $medium-spacing;
 
       .date-fields {
         display: flex;
         flex-direction: column;
         gap: $small-spacing;
-        margin-top: $medium-spacing;
+
+        label {
+          font-size: $font-size-small;
+          color: rgba($text-color-light, 0.7);
+        }
 
         input[type='date'] {
-          padding: 5px;
+          padding: 12px $medium-spacing;
+          background-color: $primary-color;
+          border: 1px solid rgba($text-color-light, 0.1);
           border-radius: $border-radius-small;
-          border: 1px solid #ccc;
+          color: $text-color-light;
           font-family: $font-family;
-          font-size: 1rem;
+          font-size: $font-size-small;
+          transition: all 0.2s ease;
+
+          &:focus {
+            outline: none;
+            border-color: $accent-color;
+            box-shadow: 0 0 0 3px rgba($accent-color, 0.15);
+          }
+
+          &::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+          }
         }
       }
     }
@@ -235,87 +331,25 @@
     align-items: center;
     justify-content: center;
     gap: $small-spacing;
-    height: 30px;
-    font-family: $font-family;
-    font-weight: $font-weight-bold;
-    margin-left: auto;
-    border: none;
-    color: $primary-color;
-    background-color: $accent-color;
-    cursor: pointer;
-    font-size: 0.9rem;
-    padding: 5px 10px;
+    padding: 8px 12px;
+    background: transparent;
+    border: 1px solid rgba($accent-color, 0.5);
     border-radius: $border-radius-small;
-    box-shadow: $box-shadow;
+    color: $accent-color;
+    font-family: $font-family;
+    font-size: 12px;
+    font-weight: $font-weight-bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
 
     &:hover {
-      background-color: color.adjust($accent-color, $lightness: -10%);
+      background: rgba($accent-color, 0.1);
+      border-color: $accent-color;
     }
-  }
-}
 
-/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
-
-@media screen and (max-width: 1920px) {
-  .drawers-section {
-    .main-drawer-content {
-      padding: 5px $medium-spacing;
-      width: 70%;
-
-      h2 {
-        font-size: 1.4rem;
-        margin: $medium-spacing 0;
-      }
-
-      .filters-section .filters-header {
-        font-size: 1.15rem;
-
-        .filter-option.equipments {
-          width: 200px;
-          .dropdown {
-            .dropdown-panel {
-              max-height: 200px;
-            }
-          }
-        }
-      }
-
-      .btn-accent {
-        font-size: 0.88rem;
-        padding: 5px 9px;
-      }
-    }
-  }
-}
-
-@media screen and (max-width: 1440px) {
-  .drawers-section {
-    .main-drawer-content {
-      padding: 5px $medium-spacing;
-      width: 70%;
-
-      h2 {
-        font-size: 1.4rem;
-        margin: $medium-spacing 0;
-      }
-
-      .filters-section .filters-header {
-        font-size: 1.15rem;
-
-        .filter-option.equipments {
-          width: 200px;
-          .dropdown {
-            .dropdown-panel {
-              max-height: 200px;
-            }
-          }
-        }
-      }
-
-      .btn-accent {
-        font-size: 0.88rem;
-        padding: 5px 9px;
-      }
+    lucide-icon {
+      width: 14px;
+      height: 14px;
     }
   }
 }
