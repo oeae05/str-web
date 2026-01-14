@@ -205,22 +205,14 @@
   </div>
 }
 
-@if (isEditingZone && editingZoneIndex !== null) {
-  <div class="edit-mode-panel">
-    <div class="edit-mode-content">
-      <div class="edit-mode-header">
-        <h3>Mode édition: Zone {{ editingZoneIndex + 1 }}</h3>
-        <p>
-          Cliquez sur un point pour le déplacer/supprimer, ou sur la carte pour ajouter un point
-          entre les deux points les plus proches.
-        </p>
-      </div>
-      <div class="edit-mode-actions">
-        <button class="btn-save" (click)="saveEditedZone()">Sauvegarder</button>
-        <button class="btn-cancel" (click)="cancelZoneEdit()">Annuler</button>
-      </div>
-    </div>
-  </div>
+@if (isEditingZone && editingZoneIndex !== null && editingZoneCoordinates && demonstration) {
+  <app-edit-zone-coordinates-modal
+    [zoneIndex]="editingZoneIndex"
+    [zone]="editingZoneCoordinates"
+    [demonstration]="demonstration"
+    (saved)="onZoneCoordinatesSaved()"
+    (cancelled)="onZoneCoordinatesCancelled()"
+  ></app-edit-zone-coordinates-modal>
 }
 
 @if (showAddWarningPointModal) {
@@ -260,13 +252,6 @@
   ></app-event-details-modal>
 }
 
-@if (showEditZonePropertiesModal && editingZoneForProperties) {
-  <app-edit-zone-modal
-    [zone]="editingZoneForProperties"
-    (saved)="saveZoneProperties($event)"
-    (cancelled)="cancelZonePropertiesEdit()"
-  ></app-edit-zone-modal>
-}
 
 @if (showEditCoursePropertiesModal && editingCourse && demonstration) {
   <app-edit-course-modal

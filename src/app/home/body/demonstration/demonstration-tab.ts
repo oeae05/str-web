@@ -53,8 +53,8 @@ import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 import { SyncModal } from '@app/modals/sync-modal/sync-modal';
 import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal';
-import { EditZoneModal } from '@app/modals/edit-zone-modal/edit-zone-modal';
 import { EditCourseModal } from '@app/modals/edit-course-modal/edit-course-modal';
+import { EditZoneCoordinatesModal } from '@app/modals/edit-zone-coordinates-modal/edit-zone-coordinates-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -75,8 +75,8 @@ import { EditCourseModal } from '@app/modals/edit-course-modal/edit-course-modal
     EventDetailsModal,
     SyncModal,
     CreateZoneModal,
-    EditZoneModal,
     EditCourseModal,
+    EditZoneCoordinatesModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -136,9 +136,8 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   // Zone editing state
   isEditingZone = false;
   editingZoneIndex: number | null = null;
+  editingZoneCoordinates: ICoordinates[] | null = null;
   currentZoneAction: 'edit' | 'delete' | null = null;
-  showEditZonePropertiesModal = false;
-  editingZoneForProperties: IZone | null = null;
 
   // Zone creation state
   showCreateZoneModal = false;
@@ -553,53 +552,16 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   startEditingZone(zoneIndex: number, zone: ICoordinates[]) {
     this.editingZoneIndex = zoneIndex;
+    this.editingZoneCoordinates = zone;
     this.isEditingZone = true;
     this.currentZoneAction = null;
-
-    // Set the zone for properties editing
-    if (this.demonstration) {
-      this.editingZoneForProperties = this.demonstration.zones[zoneIndex];
-      this.showEditZonePropertiesModal = true;
-    }
-
-    this.mapService.enterZoneEditMode(
-      zoneIndex,
-      zone,
-      (updatedZone) => this.saveEditedZone(updatedZone),
-      () => this.cancelZoneEdit(),
-    );
-
-    toast.info(
-      'Mode édition de zone activé. Cliquez sur un point pour le déplacer/supprimer, ou sur la carte pour ajouter un point.',
-    );
   }
 
-  async saveEditedZone(updatedZone?: ICoordinates[]) {
-    if (!this.demonstration || this.editingZoneIndex === null) return;
-
-    const coordinates = updatedZone || this.mapService.getCurrentEditedZone();
-    if (!coordinates) {
-      toast.error('Impossible de récupérer la zone éditée');
-      return;
-    }
-
-    // Update the zones array
-    const zones = [...this.demonstration.zones];
-    zones[this.editingZoneIndex] = {
-      ...zones[this.editingZoneIndex],
-      coordinates: coordinates,
-    };
-
-    // Clean zones for PATCH (remove id, eventId, createdAt, updatedAt)
-    const cleanedZones = this.cleanZonesForPatch(zones);
-
-    // Save to API - PATCH the complete demonstration
-    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      zones: cleanedZones,
-    });
-
-    toast.success('Zone mise à jour avec succès');
-    this.cancelZoneEdit();
+  async onZoneCoordinatesSaved() {
+    // Modal handled the save, now clean up and reload
+    this.isEditingZone = false;
+    this.editingZoneIndex = null;
+    this.editingZoneCoordinates = null;
 
     // Reload demonstration
     await this.loadDemonstration();
@@ -608,13 +570,11 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  cancelZoneEdit() {
-    this.mapService.exitZoneEditMode();
+  onZoneCoordinatesCancelled() {
+    // Modal handled the cleanup
     this.isEditingZone = false;
     this.editingZoneIndex = null;
-    this.currentZoneAction = null;
-    this.showEditZonePropertiesModal = false;
-    this.editingZoneForProperties = null;
+    this.editingZoneCoordinates = null;
 
     // Redraw zones normally
     if (this.demonstration) {
@@ -622,42 +582,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  async saveZoneProperties(properties: { name: string; description: string }) {
-    if (!this.demonstration || this.editingZoneIndex === null) return;
-
-    // Update the zone's properties
-    const zones = [...this.demonstration.zones];
-    zones[this.editingZoneIndex] = {
-      ...zones[this.editingZoneIndex],
-      name: properties.name,
-      description: properties.description,
-    };
-
-    // Clean zones for PATCH
-    const cleanedZones = this.cleanZonesForPatch(zones);
-
-    // Save to API
-    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      zones: cleanedZones,
-    });
-
-    toast.success('Propriétés de la zone mises à jour');
-
-    // Close modal
-    this.showEditZonePropertiesModal = false;
-    this.editingZoneForProperties = null;
-
-    // Reload demonstration
-    await this.loadDemonstration();
-    if (this.demonstration) {
-      this.addZonesToMap(this.demonstration.zones);
-    }
-  }
-
-  cancelZonePropertiesEdit() {
-    this.showEditZonePropertiesModal = false;
-    this.editingZoneForProperties = null;
-  }
 
   async deleteZone(zoneIndex: number) {
     if (!this.demonstration) return;
