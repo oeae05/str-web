@@ -396,7 +396,7 @@ export class MapService {
 
     courses.forEach((course) => {
       if (!course.route || course.route.length < 2) {
-        console.warn('drawCourses - course sans route ou route trop courte:', course.name);
+        console.warn('drawCourses - parcours sans route ou route trop courte:', course.name);
         return;
       }
 
