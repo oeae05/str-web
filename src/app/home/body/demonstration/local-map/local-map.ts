@@ -138,6 +138,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.tileLayer = L.tileLayer('http://localhost:3000/uploads/{z}/{x}/{y}.png', {
       minZoom: 12,
       maxZoom: 20,
+      attribution:'StrasTaRoute',
     });
 
     // Add tile layer to map
