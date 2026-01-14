@@ -24,4 +24,8 @@ export class EventDetailsService {
     const body = { status };
     return this.apiService.patch<IDemonstration>(`event/${eventId}/status`, { body });
   }
+
+  deleteEvent(eventId: number): Observable<ApiResponse<null>> {
+    return this.apiService.delete(`event/${eventId}`);
+  }
 }
