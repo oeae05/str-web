@@ -12,7 +12,9 @@
 
   <div class="all-demo-layout">
     <aside class="filters">
-      <app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
+      <app-demonstration-filter
+        (filterChanged)="onFilterChanged($event)"
+      ></app-demonstration-filter>
     </aside>
 
     <section class="right-panel">
@@ -53,9 +55,10 @@
                   </td>
                   <td>
                     <span class="status-badge" [attr.data-status]="demonstration.status">
-                      {{ demonstration.status === 'EN_ATTENTE'
-                      ? 'En cours de planification'
-                      : 'Validé'
+                      {{
+                        demonstration.status === 'EN_ATTENTE'
+                          ? 'En cours de planification'
+                          : 'Validé'
                       }}
                     </span>
                   </td>

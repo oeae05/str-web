@@ -68,15 +68,11 @@ export class EventDetailsModal {
         break;
 
       case 'startDate':
-        this.editValues[field] = this.formatDateForInput(
-          this.demonstration.startDate,
-        );
+        this.editValues[field] = this.formatDateForInput(this.demonstration.startDate);
         break;
 
       case 'endDate':
-        this.editValues[field] = this.formatDateForInput(
-          this.demonstration.endDate,
-        );
+        this.editValues[field] = this.formatDateForInput(this.demonstration.endDate);
         break;
 
       case 'status':
@@ -96,15 +92,8 @@ export class EventDetailsModal {
 
     const request$ =
       field === 'status'
-        ? this.eventDetailsService.updateStatus(
-          this.demonstration.id,
-          value,
-        )
-        : this.eventDetailsService.updateField(
-          this.demonstration.id,
-          field,
-          value,
-        );
+        ? this.eventDetailsService.updateStatus(this.demonstration.id, value)
+        : this.eventDetailsService.updateField(this.demonstration.id, field, value);
 
     request$.subscribe({
       next: (res) => {

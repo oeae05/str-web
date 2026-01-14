@@ -58,9 +58,7 @@ export class AllDemonstration implements OnInit {
       `${this.newDemonstration.startDate} ${this.newDemonstration.startTime}`,
     );
 
-    const endDate = new Date(
-      `${this.newDemonstration.endDate} ${this.newDemonstration.endTime}`,
-    );
+    const endDate = new Date(`${this.newDemonstration.endDate} ${this.newDemonstration.endTime}`);
 
     if (this.newDemonstration.title === '') {
       toast.error('Le titre de la démonstration ne peut pas être vide.');
@@ -93,7 +91,6 @@ export class AllDemonstration implements OnInit {
       console.error('Failed to add demonstration:', error);
     }
   }
-
 
   goToDemonstration(id: number) {
     this.router.navigate(['/home/demonstration', id]);

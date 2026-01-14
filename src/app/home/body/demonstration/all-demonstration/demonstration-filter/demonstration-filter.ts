@@ -1,11 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  Output,
-  inject,
-  OnInit,
-  DestroyRef,
-} from '@angular/core';
+import { Component, EventEmitter, Output, inject, OnInit, DestroyRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { LucideAngularModule, RotateCcw } from 'lucide-angular';
@@ -38,9 +31,7 @@ export class DemonstrationFilter implements OnInit {
     this.filterForm.valueChanges
       .pipe(
         debounceTime(300),
-        distinctUntilChanged(
-          (a, b) => JSON.stringify(a) === JSON.stringify(b),
-        ),
+        distinctUntilChanged((a, b) => JSON.stringify(a) === JSON.stringify(b)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((value) => {
@@ -59,7 +50,7 @@ export class DemonstrationFilter implements OnInit {
         startDate: '',
         endDate: '',
       },
-      { emitEvent: true } // important : déclenche valueChanges
+      { emitEvent: true }, // important : déclenche valueChanges
     );
   }
 }

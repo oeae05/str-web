@@ -49,15 +49,13 @@ export class TeamsModal implements OnInit, OnChanges {
   async fetchTeams() {
     if (!this.demonstration) return;
 
-    this.apiService
-      .get<ITeam[]>(`teams`)
-      .subscribe({
-        next: (res) => {
-          if (res && res.data) {
-            this.eventTeams = res.data.filter((team) => team.eventId === this.demonstration!.id);
-          }
-        },
-      });
+    this.apiService.get<ITeam[]>(`teams`).subscribe({
+      next: (res) => {
+        if (res && res.data) {
+          this.eventTeams = res.data.filter((team) => team.eventId === this.demonstration!.id);
+        }
+      },
+    });
   }
 
   async fetchMembers() {
