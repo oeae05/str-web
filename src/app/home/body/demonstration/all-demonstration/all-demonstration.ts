@@ -18,9 +18,7 @@ import { MapService } from '@services/map/map.service';
   styleUrl: './all-demonstration.scss',
 })
 export class AllDemonstration implements OnInit {
-  //filtred
   demonstrations: IDemonstration[] = [];
-  //all
   private allDemonstrations: IDemonstration[] = [];
   showModal = false;
   demonstationService = inject(DemonstrationService);

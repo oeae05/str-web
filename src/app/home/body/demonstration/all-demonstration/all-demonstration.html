@@ -1,52 +1,72 @@
-<div class="all-demo-layout">
-  <aside class="filters">
-    <app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
-  </aside>
-
-  <section class="right-panel">
-    <div class="add-row">
-      <button class="add-btn" (click)="showModal = true">
-        <lucide-icon [name]="plusIcon"></lucide-icon>
-        Ajouter
-      </button>
+<div class="all-demo-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Quel évènement organisons-nous aujourd'hui ?</h1>
+      <p class="subtitle">Gérez vos évènements et leurs parcours en toute simplicité</p>
     </div>
+    <button class="add-btn" (click)="showModal = true">
+      <lucide-icon [name]="plusIcon"></lucide-icon>
+      Nouvel évènement
+    </button>
+  </div>
 
-    <div class="content">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Nom</th>
-            <th scope="col">Debut</th>
-            <th scope="col">Fin</th>
-            <th scope="col">Statut</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (demonstration of demonstrations; track demonstration.id) {
-            <tr
-              role="button"
-              tabindex="0"
-              (click)="
-                goToDemonstration(demonstration.id); showDemonstrationRoute(demonstration.id)
-              "
-              (keydown.enter)="goToDemonstration(demonstration.id)"
-            >
-              <td>{{ demonstration.title }}</td>
-              <td>
-                {{ demonstration.startDate | date: 'dd/MM/yyyy' }} -
-                {{ demonstration.startDate | date: 'HH:mm' }}
-              </td>
-              <td>
-                {{ demonstration.endDate | date: 'dd/MM/yyyy' }} -
-                {{ demonstration.endDate | date: 'HH:mm' }}
-              </td>
-              <td>{{ demonstration.status }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+  <div class="all-demo-layout">
+    <aside class="filters">
+      <app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
+    </aside>
+
+    <section class="right-panel">
+      <div class="content">
+        @if (demonstrations.length === 0) {
+          <div class="empty-state">
+            <p>Aucun évènement trouvé</p>
+            <span>Créez votre premier évènement pour commencer</span>
+          </div>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col">Début</th>
+                <th scope="col">Fin</th>
+                <th scope="col">Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (demonstration of demonstrations; track demonstration.id) {
+                <tr
+                  role="button"
+                  tabindex="0"
+                  (click)="
+                    goToDemonstration(demonstration.id); showDemonstrationRoute(demonstration.id)
+                  "
+                  (keydown.enter)="goToDemonstration(demonstration.id)"
+                >
+                  <td>{{ demonstration.title }}</td>
+                  <td>
+                    {{ demonstration.startDate | date: 'dd/MM/yyyy' }} -
+                    {{ demonstration.startDate | date: 'HH:mm' }}
+                  </td>
+                  <td>
+                    {{ demonstration.endDate | date: 'dd/MM/yyyy' }} -
+                    {{ demonstration.endDate | date: 'HH:mm' }}
+                  </td>
+                  <td>
+                    <span class="status-badge" [attr.data-status]="demonstration.status">
+                      {{ demonstration.status === 'EN_ATTENTE'
+                      ? 'En cours de planification'
+                      : 'Validé'
+                      }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+  </div>
 </div>
 
 @if (showModal) {

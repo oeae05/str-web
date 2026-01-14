@@ -1,7 +1,16 @@
-import { Component, EventEmitter, Output, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Output,
+  inject,
+  OnInit,
+  DestroyRef,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Plus, RotateCcw } from 'lucide-angular';
+import { LucideAngularModule, RotateCcw } from 'lucide-angular';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
 
 @Component({
@@ -11,9 +20,13 @@ import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
   templateUrl: './demonstration-filter.html',
   styleUrl: './demonstration-filter.scss',
 })
-export class DemonstrationFilter {
+export class DemonstrationFilter implements OnInit {
   @Output() filterChanged = new EventEmitter<IDemonstrationFilter>();
-  fb = inject(FormBuilder);
+
+  private fb = inject(FormBuilder);
+  private destroyRef = inject(DestroyRef);
+
+  readonly ReloadIcon = RotateCcw;
 
   filterForm = this.fb.group({
     name: [''],
@@ -21,19 +34,32 @@ export class DemonstrationFilter {
     endDate: [''],
   });
 
-  applyFilter() {
-    this.filterChanged.emit(this.filterForm.value);
+  ngOnInit(): void {
+    this.filterForm.valueChanges
+      .pipe(
+        debounceTime(300),
+        distinctUntilChanged(
+          (a, b) => JSON.stringify(a) === JSON.stringify(b),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((value) => {
+        this.filterChanged.emit({
+          name: value.name ?? '',
+          startDate: value.startDate ?? '',
+          endDate: value.endDate ?? '',
+        });
+      });
   }
 
-  readonly ReloadIcon = RotateCcw;
-  readonly plusIcon = Plus;
-
-  resetFilter() {
-    this.filterForm.reset({
-      name: '',
-      startDate: '',
-      endDate: '',
-    });
-    this.applyFilter();
+  resetFilter(): void {
+    this.filterForm.reset(
+      {
+        name: '',
+        startDate: '',
+        endDate: '',
+      },
+      { emitEvent: true } // important : déclenche valueChanges
+    );
   }
 }

@@ -149,7 +149,7 @@
                 [img]="demonstration?.status === 'VALIDEE' ? CheckIcon : ClockIcon"
                 size="16"
               ></lucide-icon>
-              {{ demonstration?.status === 'VALIDEE' ? 'Validée' : 'En attente' }}
+              {{ demonstration?.status === 'VALIDEE' ? 'Validée' : 'En cours de planification' }}
             </span>
             @if (demonstration?.status !== 'VALIDEE') {
               <button class="btn-icon edit" (click)="startEditing('status')" title="Modifier">
