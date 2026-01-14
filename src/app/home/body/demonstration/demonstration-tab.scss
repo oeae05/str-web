@@ -147,18 +147,15 @@
   background-color: rgb(23, 27, 33);
 }
 
-.duo-display-container {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
 .full-map-container {
   flex-grow: 1;
   height: 100%;
+  width: 100%;
+  transition: height 0.3s ease;
+
+  &.with-timeline {
+    height: calc(100% - 35vh);
+  }
 }
 
 .map-container {
@@ -254,7 +251,6 @@
       cursor: pointer;
       background-color: #fff;
       border: 1px solid #e0e0e0;
-      border-left: 4px solid transparent;
       transition: all 0.2s;
 
       &:hover {

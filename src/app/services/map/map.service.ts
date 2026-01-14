@@ -310,6 +310,7 @@ export class MapService {
   addZone(
     geometry: ICoordinates[][],
     onZoneClick?: (zoneIndex: number, zone: ICoordinates[]) => void,
+    skipFitBounds = false,
   ) {
     if (!this.map) return;
 
@@ -351,7 +352,7 @@ export class MapService {
       }
     });
 
-    if (bounds.isValid()) {
+    if (!skipFitBounds && bounds.isValid()) {
       this.map.fitBounds(bounds);
     }
   }
@@ -377,7 +378,7 @@ export class MapService {
     }
   }
 
-  drawCourses(courses: ICourse[]) {
+  drawCourses(courses: ICourse[], skipFitBounds = false) {
     if (!this.map || !courses) {
       return;
     }
@@ -390,7 +391,7 @@ export class MapService {
 
     courses.forEach((course) => {
       if (!course.route || course.route.length < 2) {
-        console.warn('drawCourses - course sans route ou route trop courte:', course.name);
+        console.warn('drawCourses - parcours sans route ou route trop courte:', course.name);
         return;
       }
 
@@ -411,9 +412,9 @@ export class MapService {
       this.coursePolylines.set(course.id, [polyline]);
     });
 
-    if (bounds.isValid()) {
+    if (!skipFitBounds && bounds.isValid()) {
       this.map.fitBounds(bounds);
-    } else {
+    } else if (!skipFitBounds) {
       console.warn('drawCourses - bounds invalides, pas de zoom');
     }
   }
