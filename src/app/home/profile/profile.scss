@@ -1,0 +1,214 @@
+@use '../../../globalVariables.scss' as *;
+@use 'sass:color';
+
+* {
+  box-sizing: border-box;
+}
+
+.container {
+  padding: $medium-spacing;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+}
+
+h2 {
+  color: $text-color-light;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  font-size: 1.5rem;
+  margin-bottom: $medium-spacing;
+  text-align: center;
+}
+
+.card {
+  background-color: $secondary-color;
+  color: $text-color-light;
+  padding: $large-spacing;
+  border-radius: $border-radius-large;
+  max-width: 560px;
+  width: 100%;
+  box-shadow: $box-shadow;
+  display: flex;
+  flex-direction: column;
+  gap: $medium-spacing;
+  border: 2px solid $text-color-light;
+}
+
+.card-title {
+  margin: 0;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  font-size: 1.1rem;
+  color: $accent-color;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid rgba($accent-color, 0.3);
+  padding-bottom: $small-spacing;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $small-spacing;
+
+  label {
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    color: $text-color-light;
+    font-size: $font-size-base;
+  }
+}
+
+.value {
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  color: $text-color-light;
+  font-size: 1.1rem;
+  padding: $small-spacing;
+  background-color: rgba($primary-color, 0.5);
+  border-radius: $border-radius-small;
+}
+
+.input-group .input {
+  display: block;
+  width: 100%;
+  height: 50px;
+  background-color: $primary-color;
+  color: $text-color-light;
+  border: none;
+  border-radius: 15px;
+  padding: 0 20px;
+  opacity: 1;
+  position: relative;
+  visibility: visible;
+}
+
+.input:focus {
+  outline: none;
+  border-color: $accent-color;
+  box-shadow: 0 0 0 2px rgba($accent-color, 0.2);
+}
+
+.input::placeholder {
+  color: rgba($text-color-light, 0.5);
+}
+
+.user-label {
+  position: absolute;
+  left: $small-spacing;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $text-color-light;
+  font-family: $font-family;
+  pointer-events: none;
+  transition: all 0.3s ease;
+  background-color: $secondary-color;
+  padding: 0 4px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $small-spacing;
+  margin-top: $medium-spacing;
+  justify-content: flex-end;
+}
+
+.btn-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $small-spacing;
+  padding: $small-spacing $medium-spacing;
+  background-color: $accent-color;
+  color: $text-color-dark;
+  border: none;
+  border-radius: $border-radius-small;
+  font-family: $font-family;
+  font-weight: $font-weight-bold;
+  font-size: $font-size-base;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($accent-color, $lightness: -10%);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.btn-cancel {
+  background-color: $color-danger;
+  color: $text-color-light;
+  border-radius: $border-radius-small;
+
+  &:hover:not(:disabled) {
+    background-color: color.adjust($color-danger, $lightness: -10%);
+  }
+}
+
+.checkbox-group {
+  display: flex;
+  align-items: center;
+  gap: $small-spacing;
+  margin-top: $small-spacing;
+  color: $text-color-light;
+
+  input[type='checkbox'] {
+    position: static !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: $accent-color;
+  }
+
+  label {
+    cursor: pointer;
+    font-family: $font-family;
+    font-size: $font-size-base;
+    line-height: 1.2;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba($primary-color, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background-color: $secondary-color;
+  padding: $large-spacing;
+  border-radius: $border-radius-large;
+  max-width: 500px;
+  width: 90%;
+  box-shadow: $box-shadow;
+  border: 2px solid $color-danger;
+
+  h3 {
+    color: $color-danger;
+    font-family: $font-family;
+    font-weight: $font-weight-bold;
+    margin-bottom: $medium-spacing;
+  }
+
+  p {
+    color: $text-color-light;
+    font-family: $font-family;
+    margin-bottom: $medium-spacing;
+  }
+}

@@ -83,11 +83,11 @@
   &:hover {
     background-color: rgba(255, 255, 255, 0.1);
 
-    lucide-icon {
+    .tool-item-onhover {
       color: $accent-color;
     }
 
-    .tool-label {
+    span {
       color: $accent-color;
     }
   }
@@ -254,7 +254,6 @@
       cursor: pointer;
       background-color: #fff;
       border: 1px solid #e0e0e0;
-      border-left: 4px solid transparent;
       transition: all 0.2s;
 
       &:hover {
@@ -381,5 +380,51 @@
   to {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+  }
+}
+
+.warning-point-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 1100;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #d97706;
+    transform: scale(1.05);
+  }
+
+  &.active {
+    background: #d97706;
+    animation: pulse 1.5s infinite;
+  }
+
+  lucide-icon {
+    color: white;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
   }
 }

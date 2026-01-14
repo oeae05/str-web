@@ -1,0 +1,76 @@
+<div class="container">
+  <h2>Profil administrateur</h2>
+
+  <div class="card">
+    <h3 class="card-title">Informations</h3>
+    <div class="field">
+      <div class="label-text">Nom d'utilisateur</div>
+      <div class="value">{{ email }}</div>
+    </div>
+
+    <h3 class="card-title">Changer de mot de passe</h3>
+    <div class="input-group">
+      <input
+        type="password"
+        class="input"
+        placeholder="Ancien mot de passe"
+        [(ngModel)]="oldPassword"
+      />
+    </div>
+    <div class="input-group">
+      <input
+        type="password"
+        class="input"
+        placeholder="Nouveau mot de passe"
+        [(ngModel)]="newPassword"
+      />
+    </div>
+
+    <div class="input-group">
+      <input
+        type="password"
+        class="input"
+        placeholder="Confirmer le mot de passe"
+        [(ngModel)]="confirmPassword"
+      />
+    </div>
+
+    <div class="actions">
+      <button class="btn-submit" (click)="changePassword()" [disabled]="loading">
+        Changer le mot de passe
+      </button>
+      <button class="btn-delete important" (click)="openDeleteModal()" [disabled]="loading">
+        Supprimer le compte
+      </button>
+    </div>
+
+    <!-- Modal de suppression de compte -->
+    <div class="modal-backdrop" *ngIf="showDeleteModal">
+      <div class="modal">
+        <h3>Confirmer la suppression du compte</h3>
+        <div class="input-group">
+          <input
+            type="password"
+            class="input"
+            placeholder="Mot de passe"
+            [(ngModel)]="deletePassword"
+          />
+        </div>
+        <div class="checkbox-group">
+          <input type="checkbox" id="acceptDelete" [(ngModel)]="acceptDelete" />
+          <label for="acceptDelete">J'accepte la suppression définitive de mon compte</label>
+        </div>
+        <div class="actions">
+          <button
+            class="btn-submit"
+            (click)="confirmDeleteAccount()"
+            [disabled]="!deletePassword || !acceptDelete || loading"
+          >
+            Supprimer
+          </button>
+          <button class="btn-nav" (click)="closeDeleteModal()" [disabled]="loading">Annuler</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

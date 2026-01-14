@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
-import { CirclePlus, LucideAngularModule, RefreshCw, Search } from 'lucide-angular';
+import { CirclePlus, LucideAngularModule, RefreshCw, Search, X } from 'lucide-angular';
 import { IEquipment } from '@interfaces/response-types';
 import { IStreetSelection, IStreet } from '@interfaces/street-types';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -26,6 +26,7 @@ import { VectorTileService } from '@services/map/vector-tile.service';
 export class DemonstrationDrawer {
   readonly SearchIcon = Search;
   readonly RefreshIcon = RefreshCw;
+  readonly CirclePlus = CirclePlus;
 
   showEquipmentModal = false;
   dropdownOpen = false;
@@ -36,13 +37,12 @@ export class DemonstrationDrawer {
   @Input() ListOfEquipments: IEquipment[] = [];
   @Output() showModal = new EventEmitter<boolean>();
   @Output() searchQueryChanged = new EventEmitter<string>();
-  @Output() equipmentFilterChanged = new EventEmitter<number[]>();
+  @Output() equipmentFilterChanged = new EventEmitter<number[] | null>();
+  @Output() closed = new EventEmitter<void>();
+
   // Emits a structured selection so the map can zoom to the street
   @Output() streetSelected = new EventEmitter<IStreetSelection>();
   @Output() filtersReset = new EventEmitter<void>();
-
-  readonly CirclePlus = CirclePlus;
-
   suggestions: IStreetSelection[] = [];
   suggestionsOpen = false;
   // composite key => { street, city, count }
@@ -60,6 +60,10 @@ export class DemonstrationDrawer {
 
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
+  }
+
+  closeModal() {
+    this.closed.emit();
   }
 
   toggleEquipment(id: number) {
@@ -80,10 +84,10 @@ export class DemonstrationDrawer {
   }
 
   private emitFilterChange() {
-    if (this.filterEnabled && this.selectedEquipments.length > 0) {
-      this.equipmentFilterChanged.emit(this.selectedEquipments);
+    if (!this.filterEnabled) {
+      this.equipmentFilterChanged.emit(null);
     } else {
-      this.equipmentFilterChanged.emit([]);
+      this.equipmentFilterChanged.emit(this.selectedEquipments);
     }
   }
 
@@ -228,4 +232,6 @@ export class DemonstrationDrawer {
     if (city) parts.push(city);
     return parts.join(', ');
   }
+
+  protected readonly XIcon = X;
 }

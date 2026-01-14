@@ -1,21 +1,25 @@
 <div class="course-modal-content" cdkDrag>
   @if (!isRecordingRoute) {
     <h2 cdkDragHandle class="modal-header">
-      Créer une nouvelle course
-      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+      Créer une nouvelle parcours
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
     </h2>
   } @else {
     <h2 cdkDragHandle class="modal-header-minimal">
       <span class="drag-indicator">⋮⋮</span>
       <span class="recording-status">Mode tracé du parcours</span>
-      <button class="modal-close-btn" (click)="closeModal()" aria-label="Fermer">✕</button>
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
     </h2>
   }
 
   <div class="modal-body">
     @if (!isRecordingRoute) {
       <div class="form-group">
-        <label for="course-name">Nom de la course *</label>
+        <label for="course-name">Nom du parcours *</label>
         <input
           id="course-name"
           type="text"
@@ -131,7 +135,7 @@
       <button class="btn-secondary" (click)="closeModal()">Annuler</button>
       <button class="btn-primary" (click)="saveCourse()">
         <lucide-icon [img]="CheckIcon"></lucide-icon>
-        Créer la course
+        Créer le parcours
       </button>
     </div>
   }

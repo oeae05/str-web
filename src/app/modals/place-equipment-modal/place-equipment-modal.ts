@@ -1,9 +1,10 @@
-import { Component, inject, Input, Output, OnInit, EventEmitter } from '@angular/core';
-import { Check, LucideAngularModule } from 'lucide-angular';
+import { Component, inject, Input, Output, OnInit, OnDestroy, EventEmitter } from '@angular/core';
+import { Check, LucideAngularModule, X } from 'lucide-angular';
 import {
   IEquipment,
   IEquipmentPlacement,
   IPointOfInterest,
+  ICoordinates,
   ApiRequestOptions,
   IDemonstration,
 } from '@interfaces/response-types';
@@ -13,6 +14,7 @@ import { environment } from '@env/environment';
 import { MapService } from '@services/map/map.service';
 import { toast } from 'ngx-sonner';
 import { DragDropModule } from '@angular/cdk/drag-drop';
+import * as L from 'leaflet';
 
 @Component({
   selector: 'app-place-equipment-modal',
@@ -21,7 +23,7 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
   styleUrl: './place-equipment-modal.scss',
   standalone: true,
 })
-export class PlaceEquipmentModal implements OnInit {
+export class PlaceEquipmentModal implements OnInit, OnDestroy {
   @Input() ListOfEquipments: IEquipment[] = [];
   @Input() event: IDemonstration | null = {
     id: 0,
@@ -30,7 +32,7 @@ export class PlaceEquipmentModal implements OnInit {
     title: '',
     description: '',
     courses: [],
-    geometries: [[]],
+    zones: [],
     createdAt: '',
     updatedAt: '',
     equipmentPlacements: [],
@@ -45,7 +47,7 @@ export class PlaceEquipmentModal implements OnInit {
   isModalOpen = false;
   protected selectedPOIId = '-1';
   dropdownOpen = false;
-  selectedEquipments: Record<number, number> = {};
+  selectedEquipment: IEquipment | null = null;
   EventPois: IPointOfInterest[] = [];
 
   apiService = inject(ApiService);
@@ -55,25 +57,32 @@ export class PlaceEquipmentModal implements OnInit {
   selectedRemoveDate = '';
   latitude = 0;
   longitude = 0;
-  equipmentCoordinate = [
-    {
-      latitude: 0,
-      longitude: 0,
-    },
-  ];
-  isRecordingPoint = true;
+  equipmentCoordinate: ICoordinates[] = [];
+  isRecordingPoint = false;
+  manualQuantity: number | null = null;
   private map: L.Map | null = null;
+  private tempMarkers: L.Layer[] = [];
+  private tempPolyline: L.Polyline | null = null;
 
   async ngOnInit() {
     await this.loadEventPois();
     await this.loadEquipments();
     this.mapService.getMap().subscribe((map) => {
       this.map = map;
-      if (this.map) {
-        this.map.on('click', this.onMapClick.bind(this));
-      }
     });
   }
+
+  ngOnDestroy() {
+    console.log('ngOnDestroy - Nettoyage complet');
+    this.isRecordingPoint = false;
+    this.clearTempMarkers();
+    if (this.map && this.mapClickHandler) {
+      this.map.off('click', this.mapClickHandler);
+      console.log('Event listener supprimé');
+    }
+  }
+
+  private mapClickHandler: ((e: L.LeafletMouseEvent) => void) | null = null;
 
   async loadEventPois() {
     if (this.event?.interestPoints && this.event.interestPoints.length > 0) {
@@ -81,25 +90,190 @@ export class PlaceEquipmentModal implements OnInit {
     }
   }
 
+  selectEquipment(equipment: IEquipment) {
+    this.selectedEquipment = equipment;
+    this.dropdownOpen = false;
+    this.placerPoint();
+  }
+
   placerPoint() {
     this.annulerPoint();
     this.isRecordingPoint = true;
     this.equipmentCoordinate = [];
+    if (this.map) {
+      this.mapClickHandler = this.onMapClick.bind(this);
+      this.map.on('click', this.mapClickHandler);
+
+      this.map.getContainer().style.cursor = 'crosshair';
+
+      console.log('Mode placement activé - Event listener ajouté', {
+        zoom: this.map.getZoom(),
+        center: this.map.getCenter(),
+      });
+    }
   }
 
   annulerPoint() {
+    console.log('annulerPoint - Désactivation du mode placement');
+    this.isRecordingPoint = false;
     this.equipmentCoordinate = [];
+    this.clearTempMarkers();
+    if (this.map && this.mapClickHandler) {
+      this.map.off('click', this.mapClickHandler);
+      this.mapClickHandler = null;
+      this.map.getContainer().style.cursor = '';
+      console.log('Event listener supprimé');
+    }
   }
 
   private onMapClick(e: L.LeafletMouseEvent) {
-    if (this.isRecordingPoint) {
-      this.latitude = e.latlng.lat;
-      this.longitude = e.latlng.lng;
-      this.equipmentCoordinate.push({
-        latitude: this.latitude,
-        longitude: this.longitude,
-      });
+    console.log('onMapClick déclenché', {
+      isRecordingPoint: this.isRecordingPoint,
+      coords: e.latlng,
+      originalEvent: e.originalEvent,
+    });
+
+    if (!this.isRecordingPoint) {
+      console.log('Mode placement non actif - clic ignoré');
+      return;
     }
+
+    if (e.originalEvent) {
+      e.originalEvent.stopPropagation();
+    }
+
+    if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length >= 2) {
+      toast.error('Un véhicule nécessite exactement 2 points (arrière gauche et avant gauche)');
+      return;
+    }
+
+    this.latitude = e.latlng.lat;
+    this.longitude = e.latlng.lng;
+    this.equipmentCoordinate.push({
+      latitude: this.latitude,
+      longitude: this.longitude,
+    });
+    console.log('Point ajouté:', this.equipmentCoordinate.length, 'points au total', {
+      lat: this.latitude,
+      lng: this.longitude,
+    });
+    this.drawTempMarkers();
+
+    if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
+      this.isRecordingPoint = false;
+      if (this.map) {
+        this.map.getContainer().style.cursor = '';
+      }
+    }
+  }
+
+  private clearTempMarkers() {
+    this.tempMarkers.forEach((marker) => marker.remove());
+    this.tempMarkers = [];
+    if (this.tempPolyline) {
+      this.tempPolyline.remove();
+      this.tempPolyline = null;
+    }
+  }
+
+  private drawTempMarkers() {
+    if (!this.map) return;
+
+    this.clearTempMarkers();
+
+    if (this.selectedEquipment?.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
+      this.drawVehicleRectangle();
+      return;
+    }
+
+    this.equipmentCoordinate.forEach((coord) => {
+      const marker = L.circleMarker([coord.latitude, coord.longitude], {
+        radius: 6,
+        fillColor: '#ff6b6b',
+        color: '#fff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.8,
+      });
+      marker.addTo(this.map!);
+      this.tempMarkers.push(marker);
+    });
+
+    if (this.equipmentCoordinate.length >= 2) {
+      const latLngs = this.equipmentCoordinate.map((c) => L.latLng(c.latitude, c.longitude));
+      this.tempPolyline = L.polyline(latLngs, {
+        color: '#ff6b6b',
+        weight: 3,
+        opacity: 0.7,
+        dashArray: '10, 5',
+      });
+      this.tempPolyline.addTo(this.map!);
+    }
+  }
+
+  private drawVehicleRectangle() {
+    if (!this.map || !this.selectedEquipment || this.equipmentCoordinate.length !== 2) return;
+
+    const rearLeft = this.equipmentCoordinate[0];
+    const frontLeft = this.equipmentCoordinate[1];
+
+    // Calculer l'angle de rotation basé sur les deux points
+    const dLat = frontLeft.latitude - rearLeft.latitude;
+    const dLon = frontLeft.longitude - rearLeft.longitude;
+    const angle = Math.atan2(dLon, dLat);
+
+    // Récupérer les dimensions du véhicule (en mètres)
+    // const vehicleLength = this.selectedEquipment.length;
+    const vehicleWidth = this.selectedEquipment.width;
+
+    // Calculer les 4 coins du rectangle
+    // Point 1: Arrière gauche (déjà donné)
+    const p1 = L.latLng(rearLeft.latitude, rearLeft.longitude);
+
+    // Point 2: Avant gauche (déjà donné)
+    const p2 = L.latLng(frontLeft.latitude, frontLeft.longitude);
+
+    // Calculer la largeur en degrés (approximation)
+    // 1 mètre ≈ 0.000009 degrés de latitude
+    // Pour la longitude, il faut tenir compte de la latitude
+    const metersToLatDegrees = vehicleWidth / 111320;
+    const metersToLonDegrees =
+      vehicleWidth / (111320 * Math.cos((rearLeft.latitude * Math.PI) / 180));
+
+    // Vecteur perpendiculaire pour la largeur (rotation de 90 degrés)
+    const perpAngle = angle - Math.PI / 2;
+    const widthLatOffset = metersToLatDegrees * Math.cos(perpAngle);
+    const widthLonOffset = metersToLonDegrees * Math.sin(perpAngle);
+
+    // Point 3: Avant droite
+    const p3 = L.latLng(frontLeft.latitude + widthLatOffset, frontLeft.longitude + widthLonOffset);
+
+    // Point 4: Arrière droite
+    const p4 = L.latLng(rearLeft.latitude + widthLatOffset, rearLeft.longitude + widthLonOffset);
+
+    // Dessiner le rectangle
+    const rectangle = L.polygon([p1, p2, p3, p4], {
+      color: '#3388ff',
+      weight: 3,
+      fillColor: '#3388ff',
+      fillOpacity: 0.3,
+    });
+    rectangle.addTo(this.map);
+
+    this.tempMarkers.push(rectangle);
+
+    [p1, p2, p3, p4].forEach((point, index) => {
+      const marker = L.circleMarker(point, {
+        radius: 4,
+        fillColor: index === 0 ? '#ff0000' : '#3388ff', // Rouge pour arrière gauche
+        color: '#fff',
+        weight: 1,
+        opacity: 1,
+        fillOpacity: 0.8,
+      });
+      marker.addTo(this.map!);
+      this.tempMarkers.push(marker);
+    });
   }
 
   async loadEquipments() {
@@ -109,21 +283,12 @@ export class PlaceEquipmentModal implements OnInit {
       this.apiService.get<IEquipment[]>('equipments').subscribe((res) => {
         if (res.success && res.data) {
           this.ListOfEquipments = res.data;
-          this.initQuantities();
         } else {
           console.error('Erreur chargement équipements', res.error);
         }
         resolve();
       });
     });
-  }
-
-  private initQuantities() {
-    if (!this.ListOfEquipments) return;
-    for (const e of this.ListOfEquipments) {
-      const id = e.id;
-      this.selectedEquipments[id] = this.selectedEquipments[id] ?? 0;
-    }
   }
 
   onPOIChange() {
@@ -147,15 +312,105 @@ export class PlaceEquipmentModal implements OnInit {
   }
 
   closeModal() {
+    console.log('closeModal - Fermeture du modal');
+    this.annulerPoint();
+    this.clearTempMarkers();
+    this.selectedEquipment = null;
+    this.isRecordingPoint = false;
     this.isModalOpen = false;
     this.closed.emit(false);
   }
 
   async saveSelection() {
+    console.log('saveSelection appelé', {
+      selectedEquipment: this.selectedEquipment,
+      coordinatesCount: this.equipmentCoordinate.length,
+      isRecordingPoint: this.isRecordingPoint,
+    });
+
+    if (!this.selectedEquipment) {
+      toast.error('Aucun équipement sélectionné');
+      return;
+    }
+
+    if (this.equipmentCoordinate.length === 0) {
+      toast.error('Aucun point placé sur la carte. Cliquez sur la carte pour placer des points.');
+      console.error('equipmentCoordinate est vide');
+      return;
+    }
+
+    // Validation spécifique pour les véhicules
+    if (this.selectedEquipment.type === 'vehicle' && this.equipmentCoordinate.length !== 2) {
+      toast.error('Un véhicule nécessite exactement 2 points (arrière gauche et avant gauche)');
+      return;
+    }
+
+    // Ajuster les coordonnées du véhicule pour correspondre à sa longueur réelle
+    if (this.selectedEquipment.type === 'vehicle' && this.equipmentCoordinate.length === 2) {
+      const rearLeft = this.equipmentCoordinate[0];
+      const frontLeft = this.equipmentCoordinate[1];
+
+      // Calculer la distance actuelle entre les deux points (en mètres)
+      const currentDistance = this.calculateDistance(rearLeft, frontLeft) * 1000;
+      const targetDistance = this.selectedEquipment.length; // longueur du véhicule en mètres
+
+      // Si la distance ne correspond pas exactement à la longueur du véhicule, ajuster
+      if (Math.abs(currentDistance - targetDistance) > 0.1) {
+        // tolérance de 10cm
+        // Calculer l'angle entre les deux points
+        const dLat = frontLeft.latitude - rearLeft.latitude;
+        const dLon = frontLeft.longitude - rearLeft.longitude;
+        const angle = Math.atan2(dLon, dLat);
+
+        // Calculer la longueur en degrés
+        const metersToLatDegrees = targetDistance / 111320;
+        const metersToLonDegrees =
+          targetDistance / (111320 * Math.cos((rearLeft.latitude * Math.PI) / 180));
+
+        // Calculer le nouveau point avant gauche à la bonne distance
+        const newFrontLeft: ICoordinates = {
+          latitude: rearLeft.latitude + metersToLatDegrees * Math.cos(angle),
+          longitude: rearLeft.longitude + metersToLonDegrees * Math.sin(angle),
+        };
+
+        // Remplacer le deuxième point par le point ajusté
+        this.equipmentCoordinate[1] = newFrontLeft;
+      }
+    }
+
     if (!this.selectedPOIId) {
       toast.error("Aucun Point d'intérets sélectionné");
       return;
     }
+
+    // Validation des dates
+    if (!this.selectedDropOffDate || !this.selectedRemoveDate) {
+      toast.error('Veuillez sélectionner les dates de pose et de retrait');
+      return;
+    }
+
+    const dropOffDate = new Date(this.selectedDropOffDate);
+    const removeDate = new Date(this.selectedRemoveDate);
+    const eventStartDate = new Date(this.event?.startDate ?? '');
+    const eventEndDate = new Date(this.event?.endDate ?? '');
+
+    if (removeDate <= dropOffDate) {
+      toast.error('La date de retrait doit être après la date de pose');
+      return;
+    }
+
+    if (dropOffDate < eventStartDate) {
+      toast.error("La date de pose doit être comprise dans les dates de l'événement");
+      return;
+    }
+
+    if (removeDate > eventEndDate) {
+      toast.error("La date de retrait doit être comprise dans les dates de l'événement");
+      return;
+    }
+
+    // Utilise la quantité finale (manuelle ou calculée)
+    const quantity = this.finalQuantity;
 
     if (this.selectedPOIId !== '-1') {
       const poi = (this.EventPois || []).find((p) => String(p.id) === String(this.selectedPOIId));
@@ -163,24 +418,19 @@ export class PlaceEquipmentModal implements OnInit {
         toast.error("Point d'intérets introuvable");
         return;
       }
-      const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
-        .map(([equipmentId, quantity]) => ({
-          equipmentId: Number(equipmentId),
+
+      const payload: Partial<IEquipmentPlacement>[] = [
+        {
+          equipmentId: this.selectedEquipment.id,
           eventId: poi.eventId,
           interestPointId: poi.id,
-          quantity: Number(quantity),
-          coordinates: {
-            latitude: this.latitude,
-            longitude: this.longitude,
-          },
+          quantity: quantity,
+          coordinates: this.equipmentCoordinate,
           dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
           removalDate: new Date(this.selectedRemoveDate).toISOString(),
-        }))
-        .filter((p) => Number(p.quantity) > 0);
-      if (payload.length === 0) {
-        toast.error('Aucun équipement sélectionné');
-        return;
-      }
+        },
+      ];
+
       const apiRequestOptions: ApiRequestOptions = {
         body: payload,
         params: {},
@@ -190,11 +440,13 @@ export class PlaceEquipmentModal implements OnInit {
         .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
         .subscribe(async (res) => {
           if (res.success) {
-            this.selectedEquipments = {};
+            this.selectedEquipment = null;
+            this.clearTempMarkers();
+            this.equipmentCoordinate = [];
             try {
               this.mapService.addPOIMarkers(this.EventPois);
             } catch (err) {
-              console.warn('Failed to refresh map markers after saving placements', err);
+              console.warn('Échec du rafraîchissement des marqueurs après enregistrement', err);
             }
             this.closed.emit(false);
           } else {
@@ -202,23 +454,17 @@ export class PlaceEquipmentModal implements OnInit {
           }
         });
     } else {
-      const payload: Partial<IEquipmentPlacement>[] = Object.entries(this.selectedEquipments)
-        .map(([equipmentId, quantity]) => ({
-          equipmentId: Number(equipmentId),
+      const payload: Partial<IEquipmentPlacement>[] = [
+        {
+          equipmentId: this.selectedEquipment.id,
           eventId: this.event?.id,
-          quantity: Number(quantity),
-          coordinates: {
-            latitude: this.latitude,
-            longitude: this.longitude,
-          },
+          quantity: quantity,
+          coordinates: this.equipmentCoordinate,
           dropOffDate: new Date(this.selectedDropOffDate).toISOString(),
           removalDate: new Date(this.selectedRemoveDate).toISOString(),
-        }))
-        .filter((p) => Number(p.quantity) > 0);
-      if (payload.length === 0) {
-        toast.error('Aucun équipement sélectionné');
-        return;
-      }
+        },
+      ];
+
       const apiRequestOptions: ApiRequestOptions = {
         body: payload,
         params: {},
@@ -228,11 +474,13 @@ export class PlaceEquipmentModal implements OnInit {
         .post<IEquipmentPlacement[]>('equipment-placements', apiRequestOptions)
         .subscribe(async (res) => {
           if (res.success) {
-            this.selectedEquipments = {};
+            this.selectedEquipment = null;
+            this.clearTempMarkers();
+            this.equipmentCoordinate = [];
             try {
               this.mapService.addPOIMarkers(this.EventPois);
             } catch (err) {
-              console.warn('Failed to refresh map markers after saving placements', err);
+              console.warn('Échec du rafraîchissement des marqueurs après enregistrement', err);
             }
             this.closed.emit(false);
           } else {
@@ -242,20 +490,63 @@ export class PlaceEquipmentModal implements OnInit {
     }
   }
 
+  get autoCalculatedQuantity(): number {
+    // Pour les véhicules, la quantité est toujours 1
+    if (this.selectedEquipment?.type === 'vehicle') {
+      return 1;
+    }
+
+    if (this.equipmentCoordinate.length === 1) {
+      return 1;
+    }
+
+    if (!this.selectedEquipment || this.selectedEquipment.length <= 0) {
+      return 1;
+    }
+
+    let totalDistance = 0;
+    for (let i = 0; i < this.equipmentCoordinate.length - 1; i++) {
+      totalDistance +=
+        this.calculateDistance(this.equipmentCoordinate[i], this.equipmentCoordinate[i + 1]) * 1000;
+    }
+
+    // Calcule la quantité en fonction de la longueur de l'équipement
+    return Math.ceil(totalDistance / this.selectedEquipment.length);
+  }
+
+  get finalQuantity(): number {
+    return this.manualQuantity ?? this.autoCalculatedQuantity;
+  }
+
+  onQuantityChange(value: number) {
+    this.manualQuantity = value > 0 ? value : null;
+  }
+
+  resetQuantity() {
+    this.manualQuantity = null;
+  }
+
+  private calculateDistance(coord1: ICoordinates, coord2: ICoordinates): number {
+    const R = 6371;
+    const dLat = this.deg2rad(coord2.latitude - coord1.latitude);
+    const dLon = this.deg2rad(coord2.longitude - coord1.longitude);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(this.deg2rad(coord1.latitude)) *
+        Math.cos(this.deg2rad(coord2.latitude)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  private deg2rad(deg: number): number {
+    return deg * (Math.PI / 180);
+  }
+
   toggleDropdown() {
     this.dropdownOpen = !this.dropdownOpen;
   }
 
-  setQuantity(id: number, qty: number) {
-    const q = Math.floor(Number(qty) || 0);
-    if (!q || q <= 0) {
-      delete this.selectedEquipments[id];
-      return;
-    }
-    this.selectedEquipments[id] = q;
-  }
-
-  get selectedCount(): number {
-    return Object.values(this.selectedEquipments).filter((v) => Number(v) > 0).length;
-  }
+  protected readonly XIcon = X;
 }

@@ -1,5 +1,10 @@
 <div class="main-drawer-content" cdkDrag>
-  <h2 cdkDragHandle>Rechercher une adresse</h2>
+  <div class="modal-header" cdkDragHandle>
+    <h2 cdkDragHandle>Rechercher une adresse</h2>
+    <button class="btn-close" (click)="closeModal()">
+      <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+    </button>
+  </div>
 
   <div class="search-bar">
     <div class="InputContainer">

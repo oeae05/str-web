@@ -1,0 +1,106 @@
+<div class="modal-overlay" (click)="closeModal()" tabindex="0" (keydown.escape)="closeModal()">
+  <div
+    class="teams-modal"
+    (click)="$event.stopPropagation()"
+    tabindex="1"
+    (keydown.escape)="closeModal()"
+  >
+    <div class="modal-header">
+      <div class="header-title">
+        <lucide-icon [img]="UsersIcon" size="20"></lucide-icon>
+        <h3>Équipes</h3>
+      </div>
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="create-panel">
+        <h4>Nouvelle équipe</h4>
+        <div class="create-form">
+          <div class="input-field">
+            <label for="team-name">Nom</label>
+            <input
+              type="text"
+              id="team-name"
+              [(ngModel)]="newTeamName"
+              placeholder="Nom de l'équipe"
+            />
+          </div>
+          <div class="input-field">
+            <label for="team-name">Membres</label>
+            <div
+              class="dropdown"
+              tabindex="0"
+              role="button"
+              (click)="toggleMemberDropdown()"
+              (keydown.enter)="toggleMemberDropdown()"
+            >
+              <span class="dropdown-label">
+                {{
+                  selectedMemberIds.length > 0
+                    ? selectedMemberIds.length + ' membres'
+                    : 'Choisir des membres'
+                }}
+              </span>
+              <span class="arrow">{{ memberDropdownOpen ? '▼' : '►' }}</span>
+            </div>
+            @if (memberDropdownOpen) {
+              <div class="dropdown-panel">
+                @for (member of allMembers; track member.id) {
+                  <div class="dropdown-item">
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="selectedMemberIds.includes(member.id)"
+                        (change)="toggleMember(member.id)"
+                      />
+                      {{ member.firstName }} {{ member.lastName }}
+                    </label>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+          <button class="btn-create" (click)="createTeam()">
+            <lucide-icon [img]="PlusIcon" size="16"></lucide-icon>
+            Créer
+          </button>
+        </div>
+      </div>
+
+      <div class="list-panel">
+        <h4>Liste des équipes</h4>
+        <div class="teams-list">
+          @for (team of demonstration?.teams; track team.id) {
+            <div class="team-card">
+              <div class="team-info">
+                <span class="team-name">{{ team.name }}</span>
+                <span class="team-members">{{ team.members.length }} employés</span>
+              </div>
+              <div class="team-actions">
+                <button
+                  class="btn-icon"
+                  (click)="generatePlanning(team.id)"
+                  title="Télécharger le planning"
+                >
+                  <lucide-icon [img]="CalendarIcon" size="16"></lucide-icon>
+                </button>
+                <button class="btn-icon" (click)="openEditTeamModal(team)" title="Editer">
+                  <lucide-icon [img]="EditIcon" size="16"></lucide-icon>
+                </button>
+                <button class="btn-icon danger" (click)="deleteTeam(team.id)" title="Supprimer">
+                  <lucide-icon [img]="TrashIcon" size="16"></lucide-icon>
+                </button>
+              </div>
+            </div>
+          }
+          @if (!demonstration?.teams?.length) {
+            <p class="empty-state">Aucune équipe pour cet évènement</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

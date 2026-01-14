@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, inject, OnInit, OnDestroy, effect } from '@angular/core';
 import { LocalMapComponent } from '@app/home/body/demonstration/local-map/local-map';
 import { DemonstrationDrawer } from '@app/home/body/demonstration/sidebar/demonstration-drawer';
 import { ExportButtons } from '@app/home/header/home-nav-bar/export-buttons/export-buttons';
@@ -11,6 +11,9 @@ import {
   IPointOfInterest,
   IEquipmentPlacement,
   ICourse,
+  IWarningPoints,
+  IZone,
+  ITeam,
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
@@ -30,6 +33,9 @@ import {
   Construction,
   SquareDashedMousePointer,
   Route,
+  AlertTriangle,
+  Users,
+  Info,
 } from 'lucide-angular';
 import { NgIf } from '@angular/common';
 import { Timeline } from '@app/modals/timeline/timeline';
@@ -40,7 +46,13 @@ import { GeometryActionMenu } from './geometry-action-menu/geometry-action-menu'
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons';
 import * as L from 'leaflet';
 import { CourseService } from '@services/Course/course.service';
+import { WarningPointsService } from '@services/WarningPoints/warning-points.service';
 import { GeometryAction, GeometryType } from '@interfaces/actionType';
+import { AddWarningPointModal } from '@app/modals/add-warning-point-modal/add-warning-point-modal';
+import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
+import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
+import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
+import { SyncModal } from '@app/modals/sync-modal/sync-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -55,6 +67,11 @@ import { GeometryAction, GeometryType } from '@interfaces/actionType';
     CourseListModal,
     GeometryActionMenu,
     GeometryActionButtons,
+    AddWarningPointModal,
+    EditTeamModal,
+    TeamsModal,
+    EventDetailsModal,
+    SyncModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -84,6 +101,16 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly routeIcon = Route;
   selectedStreet: IStreetSelection | null = null;
   private lastExport: IStreetExport | null = null;
+  protected readonly AlertTriangleIcon = AlertTriangle;
+  protected readonly UsersIcon = Users;
+  protected readonly InfoIcon = Info;
+
+  warningPointsService = inject(WarningPointsService);
+
+  isPlacingWarningPoint = false;
+  pendingWarningPointCoords: ICoordinates | null = null;
+  showAddWarningPointModal = false;
+  warningPoints: IWarningPoints[] = [];
 
   isModalOpen = false;
   qrCodeUrl = '';
@@ -94,6 +121,14 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   courseListMode: 'select' | 'delete' | 'edit' = 'select';
   isEditingCourse = false;
   editingCourse: ICourse | null = null;
+
+  // Details State
+  showDetailsModal = false;
+
+  // Team state
+  showTeamsModal = false;
+  showEditTeamModal = false;
+  editingTeam: ITeam | null = null;
 
   // Zone editing state
   isEditingZone = false;
@@ -138,6 +173,22 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     { initialValue: [] },
   );
 
+  constructor() {
+    // React to selected time changes
+    effect(() => {
+      const selectedTime = this.demonstrationService.selectedTime();
+      const isEnabled = this.demonstrationService.selectedTimeEnabled();
+
+      if (isEnabled && selectedTime && this.demonstration) {
+        this.filterMapByTime(selectedTime);
+      } else if (this.demonstration) {
+        // Reset to show all
+        this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+        this.addCoursesToMap(this.demonstration.courses);
+      }
+    });
+  }
+
   async ngOnInit() {
     this.routeId = this.route.snapshot.paramMap.get('id');
     if (!this.routeId) {
@@ -145,18 +196,19 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       return;
     }
     await this.loadDemonstration();
-    if (this.demonstration) {
-      this.addPOIsToMap(this.POIs);
-      this.addZoneToMap(this.demonstration.geometries);
-      this.addCoursesToMap(this.demonstration.courses);
-      this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
-    }
 
-    // Subscribe to map instance
     this.mapService.getMap().subscribe((map) => {
       this.map = map;
       if (this.map) {
         this.map.on('click', this.onMapClick.bind(this));
+        // Load all map elements after the map is ready
+        if (this.demonstration) {
+          this.addPOIsToMap(this.POIs);
+          this.addZonesToMap(this.demonstration.zones);
+          this.addCoursesToMap(this.demonstration.courses);
+          this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+          this.loadWarningPoints();
+        }
       }
     });
   }
@@ -188,11 +240,13 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.searchQuery = query;
   }
 
-  onEquipmentFilterChanged(selectedEquipmentIds: number[]) {
+  onEquipmentFilterChanged(selectedEquipmentIds: number[] | null) {
     if (!this.demonstration) return;
 
-    if (selectedEquipmentIds.length === 0) {
+    if (selectedEquipmentIds === null) {
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
+    } else if (selectedEquipmentIds.length === 0) {
+      this.addEquipmentsToMap([]);
     } else {
       const filteredEquipments = this.demonstration.equipmentPlacements.filter((placement) =>
         selectedEquipmentIds.includes(placement.equipmentId),
@@ -217,14 +271,35 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  private addZoneToMap(geometry: ICoordinates[][], makeClickable = false) {
+  /**
+   * Convertit un tableau de zones (IZone[]) en tableau de coordonnées (ICoordinates[][])
+   * pour la compatibilité avec le MapService
+   */
+  private convertZonesToCoordinates(zones: IZone[]): ICoordinates[][] {
+    return zones.map((zone) => zone.coordinates);
+  }
+
+  /**
+   * Nettoie les zones pour le PATCH en retirant id, eventId, createdAt, updatedAt
+   * qui sont gérés par le backend
+   */
+  private cleanZonesForPatch(zones: IZone[]): IZone[] {
+    return zones.map((zone) => ({
+      name: zone.name,
+      description: zone.description,
+      coordinates: zone.coordinates,
+    })) as IZone[];
+  }
+
+  private addZonesToMap(zones: IZone[], makeClickable = false) {
     try {
+      const geometries = this.convertZonesToCoordinates(zones);
       if (makeClickable) {
-        this.mapService.addZone(geometry, (zoneIndex, zone) => {
+        this.mapService.addZone(geometries, (zoneIndex, zone) => {
           this.onZoneClicked(zoneIndex, zone);
         });
       } else {
-        this.mapService.addZone(geometry);
+        this.mapService.addZone(geometries);
       }
     } catch (err) {
       console.warn('Could not add zone to map', err);
@@ -237,6 +312,24 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     } catch (err) {
       console.warn('Could not add courses to map', err);
     }
+  }
+
+  private filterMapByTime(time: Date) {
+    if (!this.demonstration) return;
+
+    // Filter equipment
+    const filteredEquipment = this.mapService.filterEquipmentByTime(
+      this.demonstration.equipmentPlacements,
+      time,
+    );
+
+    // Render courses with progress
+    this.mapService.drawCoursesWithProgress(this.demonstration.courses, time);
+
+    // Re-render equipment
+    this.addEquipmentsToMap(filteredEquipment);
+
+    // Note: Zones, POIs, Warning Points remain displayed (no filtering)
   }
 
   displayFilterModal() {
@@ -253,7 +346,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     await this.loadDemonstration();
     if (this.demonstration) {
       this.addPOIsToMap(this.POIs);
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
       this.addCoursesToMap(this.demonstration.courses);
       this.addEquipmentsToMap(this.demonstration.equipmentPlacements);
     }
@@ -351,7 +444,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
           this.currentZoneAction = 'edit';
           toast.info('Cliquez sur une zone pour la modifier');
           if (this.demonstration) {
-            this.addZoneToMap(this.demonstration.geometries, true);
+            this.addZonesToMap(this.demonstration.zones, true);
           }
         }
         break;
@@ -363,7 +456,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
           this.currentZoneAction = 'delete';
           toast.info('Cliquez sur une zone pour la supprimer');
           if (this.demonstration) {
-            this.addZoneToMap(this.demonstration.geometries, true);
+            this.addZonesToMap(this.demonstration.zones, true);
           }
         }
         break;
@@ -447,19 +540,25 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   async saveEditedZone(updatedZone?: ICoordinates[]) {
     if (!this.demonstration || this.editingZoneIndex === null) return;
 
-    const zone = updatedZone || this.mapService.getCurrentEditedZone();
-    if (!zone) {
+    const coordinates = updatedZone || this.mapService.getCurrentEditedZone();
+    if (!coordinates) {
       toast.error('Impossible de récupérer la zone éditée');
       return;
     }
 
-    // Update the geometries array
-    const geometries = [...this.demonstration.geometries];
-    geometries[this.editingZoneIndex] = zone;
+    // Update the zones array
+    const zones = [...this.demonstration.zones];
+    zones[this.editingZoneIndex] = {
+      ...zones[this.editingZoneIndex],
+      coordinates: coordinates,
+    };
 
-    // Save to API
+    // Clean zones for PATCH (remove id, eventId, createdAt, updatedAt)
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API - PATCH the complete demonstration
     await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      geometries: geometries,
+      zones: cleanedZones,
     });
 
     toast.success('Zone mise à jour avec succès');
@@ -468,7 +567,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     // Reload demonstration
     await this.loadDemonstration();
     if (this.demonstration) {
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
     }
   }
 
@@ -480,29 +579,39 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
     // Redraw zones normally
     if (this.demonstration) {
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
     }
   }
 
   async deleteZone(zoneIndex: number) {
     if (!this.demonstration) return;
 
-    const zoneName = `Zone ${zoneIndex + 1}`;
+    // Get the zone object from the demonstration
+    const zoneToDelete = this.demonstration.zones[zoneIndex];
+    if (!zoneToDelete) {
+      toast.error('Zone introuvable');
+      return;
+    }
+
+    const zoneName = zoneToDelete.name || `Zone ${zoneIndex + 1}`;
     if (!confirm(`Êtes-vous sûr de vouloir supprimer ${zoneName} ?`)) {
       this.currentZoneAction = null;
       if (this.demonstration) {
-        this.addZoneToMap(this.demonstration.geometries);
+        this.addZonesToMap(this.demonstration.zones);
       }
       return;
     }
 
-    // Remove the zone from geometries
-    const geometries = [...this.demonstration.geometries];
-    geometries.splice(zoneIndex, 1);
+    // Remove the zone from zones array
+    const zones = [...this.demonstration.zones];
+    zones.splice(zoneIndex, 1);
 
-    // Save to API
+    // Clean zones for PATCH (remove id, eventId, createdAt, updatedAt)
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API - PATCH the complete demonstration
     await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      geometries: geometries,
+      zones: cleanedZones,
     });
 
     toast.success(`${zoneName} supprimée avec succès`);
@@ -511,7 +620,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     // Reload demonstration
     await this.loadDemonstration();
     if (this.demonstration) {
-      this.addZoneToMap(this.demonstration.geometries);
+      this.addZonesToMap(this.demonstration.zones);
     }
   }
 
@@ -523,7 +632,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       this.isRecordingGeometry = true;
       this.geometryCoordinates = [];
       toast.info(
-        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : "l'itinéraire"}`,
+        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : 'le parcours'}`,
       );
     }
   }
@@ -538,10 +647,31 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     const demonstrationTempo = this.demonstration;
     if (demonstrationTempo && this.geometryCoordinates.length > 0) {
       if (this.currentGeometryType === 'zone') {
-        demonstrationTempo.geometries.push(this.geometryCoordinates);
+        // Create new zone object (without id, eventId, createdAt, updatedAt - backend will handle these)
+        const newZone: Partial<IZone> = {
+          name: `Zone ${demonstrationTempo.zones.length + 1}`,
+          description: '',
+          coordinates: this.geometryCoordinates,
+        };
+
+        // Add zone to zones array and clean for PATCH
+        const zones = [...demonstrationTempo.zones, newZone as IZone];
+        const cleanedZones = this.cleanZonesForPatch(zones);
+
+        // Save to API - PATCH the complete demonstration
         await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
-          geometries: demonstrationTempo.geometries,
+          zones: cleanedZones,
         });
+
+        toast.success('Zone créée avec succès');
+
+        // Reload demonstration
+        await this.loadDemonstration();
+        if (this.demonstration) {
+          this.addZonesToMap(this.demonstration.zones);
+        }
+
+        this.resetGeometryState();
       } else if (this.currentGeometryType === 'route') {
         toast.info(
           'Création de course non implémentée - nécessite un appel API pour créer une nouvelle course',
@@ -549,10 +679,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
         this.resetGeometryState();
         return;
       }
-      window.location.reload();
+    } else {
+      this.resetGeometryState();
     }
-
-    this.resetGeometryState();
   }
 
   cancelGeometry() {
@@ -572,6 +701,16 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   private onMapClick(e: L.LeafletMouseEvent) {
+    if (this.isPlacingWarningPoint) {
+      this.pendingWarningPointCoords = {
+        latitude: e.latlng.lat,
+        longitude: e.latlng.lng,
+      };
+      this.showAddWarningPointModal = true;
+      this.isPlacingWarningPoint = false;
+      return;
+    }
+
     if (this.isRecordingGeometry && this.currentGeometryType) {
       this.geometryCoordinates.push({
         latitude: e.latlng.lat,
@@ -636,5 +775,114 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     if (this.demonstration) {
       this.addCoursesToMap(this.demonstration.courses);
     }
+  }
+
+  startPlacingWarningPoint() {
+    this.isPlacingWarningPoint = !this.isPlacingWarningPoint;
+    if (this.isPlacingWarningPoint) {
+      toast.info("Cliquez sur la carte pour placer un point d'attention");
+    }
+  }
+
+  cancelWarningPointModal() {
+    this.showAddWarningPointModal = false;
+    this.pendingWarningPointCoords = null;
+  }
+
+  saveWarningPoint(description: string) {
+    if (!this.pendingWarningPointCoords || !this.demonstration) {
+      toast.error('Coordonnées manquantes');
+      return;
+    }
+
+    this.warningPointsService
+      .createWarningPoint({
+        eventId: this.demonstration.id,
+        coordinates: this.pendingWarningPointCoords,
+        description: description,
+      })
+      .subscribe((res) => {
+        if (res.success) {
+          toast.success("Point d'attention ajouté avec succès");
+          this.showAddWarningPointModal = false;
+          this.pendingWarningPointCoords = null;
+          this.loadWarningPoints();
+        } else {
+          toast.error("Erreur lors de l'ajout du point d'attention");
+        }
+      });
+  }
+
+  loadWarningPoints() {
+    if (!this.demonstration) return;
+    this.warningPointsService.getWarningPoints().subscribe((res) => {
+      if (res.success && res.data) {
+        this.warningPoints = res.data.filter((point) => point.eventId === this.demonstration?.id);
+        this.addWarningPointsToMap(this.warningPoints);
+      }
+    });
+  }
+
+  private addWarningPointsToMap(points: IWarningPoints[]) {
+    try {
+      this.mapService.addWarningPointMarkers(points, (id) => this.deleteWarningPoint(id));
+    } catch (err) {
+      console.warn('Could not add warning points to map', err);
+    }
+  }
+
+  deleteWarningPoint(warningPointId: number) {
+    this.mapService.removeWarningPointMarker(warningPointId);
+    this.warningPointsService.deleteWarningPoint(warningPointId).subscribe((res) => {
+      if (res.success) {
+        toast.success("Point d'attention supprimé");
+      } else {
+        toast.error("Erreur lors de la suppression du point d'attention");
+        this.loadWarningPoints();
+      }
+    });
+  }
+
+  // Team event handlers
+  openTeamsModal() {
+    // Close other modals
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showTeamsModal = true;
+  }
+
+  closeTeamsModal() {
+    this.showTeamsModal = false;
+  }
+
+  async onTeamCreated() {
+    await this.loadDemonstration();
+  }
+
+  async onTeamDeleted() {
+    await this.loadDemonstration();
+  }
+
+  openEditTeamModal(team: ITeam) {
+    this.editingTeam = team;
+    this.showEditTeamModal = true;
+  }
+
+  async closeEditTeamModal() {
+    this.showEditTeamModal = false;
+    this.editingTeam = null;
+    await this.loadDemonstration();
+  }
+
+  openDetailsModal() {
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showDetailsModal = true;
   }
 }

@@ -1,5 +1,5 @@
 import { Component, inject, Input, Output, EventEmitter } from '@angular/core';
-import { Trash2 } from 'lucide-angular';
+import { Trash2, X } from 'lucide-angular';
 import { LucideAngularModule } from 'lucide-angular';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { CommonModule, DatePipe } from '@angular/common';
@@ -27,9 +27,9 @@ export class CourseListModal {
   courseService = inject(CourseService);
 
   get modalTitle(): string {
-    if (this.mode === 'delete') return 'Supprimer des courses';
-    if (this.mode === 'edit') return 'Modifier une course';
-    return 'Sélectionner une course';
+    if (this.mode === 'delete') return 'Supprimer des parcours';
+    if (this.mode === 'edit') return 'Modifier un parcours';
+    return 'Sélectionner un parcours';
   }
 
   closeModal() {
@@ -46,18 +46,20 @@ export class CourseListModal {
 
   deleteCourse(course: ICourse, event: Event) {
     event.stopPropagation();
-    if (confirm(`Êtes-vous sûr de vouloir supprimer la course "${course.name}" ?`)) {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer le parcours "${course.name}" ?`)) {
       this.courseService.deleteCourse(course.id).subscribe((res) => {
         if (res.success) {
-          toast.success(`Course "${course.name}" supprimée avec succès`);
+          toast.success(`Parcours "${course.name}" supprimé avec succès`);
           this.courseDeleted.emit(course.id);
         } else {
           toast.error(
-            'Erreur lors de la suppression de la course: ' +
+            'Erreur lors de la suppression du parcours: ' +
               (res.error?.message || 'Erreur inconnue'),
           );
         }
       });
     }
   }
+
+  protected readonly XIcon = X;
 }

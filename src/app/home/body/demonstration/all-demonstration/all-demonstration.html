@@ -18,7 +18,6 @@
             <th scope="col">Nom</th>
             <th scope="col">Debut</th>
             <th scope="col">Fin</th>
-            <th scope="col">Lieu départ</th>
             <th scope="col">Statut</th>
           </tr>
         </thead>
@@ -41,7 +40,6 @@
                 {{ demonstration.endDate | date: 'dd/MM/yyyy' }} -
                 {{ demonstration.endDate | date: 'HH:mm' }}
               </td>
-              <td>lieu de départ</td>
               <td>{{ demonstration.status }}</td>
             </tr>
           }

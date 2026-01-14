@@ -16,7 +16,7 @@ export class GeometryActionButtons {
   @Output() cancelled = new EventEmitter<void>();
 
   get title(): string {
-    return this.geometryType === 'zone' ? 'Zone' : 'Itinéraire';
+    return this.geometryType === 'zone' ? 'Zone' : 'Parcours';
   }
 
   onSave() {

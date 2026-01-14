@@ -129,10 +129,10 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
         aerodrome_label: () => ({ stroke: false, fill: false }),
       },
       minZoom: 12,
-      maxZoom: 18,
+      maxZoom: 20,
       interactive: true,
       maxNativeZoom: 15, // Native tiles stop at zoom level 15
-      // Overzoom is automatically enabled for zoom levels 16, 17, and 18
+      // Overzoom is automatically enabled for zoom levels 16-20
       buffer: 200, // Buffer to render vector tiles outside the viewport
     };
 
@@ -167,20 +167,6 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.tileLayer.addTo(this.map);
 
     this.createVectorLayer();
-    this.map.on('zoomend', () => {
-      const currentZoom = this.map.getZoom();
-
-      // Manage vector layer visibility
-      if (currentZoom >= 19) {
-        if (this.vectorLayer && this.map.hasLayer(this.vectorLayer)) {
-          this.map.removeLayer(this.vectorLayer);
-        }
-      } else {
-        if (this.vectorLayer && !this.map.hasLayer(this.vectorLayer)) {
-          this.map.addLayer(this.vectorLayer);
-        }
-      }
-    });
 
     this.mapService.setMap(this.map);
   }
