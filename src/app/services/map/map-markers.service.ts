@@ -38,7 +38,7 @@ export class MapMarkersService {
     equipmentLayer.clearLayers();
 
     equipments.forEach((equipmentPlacement) => {
-      if (equipmentPlacement.coordinates) {
+      if (equipmentPlacement.coordinates && equipmentPlacement.coordinates.length > 0) {
         const equipment = this.equipementList().find(
           (e) => e.id === equipmentPlacement.equipmentId,
         );
@@ -53,7 +53,10 @@ export class MapMarkersService {
           });
 
           const marker = L.marker(
-            [equipmentPlacement.coordinates.latitude, equipmentPlacement.coordinates.longitude],
+            [
+              equipmentPlacement.coordinates[0].latitude,
+              equipmentPlacement.coordinates[0].longitude,
+            ],
             { icon: customIcon },
           );
 
