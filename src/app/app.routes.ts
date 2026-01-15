@@ -6,8 +6,6 @@ import { Authentication } from '@app/authentication/authentication';
 import { AuthGuard } from '@services/Interceptors/auth-interceptor';
 import { AllDemonstration } from '@app/home/body/demonstration/all-demonstration/all-demonstration';
 import { EmployeeManagement } from '@app/home/body/teams/employee-management/employee-management';
-import { TeamManagement } from '@app/home/body/teams/team-management/team-management';
-import { TeamDetails } from '@app/home/body/teams/team-management/team-details/team-details';
 import { Profile } from '@app/home/profile/profile';
 
 export const routes: Routes = [
@@ -45,16 +43,6 @@ export const routes: Routes = [
             path: 'employees',
             component: EmployeeManagement,
             title: 'Gestion des employés - StrasTaRoute',
-          },
-          {
-            path: 'teams',
-            component: TeamManagement,
-            title: 'Gestion des équipes - StrasTaRoute',
-          },
-          {
-            path: 'teams/:id',
-            component: TeamDetails,
-            title: "Détails de l'équipe - StrasTaRoute",
           },
         ],
       },
