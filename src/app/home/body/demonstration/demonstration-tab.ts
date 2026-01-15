@@ -52,6 +52,9 @@ import { EditTeamModal } from '@app/modals/edit-team-modal/edit-team-modal';
 import { TeamsModal } from '@app/modals/teams-modal/teams-modal';
 import { EventDetailsModal } from '@app/modals/event-details-modal/event-details-modal';
 import { SyncModal } from '@app/modals/sync-modal/sync-modal';
+import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal';
+import { EditZoneCoordinatesModal } from '@app/modals/edit-zone-coordinates-modal/edit-zone-coordinates-modal';
+import { EditCourseCoordinatesModal } from '@app/modals/edit-course-coordinates-modal/edit-course-coordinates-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -71,6 +74,9 @@ import { SyncModal } from '@app/modals/sync-modal/sync-modal';
     TeamsModal,
     EventDetailsModal,
     SyncModal,
+    CreateZoneModal,
+    EditZoneCoordinatesModal,
+    EditCourseCoordinatesModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -130,7 +136,12 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   // Zone editing state
   isEditingZone = false;
   editingZoneIndex: number | null = null;
+  editingZoneCoordinates: ICoordinates[] | null = null;
   currentZoneAction: 'edit' | 'delete' | null = null;
+
+  // Zone creation state
+  showCreateZoneModal = false;
+  pendingZoneCoordinates: ICoordinates[] = [];
 
   // Geometry management state
   currentGeometryType: GeometryType | null = null;
@@ -247,18 +258,10 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Convertit un tableau de zones (IZone[]) en tableau de coordonnées (ICoordinates[][])
-   * pour la compatibilité avec le MapService
-   */
   private convertZonesToCoordinates(zones: IZone[]): ICoordinates[][] {
     return zones.map((zone) => zone.coordinates);
   }
 
-  /**
-   * Nettoie les zones pour le PATCH en retirant id, eventId, createdAt, updatedAt
-   * qui sont gérés par le backend
-   */
   private cleanZonesForPatch(zones: IZone[]): IZone[] {
     return zones.map((zone) => ({
       name: zone.name,
@@ -313,13 +316,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   displayFilterModal() {
-    // Close all other modals
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-    // Toggle filter modal
-    this.displayFilterModalFlag = !this.displayFilterModalFlag;
+    const wasOpen = this.displayFilterModalFlag;
+    this.closeAllModals();
+    this.displayFilterModalFlag = !wasOpen;
   }
 
   async addEquipment() {
@@ -344,23 +343,13 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       this.map.setView(this.savedMapView.center, this.savedMapView.zoom, { animate: false });
     }
 
-    // Close all other modals
-    this.displayFilterModalFlag = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-    // Toggle equipment modal
-    this.displayAddEquipmentModal = !this.displayAddEquipmentModal;
+    const wasOpen = this.displayAddEquipmentModal;
+    this.closeAllModals();
+    this.displayAddEquipmentModal = !wasOpen;
   }
 
   openModal() {
-    // Close all other modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-
+    this.closeAllModals();
     this.isModalOpen = true;
 
     if (this.qrCodeUrl || this.loading) return;
@@ -383,12 +372,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   openTimelineModal() {
-    // Close all other modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-
     // save the actual map view
     if (this.map) {
       this.savedMapView = {
@@ -397,7 +380,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       };
     }
 
-    this.isTimelineModalOpen = !this.isTimelineModalOpen;
+    const wasOpen = this.isTimelineModalOpen;
+    this.closeAllModals();
+    this.isTimelineModalOpen = !wasOpen;
 
     // Restore the view
     setTimeout(() => {
@@ -441,12 +426,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.currentGeometryType = type;
     this.currentGeometryAction = action;
 
-    // Close all modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
+    this.closeAllModals();
 
     switch (action) {
       case 'create':
@@ -494,43 +474,29 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.editingCourse = course;
     this.isCourseListModalOpen = false;
     this.isEditingCourse = true;
-
-    // Enter edit mode
-    this.mapService.enterEditMode(course);
-
-    toast.info(
-      `Mode édition: ${course.name}. Cliquez sur un point pour le modifier/supprimer, ou sur la carte pour ajouter un point.`,
-    );
   }
 
-  async saveEditedCourse(updatedRoute?: ICoordinates[]) {
-    if (!this.editingCourse) return;
-
-    const route = updatedRoute || this.mapService.getCurrentEditedRoute();
-    if (!route) {
-      toast.error('Impossible de récupérer la route éditée');
-      return;
-    }
-
-    this.courseService.patchCourse(this.editingCourse.id, { route }).subscribe((res) => {
-      if (res.success) {
-        toast.success(`Course "${this.editingCourse?.name}" mise à jour avec succès`);
-        this.cancelCourseEdit();
-        this.loadDemonstration().then(() => {
-          if (this.demonstration) {
-            this.addCoursesToMap(this.demonstration.courses);
-          }
-        });
-      } else {
-        toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'));
-      }
-    });
-  }
-
-  cancelCourseEdit() {
-    this.mapService.exitEditMode();
+  async onCourseCoordinatesSaved() {
+    // Modal handled the save, now clean up and reload
     this.isEditingCourse = false;
     this.editingCourse = null;
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses);
+    }
+  }
+
+  onCourseCoordinatesCancelled() {
+    // Modal handled the cleanup
+    this.isEditingCourse = false;
+    this.editingCourse = null;
+
+    // Redraw courses normally
+    if (this.demonstration) {
+      this.addCoursesToMap(this.demonstration.courses);
+    }
   }
 
   // Zone editing handlers
@@ -544,47 +510,16 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   startEditingZone(zoneIndex: number, zone: ICoordinates[]) {
     this.editingZoneIndex = zoneIndex;
+    this.editingZoneCoordinates = zone;
     this.isEditingZone = true;
     this.currentZoneAction = null;
-
-    this.mapService.enterZoneEditMode(
-      zoneIndex,
-      zone,
-      (updatedZone) => this.saveEditedZone(updatedZone),
-      () => this.cancelZoneEdit(),
-    );
-
-    toast.info(
-      'Mode édition de zone activé. Cliquez sur un point pour le déplacer/supprimer, ou sur la carte pour ajouter un point.',
-    );
   }
 
-  async saveEditedZone(updatedZone?: ICoordinates[]) {
-    if (!this.demonstration || this.editingZoneIndex === null) return;
-
-    const coordinates = updatedZone || this.mapService.getCurrentEditedZone();
-    if (!coordinates) {
-      toast.error('Impossible de récupérer la zone éditée');
-      return;
-    }
-
-    // Update the zones array
-    const zones = [...this.demonstration.zones];
-    zones[this.editingZoneIndex] = {
-      ...zones[this.editingZoneIndex],
-      coordinates: coordinates,
-    };
-
-    // Clean zones for PATCH (remove id, eventId, createdAt, updatedAt)
-    const cleanedZones = this.cleanZonesForPatch(zones);
-
-    // Save to API - PATCH the complete demonstration
-    await this.demonstrationService.patchDemonstration(this.demonstration.id, {
-      zones: cleanedZones,
-    });
-
-    toast.success('Zone mise à jour avec succès');
-    this.cancelZoneEdit();
+  async onZoneCoordinatesSaved() {
+    // Modal handled the save, now clean up and reload
+    this.isEditingZone = false;
+    this.editingZoneIndex = null;
+    this.editingZoneCoordinates = null;
 
     // Reload demonstration
     await this.loadDemonstration();
@@ -593,11 +528,11 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  cancelZoneEdit() {
-    this.mapService.exitZoneEditMode();
+  onZoneCoordinatesCancelled() {
+    // Modal handled the cleanup
     this.isEditingZone = false;
     this.editingZoneIndex = null;
-    this.currentZoneAction = null;
+    this.editingZoneCoordinates = null;
 
     // Redraw zones normally
     if (this.demonstration) {
@@ -650,12 +585,10 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     if (this.currentGeometryType === 'route') {
       this.isCreateCourseModalOpen = true;
       this.resetGeometryState();
-    } else {
-      this.isRecordingGeometry = true;
-      this.geometryCoordinates = [];
-      toast.info(
-        `Cliquez sur la carte pour ajouter des points à ${this.currentGeometryType === 'zone' ? 'la zone' : 'le parcours'}`,
-      );
+    } else if (this.currentGeometryType === 'zone') {
+      // Open the zone creation modal
+      this.showCreateZoneModal = true;
+      this.resetGeometryState();
     }
   }
 
@@ -669,31 +602,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     const demonstrationTempo = this.demonstration;
     if (demonstrationTempo && this.geometryCoordinates.length > 0) {
       if (this.currentGeometryType === 'zone') {
-        // Create new zone object (without id, eventId, createdAt, updatedAt - backend will handle these)
-        const newZone: Partial<IZone> = {
-          name: `Zone ${demonstrationTempo.zones.length + 1}`,
-          description: '',
-          coordinates: this.geometryCoordinates,
-        };
-
-        // Add zone to zones array and clean for PATCH
-        const zones = [...demonstrationTempo.zones, newZone as IZone];
-        const cleanedZones = this.cleanZonesForPatch(zones);
-
-        // Save to API - PATCH the complete demonstration
-        await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
-          zones: cleanedZones,
-        });
-
-        toast.success('Zone créée avec succès');
-
-        // Reload demonstration
-        await this.loadDemonstration();
-        if (this.demonstration) {
-          this.addZonesToMap(this.demonstration.zones);
-        }
-
-        this.resetGeometryState();
+        // Store coordinates and show modal to get name and description
+        this.pendingZoneCoordinates = [...this.geometryCoordinates];
+        this.showCreateZoneModal = true;
       } else if (this.currentGeometryType === 'route') {
         toast.info(
           'Création de course non implémentée - nécessite un appel API pour créer une nouvelle course',
@@ -704,6 +615,49 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     } else {
       this.resetGeometryState();
     }
+  }
+
+  async saveZoneWithDetails(zoneDetails: {
+    name: string;
+    description: string;
+    coordinates: ICoordinates[];
+  }) {
+    const demonstrationTempo = this.demonstration;
+    if (!demonstrationTempo) {
+      toast.error('Erreur: démonstration non chargée');
+      return;
+    }
+
+    // Create new zone object with user-provided data
+    const newZone: Partial<IZone> = {
+      name: zoneDetails.name,
+      description: zoneDetails.description,
+      coordinates: zoneDetails.coordinates,
+    };
+
+    // Add zone to zones array and clean for PATCH
+    const zones = [...demonstrationTempo.zones, newZone as IZone];
+    const cleanedZones = this.cleanZonesForPatch(zones);
+
+    // Save to API - PATCH the complete demonstration
+    await this.demonstrationService.patchDemonstration(demonstrationTempo.id, {
+      zones: cleanedZones,
+    });
+
+    toast.success('Zone créée avec succès');
+
+    // Close modal
+    this.showCreateZoneModal = false;
+
+    // Reload demonstration
+    await this.loadDemonstration();
+    if (this.demonstration) {
+      this.addZonesToMap(this.demonstration.zones);
+    }
+  }
+
+  cancelCreateZoneModal() {
+    this.showCreateZoneModal = false;
   }
 
   cancelGeometry() {
@@ -720,6 +674,34 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.currentGeometryType = null;
     this.currentGeometryAction = null;
     this.geometryCoordinates = [];
+  }
+
+  private resetZoneActionState() {
+    if (this.currentZoneAction) {
+      this.currentZoneAction = null;
+      if (this.demonstration) {
+        this.addZonesToMap(this.demonstration.zones, false);
+      }
+    }
+  }
+
+  /**
+   * Ferme toutes les modals ouvertes
+   */
+  private closeAllModals() {
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isModalOpen = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showTeamsModal = false;
+    this.showEditTeamModal = false;
+    this.showDetailsModal = false;
+    this.showAddWarningPointModal = false;
+    this.showCreateZoneModal = false;
+    this.isPlacingWarningPoint = false;
+    this.resetZoneActionState();
   }
 
   private onMapClick(e: L.LeafletMouseEvent) {
@@ -800,7 +782,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   startPlacingWarningPoint() {
-    this.isPlacingWarningPoint = !this.isPlacingWarningPoint;
+    const wasPlacing = this.isPlacingWarningPoint;
+    this.closeAllModals();
+    this.isPlacingWarningPoint = !wasPlacing;
     if (this.isPlacingWarningPoint) {
       toast.info("Cliquez sur la carte pour placer un point d'attention");
     }
@@ -867,12 +851,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   // Team event handlers
   openTeamsModal() {
-    // Close other modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
+    this.closeAllModals();
     this.showTeamsModal = true;
   }
 
@@ -900,11 +879,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   openDetailsModal() {
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
+    this.closeAllModals();
     this.showDetailsModal = true;
   }
 }

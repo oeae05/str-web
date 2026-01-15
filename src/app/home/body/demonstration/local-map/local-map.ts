@@ -30,7 +30,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   LAT_MIN = 48.43;
   LAT_MAX = 48.68;
-  LON_MIN = 7.6;
+  LON_MIN = 7.58;
   LON_MAX = 7.88;
 
   bounds = L.latLngBounds([this.LAT_MIN, this.LON_MIN], [this.LAT_MAX, this.LON_MAX]);
@@ -140,6 +140,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     this.tileLayer = L.tileLayer('http://localhost:3000/tiles/{z}/{x}/{y}.png', {
       minZoom: 12,
       maxZoom: 20,
+      attribution: 'StrasTaRoute',
     });
 
     // Add tile layer to map
