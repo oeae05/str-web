@@ -17,7 +17,6 @@ import { ApiService } from '../API/api';
 import { BehaviorSubject } from 'rxjs';
 import { DemonstrationService } from '../Demonstration/demonstration';
 import { IStreet, IStreetSelection } from '@interfaces/street-types';
-import { MapMarkersService } from './map-markers.service';
 import { MapGeometryService } from './map-geometry.service';
 import { StreetHighlightService } from './street-highlight.service';
 
@@ -53,7 +52,6 @@ export class MapService {
 
   private readonly apiService = inject(ApiService);
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
-  private readonly mapMarkersService = inject(MapMarkersService);
   private readonly mapGeometryService = inject(MapGeometryService);
   private readonly streetHighlightService = inject(StreetHighlightService);
 
@@ -178,7 +176,6 @@ export class MapService {
     if (!this.map) return;
     this.equipmentLayer ??= L.layerGroup().addTo(this.map);
     this.equipmentLayer.clearLayers();
-    this.mapMarkersService.addEquipmentMarkers(equipments, this.equipmentLayer, this.map);
 
     equipments.forEach((equipmentPlacement) => {
       if (equipmentPlacement.coordinates && equipmentPlacement.coordinates.length > 0) {
