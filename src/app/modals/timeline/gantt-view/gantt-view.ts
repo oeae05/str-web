@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { ApiService } from '@services/API/api';
 import { GanttService } from '@services/timeline/gantt-service';
 import { DemonstrationService } from '@services/Demonstration/demonstration';
+import { MapService } from '@services/map/map.service';
 
 interface TimeMarker {
   date: Date;
@@ -28,6 +29,7 @@ export class GanttView implements OnInit {
   private ganttService = inject(GanttService);
   private apiService = inject(ApiService);
   private demonstrationService = inject(DemonstrationService);
+  private mapService = inject(MapService);
   private eventSignal = signal<IDemonstration | null>(null);
   private equipmentsList: IEquipment[] = [];
 
@@ -232,5 +234,17 @@ export class GanttView implements OnInit {
     const hasDropoff = !!this.ganttService.getTeamActionForPlacement(placementId, 'DROPOFF');
     const hasRemove = !!this.ganttService.getTeamActionForPlacement(placementId, 'REMOVE');
     return hasDropoff && hasRemove ? 'complete' : 'incomplete';
+  }
+
+  selectPlacement(placementId: number) {
+    const placement = this.eventSignal()?.equipmentPlacements.find((p) => p.id === placementId);
+    if (!placement?.coordinates?.length) return;
+
+    const coords = placement.coordinates;
+    const lat = coords.reduce((sum, c) => sum + c.latitude, 0) / coords.length;
+    const lng = coords.reduce((sum, c) => sum + c.longitude, 0) / coords.length;
+
+    this.mapService.panTo(lat, lng, 18);
+    this.openDropdown.set(null);
   }
 }
