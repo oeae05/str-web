@@ -84,7 +84,7 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
       if (matchesStreet && matchesCity) {
         return {
           weight: 1.5,
-          color: '#1bccc9',
+          color: '#FF0000',
           opacity: 1,
           fill: false,
         };

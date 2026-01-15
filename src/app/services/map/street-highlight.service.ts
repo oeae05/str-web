@@ -245,7 +245,7 @@ export class StreetHighlightService {
       if (!matchedCity) continue;
 
       const drawRuns = (pts: L.LatLng[]) => {
-        const poly = L.polyline(pts, { color: '#1bccc9', weight: 3, opacity: 1 }).addTo(
+        const poly = L.polyline(pts, { color: '#FF0000', weight: 3, opacity: 1 }).addTo(
           streetHighlightLayer,
         );
         (poly as StreetInfoLayer).__streetInfo = { street: nm, city: matchedCity };
