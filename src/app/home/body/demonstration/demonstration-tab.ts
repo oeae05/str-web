@@ -540,7 +540,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-
   async deleteZone(zoneIndex: number) {
     if (!this.demonstration) return;
 

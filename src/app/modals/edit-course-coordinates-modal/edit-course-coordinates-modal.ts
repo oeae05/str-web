@@ -126,7 +126,9 @@ export class EditCourseCoordinatesModal implements OnInit, OnDestroy {
             this.mapService.exitEditMode();
             this.saved.emit();
           } else {
-            toast.error('Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'));
+            toast.error(
+              'Erreur lors de la mise à jour: ' + (res.error?.message || 'Erreur inconnue'),
+            );
           }
         });
     } catch (error) {
