@@ -35,8 +35,7 @@
                 (click)="selectPlacement(item.placement.id)"
                 (keydown.enter)="selectPlacement(item.placement.id)"
                 tabindex="0"
-              >
-              </div>
+              ></div>
 
               <div class="timeline-point drop-off" [style.left.%]="item.dropOffPosition">
                 <span class="point-label">{{ item.placement.dropOffDate | date: 'HH:mm' }}</span>

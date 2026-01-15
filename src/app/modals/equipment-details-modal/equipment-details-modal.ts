@@ -14,7 +14,7 @@ import { GanttService } from '@services/timeline/gantt-service';
 export class EquipmentDetailsModal {
   @Input() placement: IEquipmentPlacement | null = null;
   @Input() event: IDemonstration | null = null;
-  @Input() equipmentName: string = '';
+  @Input() equipmentName = '';
   @Output() closed = new EventEmitter<void>();
 
   protected readonly XIcon = XIcon;

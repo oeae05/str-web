@@ -136,7 +136,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   // Equipment details modal state
   showEquipmentDetailsModal = false;
   selectedEquipmentPlacement: IEquipmentPlacement | null = null;
-  selectedEquipmentName: string = '';
+  selectedEquipmentName = '';
 
   // Team state
   showTeamsModal = false;

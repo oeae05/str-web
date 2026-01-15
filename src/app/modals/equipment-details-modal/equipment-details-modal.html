@@ -1,5 +1,15 @@
-<div class="modal-overlay-equipment-details" (click)="closeModal()" tabindex="0" (keydown.escape)="closeModal()" >
-  <div class="equipment-modal" (click)="$event.stopPropagation()" tabindex="0" (keydown.escape)="closeModal()">
+<div
+  class="modal-overlay-equipment-details"
+  (click)="closeModal()"
+  tabindex="0"
+  (keydown.escape)="closeModal()"
+>
+  <div
+    class="equipment-modal"
+    (click)="$event.stopPropagation()"
+    tabindex="0"
+    (keydown.escape)="closeModal()"
+  >
     <div class="modal-header">
       <h3>{{ equipmentName }}</h3>
       <button class="btn-close XIcon" (click)="closeModal()">
