@@ -56,7 +56,7 @@
           </button>
         } @else {
           <button class="btn-success" (click)="stopRecordingRoute()">
-            <lucide-icon [img]="CheckIcon"></lucide-icon>
+            <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
             Terminer
           </button>
           <button class="btn-warning" (click)="removeLastPoint()" [disabled]="route.length === 0">
@@ -65,7 +65,7 @@
         }
         @if (route.length > 0) {
           <button class="btn-danger" (click)="clearRoute()">
-            <lucide-icon [img]="XIcon"></lucide-icon>
+            <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
             Effacer
           </button>
         }
@@ -134,8 +134,8 @@
     <div class="modal-footer">
       <button class="btn-secondary" (click)="closeModal()">Annuler</button>
       <button class="btn-primary" (click)="saveCourse()">
-        <lucide-icon [img]="CheckIcon"></lucide-icon>
-        Cr&#233;er le parcours
+        <lucide-icon [img]="CheckIcon" class="CheckIcon"></lucide-icon>
+        Créer le parcours
       </button>
     </div>
   }

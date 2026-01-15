@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { LucideAngularModule, XIcon } from 'lucide-angular';
-import { IDemonstration } from '@interfaces/response-types';
+import { IDemonstration, IEquipmentPlacement } from '@interfaces/response-types';
 import { GanttView } from '@app/modals/timeline/gantt-view/gantt-view';
 import { TimelineSlider } from '@app/modals/timeline/timeline-slider/timeline-slider';
 import { ApiService } from '@services/API/api';
@@ -16,6 +16,10 @@ import { DownloadService } from '@services/download/download.service';
 export class Timeline {
   @Input() event: IDemonstration | null = null;
   @Output() closeModal = new EventEmitter<boolean>();
+  @Output() openEquipmentModal = new EventEmitter<{
+    placement: IEquipmentPlacement;
+    equipmentName: string;
+  }>();
 
   protected readonly XIcon = XIcon;
   changeModalView = false;
