@@ -1442,7 +1442,7 @@ export class MapService {
       attributionControl: false,
     });
 
-    L.tileLayer(`${this.baseUrl}/uploads/{z}/{x}/{y}.png`, {
+    L.tileLayer(`${this.baseUrl}/tiles/{z}/{x}/{y}.png`, {
       maxZoom: 20,
     }).addTo(tempMap);
 

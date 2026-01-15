@@ -47,16 +47,22 @@ export class CourseListModal {
   deleteCourse(course: ICourse, event: Event) {
     event.stopPropagation();
     if (confirm(`Êtes-vous sûr de vouloir supprimer le parcours "${course.name}" ?`)) {
-      this.courseService.deleteCourse(course.id).subscribe((res) => {
-        if (res.success) {
-          toast.success(`Parcours "${course.name}" supprimé avec succès`);
-          this.courseDeleted.emit(course.id);
-        } else {
-          toast.error(
-            'Erreur lors de la suppression du parcours: ' +
-              (res.error?.message || 'Erreur inconnue'),
-          );
-        }
+      this.courseService.deleteCourse(course.id).subscribe({
+        next: (res) => {
+          if (res?.success !== false) {
+            toast.success(`Parcours "${course.name}" supprimé avec succès`);
+            this.courses = this.courses.filter((c) => c.id !== course.id);
+            this.courseDeleted.emit(course.id);
+          } else {
+            toast.error(
+              'Erreur lors de la suppression du parcours: ' +
+                (res?.error?.message || 'Erreur inconnue'),
+            );
+          }
+        },
+        error: () => {
+          toast.error('Erreur lors de la suppression du parcours');
+        },
       });
     }
   }

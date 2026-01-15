@@ -1,0 +1,92 @@
+<div class="zone-modal-content scale-in-left" cdkDrag>
+  @if (!isDrawingZone) {
+    <div class="modal-header" cdkDragHandle>
+      <h2>Cr&#233;er une nouvelle zone</h2>
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
+    </div>
+  } @else {
+    <div class="modal-header-minimal" cdkDragHandle>
+      <span class="drag-indicator">&#8942;&#8942;</span>
+      <span class="recording-status">Mode trac&#233; de la zone</span>
+      <button class="btn-close" (click)="closeModal()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
+    </div>
+  }
+
+  <div class="modal-body">
+    @if (!isDrawingZone) {
+      <div class="form-group">
+        <label for="zone-name">Nom de la zone *</label>
+        <input
+          id="zone-name"
+          type="text"
+          class="form-input"
+          [(ngModel)]="name"
+          placeholder="Ex: Zone de d&#233;part"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="zone-description">Description *</label>
+        <textarea
+          id="zone-description"
+          class="form-input"
+          [(ngModel)]="description"
+          placeholder="Entrez une description pour la zone..."
+          rows="3"
+        ></textarea>
+      </div>
+    }
+
+    <!-- Zone drawing controls -->
+    <div class="form-group">
+      <div class="form-label">
+        Zone *
+        <span class="info-text">({{ coordinates.length }} points)</span>
+      </div>
+      <div class="route-controls">
+        @if (!isDrawingZone) {
+          <button class="btn-secondary" (click)="startDrawingZone()">
+            <lucide-icon [img]="MapPinIcon"></lucide-icon>
+            Dessiner la zone
+          </button>
+        } @else {
+          <button class="btn-success" (click)="stopDrawingZone()">
+            <lucide-icon [img]="CheckIcon"></lucide-icon>
+            Terminer
+          </button>
+          <button
+            class="btn-warning"
+            (click)="removeLastPoint()"
+            [disabled]="coordinates.length === 0"
+          >
+            Retirer dernier point
+          </button>
+        }
+        @if (coordinates.length > 0) {
+          <button class="btn-danger" (click)="clearZone()">
+            <lucide-icon [img]="XIcon"></lucide-icon>
+            Effacer
+          </button>
+        }
+      </div>
+      @if (isDrawingZone) {
+        <p class="help-text">Cliquez sur la carte pour ajouter des points &#224; la zone</p>
+      }
+    </div>
+  </div>
+
+  <!-- Actions -->
+  @if (!isDrawingZone) {
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+      <button class="btn-primary" (click)="saveZone()">
+        <lucide-icon [img]="CheckIcon"></lucide-icon>
+        Cr&#233;er la zone
+      </button>
+    </div>
+  }
+</div>

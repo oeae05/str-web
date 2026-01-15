@@ -1,0 +1,51 @@
+<div class="modal-overlay" cdkDrag="true" cdkDragRootElement=".edit-course-modal" cdkDragHandle>
+  <div class="edit-course-modal">
+    <h2 class="modal-header">
+      Modifier la course
+      <button class="btn-close" (click)="cancel()">
+        <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+      </button>
+    </h2>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label for="course-name">Nom de la course *</label>
+        <input
+          id="course-name"
+          type="text"
+          class="form-input"
+          [(ngModel)]="name"
+          placeholder="Ex: Marathon 10km"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="course-color">Couleur *</label>
+        <div class="color-input-wrapper">
+          <input id="course-color" type="color" class="color-input" [(ngModel)]="color" />
+          <span class="color-value">{{ color }}</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start-date">Date de début *</label>
+          <input id="start-date" type="datetime-local" class="form-input" [(ngModel)]="startDate" />
+        </div>
+
+        <div class="form-group">
+          <label for="end-date">Date de fin *</label>
+          <input id="end-date" type="datetime-local" class="form-input" [(ngModel)]="endDate" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cancel()">Annuler</button>
+      <button class="btn-primary" (click)="save()">
+        <lucide-icon [img]="CheckIcon"></lucide-icon>
+        Enregistrer
+      </button>
+    </div>
+  </div>
+</div>
