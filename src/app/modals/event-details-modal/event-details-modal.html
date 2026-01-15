@@ -149,7 +149,7 @@
                 [img]="demonstration?.status === 'VALIDEE' ? CheckIcon : ClockIcon"
                 size="16"
               ></lucide-icon>
-              {{ demonstration?.status === 'VALIDEE' ? 'Validée' : 'En attente' }}
+              {{ demonstration?.status === 'VALIDEE' ? 'Validée' : 'En cours de planification' }}
             </span>
             @if (demonstration?.status !== 'VALIDEE') {
               <button class="btn-icon edit" (click)="startEditing('status')" title="Modifier">
@@ -157,6 +157,18 @@
               </button>
             }
           }
+        </div>
+      </div>
+
+      <!-- Suppression de l'évènement -->
+      <div class="detail-row danger-zone">
+        <label for="">Suppression</label>
+
+        <div class="value-row">
+          <button class="btn-delete" (click)="deleteEvent()" title="Supprimer l'évènement">
+            <lucide-icon [img]="TrashIcon" size="16"></lucide-icon>
+            Supprimer l'évènement
+          </button>
         </div>
       </div>
     </div>

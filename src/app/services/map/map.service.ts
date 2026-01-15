@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import * as L from 'leaflet';
+import leafletImage from 'leaflet-image';
 import { environment } from '@env/environment';
 import {
   ICoordinates,
@@ -8,11 +9,13 @@ import {
   IPointOfInterest,
   ICourse,
   IWarningPoints,
+  ITeamAction,
 } from '@interfaces/response-types';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { ApiService } from '../API/api';
 import { BehaviorSubject } from 'rxjs';
+import { DemonstrationService } from '../Demonstration/demonstration';
 import { IStreet, IStreetSelection } from '@interfaces/street-types';
 import { MapMarkersService } from './map-markers.service';
 import { MapGeometryService } from './map-geometry.service';
@@ -55,6 +58,9 @@ export class MapService {
   private readonly streetHighlightService = inject(StreetHighlightService);
 
   private mapSubject = new BehaviorSubject<L.Map | null>(null);
+
+  private demonstrationService = inject(DemonstrationService);
+  private api = inject(ApiService);
 
   pois = toSignal(
     this.apiService.get<IPointOfInterest[]>('interest-points').pipe(map((res) => res.data ?? [])),
@@ -364,6 +370,7 @@ export class MapService {
   addZone(
     geometry: ICoordinates[][],
     onZoneClick?: (zoneIndex: number, zone: ICoordinates[]) => void,
+    skipFitBounds = false,
   ) {
     if (!this.map) return;
 
@@ -405,7 +412,7 @@ export class MapService {
       }
     });
 
-    if (bounds.isValid()) {
+    if (!skipFitBounds && bounds.isValid()) {
       this.map.fitBounds(bounds);
     }
   }
@@ -431,7 +438,7 @@ export class MapService {
     }
   }
 
-  drawCourses(courses: ICourse[]) {
+  drawCourses(courses: ICourse[], skipFitBounds = false) {
     if (!this.map || !courses) {
       return;
     }
@@ -465,9 +472,9 @@ export class MapService {
       this.coursePolylines.set(course.id, [polyline]);
     });
 
-    if (bounds.isValid()) {
+    if (!skipFitBounds && bounds.isValid()) {
       this.map.fitBounds(bounds);
-    } else {
+    } else if (!skipFitBounds) {
       console.warn('drawCourses - bounds invalides, pas de zoom');
     }
   }
@@ -1470,6 +1477,221 @@ export class MapService {
           `<div style="text-align: center;"><b>${course.name}</b><br/>Plus rapide: ${course.highSpeed} km/h<br/>Distance: ${clampedFastest.toFixed(2)} km</div>`,
         )
         .addTo(this.routeLayer!);
+    }
+  }
+
+  private createTempMapContainer(): HTMLDivElement {
+    const container = document.createElement('div');
+    container.style.position = 'absolute';
+    container.style.left = '-9999px';
+    container.style.top = '-9999px';
+    container.style.width = '1200px';
+    container.style.height = '800px';
+    document.body.appendChild(container);
+    return container;
+  }
+
+  private createTempMap(container: HTMLDivElement): L.Map {
+    const tempMap = L.map(container, {
+      zoomControl: false,
+      attributionControl: false,
+    });
+
+    L.tileLayer(`${this.baseUrl}/tiles/{z}/{x}/{y}.png`, {
+      maxZoom: 20,
+    }).addTo(tempMap);
+
+    return tempMap;
+  }
+
+  private async captureMapAsBlob(
+    tempMap: L.Map,
+    drawCallback?: (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => void,
+  ): Promise<Blob | null> {
+    return new Promise((resolve) => {
+      try {
+        leafletImage(tempMap, (err: Error | null, canvas: HTMLCanvasElement) => {
+          if (err) {
+            return resolve(null);
+          }
+          if (drawCallback) {
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              drawCallback(canvas, ctx);
+            }
+          }
+          canvas.toBlob(
+            (blob) => {
+              resolve(blob);
+            },
+            'image/jpeg',
+            0.95,
+          );
+        });
+      } catch (error) {
+        console.error('Error capturing map as blob:', error);
+        resolve(null);
+      }
+    });
+  }
+
+  private cleanupTempMap(tempMap: L.Map, container: HTMLDivElement): void {
+    tempMap.remove();
+    document.body.removeChild(container);
+  }
+
+  private cloneLayer(layer: L.Layer): L.Layer | null {
+    if (layer instanceof L.Polyline && !(layer instanceof L.Polygon)) {
+      const polyline = layer as L.Polyline;
+      return L.polyline(polyline.getLatLngs() as L.LatLng[], polyline.options);
+    } else if (layer instanceof L.Polygon) {
+      const polygon = layer as L.Polygon;
+      return L.polygon(polygon.getLatLngs() as L.LatLng[][], polygon.options);
+    } else if (layer instanceof L.Marker) {
+      const marker = layer as L.Marker;
+      return L.marker(marker.getLatLng(), marker.options);
+    } else if (layer instanceof L.CircleMarker) {
+      const circleMarker = layer as L.CircleMarker;
+      return L.circleMarker(circleMarker.getLatLng(), circleMarker.options);
+    }
+    return null;
+  }
+
+  private copyLayersToBounds(
+    sourceLayer: L.LayerGroup | null | undefined,
+    targetLayer: L.LayerGroup,
+    bounds: L.LatLngBounds,
+  ): void {
+    if (!sourceLayer) return;
+
+    sourceLayer.eachLayer((layer) => {
+      const clonedLayer = this.cloneLayer(layer);
+      if (clonedLayer) {
+        clonedLayer.addTo(targetLayer);
+
+        if ('getBounds' in clonedLayer && typeof clonedLayer.getBounds === 'function') {
+          bounds.extend(clonedLayer.getBounds());
+        } else if ('getLatLng' in clonedLayer && typeof clonedLayer.getLatLng === 'function') {
+          bounds.extend(clonedLayer.getLatLng());
+        }
+      }
+    });
+  }
+
+  async captureCurrentMapState(): Promise<Blob | null> {
+    if (!this.map) {
+      return null;
+    }
+
+    const container = this.createTempMapContainer();
+
+    try {
+      const tempMap = this.createTempMap(container);
+
+      // Create a layer group for the temp map
+      const tempLayerGroup = L.layerGroup().addTo(tempMap);
+      const bounds = L.latLngBounds([]);
+
+      // Copy all visible layers from the main map to the temp map and extend bounds
+      this.copyLayersToBounds(this.equipmentLayer, tempLayerGroup, bounds);
+
+      if (!bounds.isValid()) {
+        this.cleanupTempMap(tempMap, container);
+        return null;
+      }
+
+      tempMap.fitBounds(bounds, { padding: [50, 50], animate: false });
+      const image = await this.captureMapAsBlob(tempMap);
+      this.cleanupTempMap(tempMap, container);
+      return image;
+    } catch (error) {
+      console.error('Error capturing map as blob:', error);
+      document.body.removeChild(container);
+      return null;
+    }
+  }
+
+  async captureEventScreenshot(eventId: number, teamId: number): Promise<Blob | null> {
+    const eventData = await this.demonstrationService.getDemonstrationById(eventId);
+    const teamActionsResponse = await this.api
+      .get<ITeamAction[]>(`team-actions?eventId=${eventId}&teamId=${teamId}`)
+      .toPromise();
+    const teamActions: ITeamAction[] = teamActionsResponse?.data ?? [];
+    const flattenActions = teamActions.map((action) => action.equipmentPlacementId);
+    const filteredEquipmentPlacements =
+      eventData?.equipmentPlacements.filter((placement: IEquipmentPlacement) =>
+        flattenActions.includes(placement.id),
+      ) || [];
+
+    if (!eventData) {
+      return null;
+    }
+
+    const container = this.createTempMapContainer();
+    try {
+      const tempMap = this.createTempMap(container);
+      const bounds = L.latLngBounds([]);
+      const placementLabels: { ll: L.LatLng; id: number; color: string }[] = [];
+      if (filteredEquipmentPlacements.length > 0) {
+        filteredEquipmentPlacements.forEach((placement: IEquipmentPlacement) => {
+          if (placement.coordinates && placement.coordinates.length > 0) {
+            const ll = L.latLng(
+              placement.coordinates[0].latitude,
+              placement.coordinates[0].longitude,
+            );
+            const actionsForPlacement = teamActions.filter(
+              (a) => a.equipmentPlacementId === placement.id,
+            );
+            const hasDropoff = actionsForPlacement.some((a) => a.action === 'DROPOFF');
+            const hasRemoval = actionsForPlacement.some((a) => a.action === 'REMOVE');
+            let circleColor: string;
+            if (hasDropoff && hasRemoval) {
+              circleColor = '#3388ff';
+            } else if (hasDropoff) {
+              circleColor = '#22c55e';
+            } else if (hasRemoval) {
+              circleColor = '#ef4444';
+            } else {
+              circleColor = '#888888';
+            }
+            placementLabels.push({ ll, id: placement.id, color: circleColor });
+            bounds.extend(ll);
+          }
+        });
+      }
+      if (!bounds.isValid()) {
+        this.cleanupTempMap(tempMap, container);
+        return null;
+      }
+      tempMap.fitBounds(bounds, { padding: [20, 20], animate: false });
+      await new Promise((res) => setTimeout(res, 1000));
+      const image = await this.captureMapAsBlob(
+        tempMap,
+        (canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => {
+          placementLabels.forEach(({ ll, id, color }) => {
+            const point = tempMap.latLngToContainerPoint(ll);
+            const radius = 14;
+            ctx.beginPath();
+            ctx.arc(point.x, point.y, radius, 0, 2 * Math.PI);
+            ctx.fillStyle = color;
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.font = 'bold 14px Arial';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(String(id), point.x, point.y);
+          });
+        },
+      );
+      this.cleanupTempMap(tempMap, container);
+      return image;
+    } catch (error) {
+      console.error('Error capturing map as blob:', error);
+      document.body.removeChild(container);
+      return null;
     }
   }
 }

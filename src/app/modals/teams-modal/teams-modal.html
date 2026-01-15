@@ -73,7 +73,7 @@
       <div class="list-panel">
         <h4>Liste des équipes</h4>
         <div class="teams-list">
-          @for (team of demonstration?.teams; track team.id) {
+          @for (team of eventTeams; track team.id) {
             <div class="team-card">
               <div class="team-info">
                 <span class="team-name">{{ team.name }}</span>
@@ -96,7 +96,7 @@
               </div>
             </div>
           }
-          @if (!demonstration?.teams?.length) {
+          @if (!eventTeams.length) {
             <p class="empty-state">Aucune équipe pour cet évènement</p>
           }
         </div>

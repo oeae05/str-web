@@ -28,6 +28,8 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private mapService = inject(MapService);
   private tileLayer!: L.TileLayer;
 
+  private transparentOverlayLayer!: L.Rectangle;
+
   LAT_MIN = 48.43;
   LAT_MAX = 48.68;
   LON_MIN = 7.6;
@@ -158,15 +160,34 @@ export class LocalMapComponent implements AfterViewInit, OnChanges, OnDestroy {
     });
 
     // Define tile layer from API
-    this.tileLayer = L.tileLayer('http://localhost:3000/uploads/{z}/{x}/{y}.png', {
+    this.tileLayer = L.tileLayer('http://localhost:3000/tiles/{z}/{x}/{y}.png', {
       minZoom: 12,
       maxZoom: 20,
+      attribution: 'StrasTaRoute',
     });
 
     // Add tile layer to map
     this.tileLayer.addTo(this.map);
 
+    // Add a transparent overlay to capture interactions
+    this.transparentOverlayLayer = L.rectangle(this.bounds, {
+      color: '#000',
+      weight: 0,
+      fillOpacity: 0,
+      interactive: true,
+      pane: 'overlayPane',
+    }).addTo(this.map);
+
     this.createVectorLayer();
+
+    if (
+      this.vectorLayer &&
+      'bringToFront' in this.vectorLayer &&
+      typeof (this.vectorLayer as L.Layer & { bringToFront?: () => void }).bringToFront ===
+        'function'
+    ) {
+      (this.vectorLayer as L.Layer & { bringToFront?: () => void }).bringToFront!();
+    }
 
     this.mapService.setMap(this.map);
   }
