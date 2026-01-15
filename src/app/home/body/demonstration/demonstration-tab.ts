@@ -17,6 +17,8 @@ import {
 } from '@interfaces/response-types';
 import { map } from 'rxjs/operators';
 import { MapService } from '@services/map/map.service';
+import { DemonstrationService } from '@services/Demonstration/demonstration';
+import { IStreetSelection, IStreetExport } from '@interfaces/street-types';
 import { toast } from 'ngx-sonner';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -43,7 +45,6 @@ import { CourseListModal } from '@app/modals/course-list-modal/course-list-modal
 import { GeometryActionMenu } from './geometry-action-menu/geometry-action-menu';
 import { GeometryActionButtons } from './geometry-action-buttons/geometry-action-buttons';
 import * as L from 'leaflet';
-import { DemonstrationService } from '@services/Demonstration/demonstration';
 import { CourseService } from '@services/Course/course.service';
 import { WarningPointsService } from '@services/WarningPoints/warning-points.service';
 import { GeometryAction, GeometryType } from '@interfaces/actionType';
@@ -104,6 +105,8 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   protected readonly ConstructionIcon = Construction;
   protected readonly shapeIcon = SquareDashedMousePointer;
   protected readonly routeIcon = Route;
+  selectedStreet: IStreetSelection | null = null;
+  private lastExport: IStreetExport | null = null;
   protected readonly AlertTriangleIcon = AlertTriangle;
   protected readonly UsersIcon = Users;
   protected readonly InfoIcon = Info;
@@ -154,6 +157,28 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   private tempGeometryLayer: L.Polygon | L.Polyline | null = null;
   private savedMapView: { center: L.LatLng; zoom: number } | null = null;
   courseService = inject(CourseService);
+
+  async onStreetSelected(sel: IStreetSelection) {
+    this.selectedStreet = sel;
+    this.searchQuery = sel.street;
+
+    // Try to render highlight first (which also zooms)
+    const highlightSuccess = await this.mapService.renderStreetHighlight(sel);
+
+    // If highlight didn't work, try zoom-only approach
+    if (!highlightSuccess) {
+      const zoomSuccess = await this.mapService.zoomToStreet(sel);
+
+      if (!zoomSuccess) {
+        toast.error('Rue introuvable dans les tuiles vectorielles');
+      }
+    }
+  }
+
+  onFiltersReset() {
+    this.searchQuery = '';
+    this.selectedStreet = null;
+  }
 
   safetyEquipments = toSignal(
     this.apiService.get<IEquipment[]>('equipments').pipe(map((res) => res.data ?? [])),
