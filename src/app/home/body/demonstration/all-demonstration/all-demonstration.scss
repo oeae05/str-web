@@ -212,13 +212,16 @@
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
   z-index: 1000;
 
+  .modal-header {
+    border-bottom: 1px solid rgba($text-color-light, 0.1);
+  }
+
   form {
     padding: 24px;
   }
 
   h2 {
-    background: $accent-color;
-    color: $text-color-dark;
+    color: $text-color-light;
     margin: 0;
     padding: 20px 24px;
     font-size: 20px;

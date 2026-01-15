@@ -2,7 +2,9 @@
   <div class="page-header">
     <div class="header-content">
       <h1>Quel évènement organisons-nous aujourd'hui ?</h1>
-      <p class="subtitle">Gérez vos évènements et leurs parcours en toute simplicité</p>
+      <p class="subtitle">
+        Gérez vos évènements et leurs parcours en toute simplicité avec StrasTaRoute !
+      </p>
     </div>
     <button class="add-btn" (click)="showModal = true">
       <lucide-icon [name]="plusIcon"></lucide-icon>
@@ -82,7 +84,9 @@
   ></div>
 
   <div class="modal">
-    <h2>Création d'un évènement</h2>
+    <div class="modal-header">
+      <h2>Création d'un évènement</h2>
+    </div>
 
     <form (ngSubmit)="addDemonstration()">
       <div>
