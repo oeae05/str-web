@@ -32,6 +32,9 @@
                 [class.incomplete]="getAssignmentStatus(item.placement.id) === 'incomplete'"
                 [style.left.%]="item.dropOffPosition"
                 [style.width.%]="item.lineWidth"
+                (click)="selectPlacement(item.placement.id)"
+                (keydown.enter)="selectPlacement(item.placement.id)"
+                tabindex="0"
               >
                 <div class="line-popup">
                   <div class="popup-title">{{ getEquipmentName(item.placement.equipmentId) }}</div>
