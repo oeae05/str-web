@@ -127,6 +127,8 @@
     (searchQueryChanged)="onSearch($event)"
     (equipmentFilterChanged)="onEquipmentFilterChanged($event)"
     (closed)="displayFilterModalFlag = false"
+    (streetSelected)="onStreetSelected($event)"
+    (filtersReset)="onFiltersReset()"
   >
   </app-demonstration-drawer>
   <app-place-equipment-modal
