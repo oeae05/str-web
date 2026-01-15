@@ -324,13 +324,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   displayFilterModal() {
-    // Close all other modals
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-    // Toggle filter modal
-    this.displayFilterModalFlag = !this.displayFilterModalFlag;
+    const wasOpen = this.displayFilterModalFlag;
+    this.closeAllModals();
+    this.displayFilterModalFlag = !wasOpen;
   }
 
   async addEquipment() {
@@ -355,23 +351,13 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       this.map.setView(this.savedMapView.center, this.savedMapView.zoom, { animate: false });
     }
 
-    // Close all other modals
-    this.displayFilterModalFlag = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-    // Toggle equipment modal
-    this.displayAddEquipmentModal = !this.displayAddEquipmentModal;
+    const wasOpen = this.displayAddEquipmentModal;
+    this.closeAllModals();
+    this.displayAddEquipmentModal = !wasOpen;
   }
 
   openModal() {
-    // Close all other modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-
+    this.closeAllModals();
     this.isModalOpen = true;
 
     if (this.qrCodeUrl || this.loading) return;
@@ -394,12 +380,6 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   openTimelineModal() {
-    // Close all other modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
-
     // save the actual map view
     if (this.map) {
       this.savedMapView = {
@@ -408,7 +388,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
       };
     }
 
-    this.isTimelineModalOpen = !this.isTimelineModalOpen;
+    const wasOpen = this.isTimelineModalOpen;
+    this.closeAllModals();
+    this.isTimelineModalOpen = !wasOpen;
 
     // Restore the view
     setTimeout(() => {
@@ -452,12 +434,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.currentGeometryType = type;
     this.currentGeometryAction = action;
 
-    // Close all modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
+    this.closeAllModals();
 
     switch (action) {
       case 'create':
@@ -708,6 +685,34 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.geometryCoordinates = [];
   }
 
+  private resetZoneActionState() {
+    if (this.currentZoneAction) {
+      this.currentZoneAction = null;
+      if (this.demonstration) {
+        this.addZonesToMap(this.demonstration.zones, false);
+      }
+    }
+  }
+
+  /**
+   * Ferme toutes les modals ouvertes
+   */
+  private closeAllModals() {
+    this.displayFilterModalFlag = false;
+    this.displayAddEquipmentModal = false;
+    this.isModalOpen = false;
+    this.isTimelineModalOpen = false;
+    this.isCreateCourseModalOpen = false;
+    this.isCourseListModalOpen = false;
+    this.showTeamsModal = false;
+    this.showEditTeamModal = false;
+    this.showDetailsModal = false;
+    this.showAddWarningPointModal = false;
+    this.showCreateZoneModal = false;
+    this.isPlacingWarningPoint = false;
+    this.resetZoneActionState();
+  }
+
   private onMapClick(e: L.LeafletMouseEvent) {
     if (this.isPlacingWarningPoint) {
       this.pendingWarningPointCoords = {
@@ -786,7 +791,9 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   startPlacingWarningPoint() {
-    this.isPlacingWarningPoint = !this.isPlacingWarningPoint;
+    const wasPlacing = this.isPlacingWarningPoint;
+    this.closeAllModals();
+    this.isPlacingWarningPoint = !wasPlacing;
     if (this.isPlacingWarningPoint) {
       toast.info("Cliquez sur la carte pour placer un point d'attention");
     }
@@ -853,12 +860,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   // Team event handlers
   openTeamsModal() {
-    // Close other modals
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
+    this.closeAllModals();
     this.showTeamsModal = true;
   }
 
@@ -886,11 +888,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   }
 
   openDetailsModal() {
-    this.displayFilterModalFlag = false;
-    this.displayAddEquipmentModal = false;
-    this.isTimelineModalOpen = false;
-    this.isCreateCourseModalOpen = false;
-    this.isCourseListModalOpen = false;
+    this.closeAllModals();
     this.showDetailsModal = true;
   }
 }
