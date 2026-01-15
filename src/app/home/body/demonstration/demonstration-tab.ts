@@ -258,18 +258,10 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Convertit un tableau de zones (IZone[]) en tableau de coordonnées (ICoordinates[][])
-   * pour la compatibilité avec le MapService
-   */
   private convertZonesToCoordinates(zones: IZone[]): ICoordinates[][] {
     return zones.map((zone) => zone.coordinates);
   }
 
-  /**
-   * Nettoie les zones pour le PATCH en retirant id, eventId, createdAt, updatedAt
-   * qui sont gérés par le backend
-   */
   private cleanZonesForPatch(zones: IZone[]): IZone[] {
     return zones.map((zone) => ({
       name: zone.name,
