@@ -20,6 +20,7 @@ import { ApiService } from '@services/API/api';
 import { toast } from 'ngx-sonner';
 import { DatePipe } from '@angular/common';
 import { DownloadService } from '@services/download/download.service';
+import { MapService } from '@services/map/map.service';
 
 @Component({
   selector: 'app-team-management',
@@ -61,6 +62,7 @@ export class TeamManagement implements OnInit, OnChanges {
   apiService = inject(ApiService);
   router = inject(Router);
   downloadService = inject(DownloadService);
+  mapService = inject(MapService);
 
   allMembers: ITeamMember[] = [];
   allTeams: ITeam[] = [];
@@ -201,9 +203,17 @@ export class TeamManagement implements OnInit, OnChanges {
     this.router.navigate(['/home/management/teams', id]);
   }
 
-  generatePlanning(teamId: number, eventId: number) {
+  async generatePlanning(teamId: number, eventId: number) {
+    // Capture map screenshot for the event and team
+    const mapImage = await this.mapService.captureEventScreenshot(eventId, teamId);
+
+    const formData = new FormData();
+    if (mapImage) {
+      formData.append('mapImage', mapImage, 'map.png');
+    }
+
     this.apiService
-      .getFile(`export/planning?eventId=${eventId}&teamId=${teamId}`)
+      .postFile(`export/planning?eventId=${eventId}&teamId=${teamId}`, formData)
       .subscribe((res) => {
         if (!res.success || !res.data) {
           return;

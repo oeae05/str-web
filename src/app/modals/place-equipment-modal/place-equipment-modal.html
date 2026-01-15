@@ -96,11 +96,14 @@
         <p class="points-count">{{ equipmentCoordinate.length }} point(s) sélectionné(s)</p>
       }
       <div class="placement-buttons">
-        @if (!isRecordingPoint) {
+        @if (
+          !isRecordingPoint &&
+          equipmentCoordinate.length < (selectedEquipment.type === 'vehicle' ? 2 : 1)
+        ) {
           <button class="btn-secondary" (click)="placerPoint()">Commencer</button>
         }
         @if (equipmentCoordinate.length > 0) {
-          <button class="btn-secondary" (click)="annulerPoint()">Réinitialiser</button>
+          <button class="btn-secondary reinit" (click)="annulerPoint()">Réinitialiser</button>
         }
       </div>
     </div>

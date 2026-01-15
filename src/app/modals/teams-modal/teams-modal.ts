@@ -1,9 +1,10 @@
-import { Component, EventEmitter, inject, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output, OnInit, OnChanges } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Calendar, LucideAngularModule, Plus, SquarePen, Trash2, Users, X } from 'lucide-angular';
 import { IDemonstration, ITeam, ITeamMember } from '@interfaces/response-types';
 import { ApiService } from '@services/API/api';
 import { DownloadService } from '@services/download/download.service';
+import { MapService } from '@services/map/map.service';
 import { toast } from 'ngx-sonner';
 
 @Component({
@@ -13,7 +14,7 @@ import { toast } from 'ngx-sonner';
   styleUrl: './teams-modal.scss',
   standalone: true,
 })
-export class TeamsModal implements OnInit {
+export class TeamsModal implements OnInit, OnChanges {
   protected readonly UsersIcon = Users;
   protected readonly PlusIcon = Plus;
   protected readonly EditIcon = SquarePen;
@@ -23,6 +24,7 @@ export class TeamsModal implements OnInit {
 
   private apiService = inject(ApiService);
   private downloadService = inject(DownloadService);
+  private mapService = inject(MapService);
 
   @Input() demonstration: IDemonstration | null = null;
   @Output() closed = new EventEmitter<void>();
@@ -35,12 +37,30 @@ export class TeamsModal implements OnInit {
   selectedMemberIds: number[] = [];
   allMembers: ITeamMember[] = [];
   memberDropdownOpen = false;
+  eventTeams: ITeam[] = [];
 
-  ngOnInit() {
-    this.fetchMembers();
+  async ngOnInit() {
+    await this.fetchMembers();
+    await this.fetchTeams();
   }
 
-  private fetchMembers() {
+  async ngOnChanges() {
+    await this.fetchTeams();
+  }
+
+  async fetchTeams() {
+    if (!this.demonstration) return;
+
+    this.apiService.get<ITeam[]>(`teams`).subscribe({
+      next: (res) => {
+        if (res && res.data) {
+          this.eventTeams = res.data.filter((team) => team.eventId === this.demonstration!.id);
+        }
+      },
+    });
+  }
+
+  async fetchMembers() {
     this.apiService.get<ITeamMember[]>('members').subscribe({
       next: (res) => {
         if (res && res.data) {
@@ -116,23 +136,30 @@ export class TeamsModal implements OnInit {
   generatePlanning(teamId: number) {
     if (!this.demonstration) return;
 
-    this.apiService
-      .getFile(`export/planning?eventId=${this.demonstration.id}&teamId=${teamId}`)
-      .subscribe((res) => {
-        if (!res.success || !res.data) {
-          toast.error('Erreur lors du téléchargement du planning');
-          return;
-        }
+    this.mapService.captureEventScreenshot(this.demonstration.id, teamId).then((mapImage) => {
+      const formData = new FormData();
+      if (mapImage) {
+        formData.append('mapImage', mapImage, 'map.png');
+      }
 
-        const httpResponse = res.data;
-        const blob = httpResponse.body!;
-        const fileName = this.downloadService.extractFileName(
-          httpResponse.headers.get('Content-Disposition'),
-          'planning.pdf',
-        );
+      this.apiService
+        .postFile(`export/planning?eventId=${this.demonstration!.id}&teamId=${teamId}`, formData)
+        .subscribe((res) => {
+          if (!res.success || !res.data) {
+            toast.error('Erreur lors du téléchargement du planning');
+            return;
+          }
 
-        this.downloadService.downloadBlob(blob, fileName);
-        toast.success('Planning téléchargé');
-      });
+          const httpResponse = res.data;
+          const blob = httpResponse.body!;
+          const fileName = this.downloadService.extractFileName(
+            httpResponse.headers.get('Content-Disposition'),
+            'planning.pdf',
+          );
+
+          this.downloadService.downloadBlob(blob, fileName);
+          toast.success('Planning téléchargé');
+        });
+    });
   }
 }

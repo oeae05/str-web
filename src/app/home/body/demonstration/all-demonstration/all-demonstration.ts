@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { IDemonstrationFilter } from '@interfaces/demonstration-filter';
 import { Check, LucideAngularModule, Plus, XIcon } from 'lucide-angular';
 import { MapService } from '@services/map/map.service';
+import { toast } from 'ngx-sonner';
 
 @Component({
   selector: 'app-all-demonstration',
@@ -18,9 +19,7 @@ import { MapService } from '@services/map/map.service';
   styleUrl: './all-demonstration.scss',
 })
 export class AllDemonstration implements OnInit {
-  //filtred
   demonstrations: IDemonstration[] = [];
-  //all
   private allDemonstrations: IDemonstration[] = [];
   showModal = false;
   demonstationService = inject(DemonstrationService);
@@ -45,10 +44,31 @@ export class AllDemonstration implements OnInit {
   }
 
   async addDemonstration() {
+    if (
+      !this.newDemonstration.startDate ||
+      !this.newDemonstration.endDate ||
+      !this.newDemonstration.startTime ||
+      !this.newDemonstration.endTime
+    ) {
+      alert('Veuillez renseigner les dates et heures de début et de fin.');
+      return;
+    }
+
     const startDate = new Date(
-      this.newDemonstration.startDate + ' ' + this.newDemonstration.startTime,
+      `${this.newDemonstration.startDate} ${this.newDemonstration.startTime}`,
     );
-    const endDate = new Date(this.newDemonstration.endDate + ' ' + this.newDemonstration.endTime);
+
+    const endDate = new Date(`${this.newDemonstration.endDate} ${this.newDemonstration.endTime}`);
+
+    if (this.newDemonstration.title === '') {
+      toast.error('Le titre de la démonstration ne peut pas être vide.');
+      return;
+    }
+
+    if (startDate > endDate) {
+      toast.error('La date de début ne peut pas être postérieure à la date de fin.');
+      return;
+    }
 
     const newDemo = {
       title: this.newDemonstration.title,
@@ -61,9 +81,11 @@ export class AllDemonstration implements OnInit {
       const addedDemonstration = await this.demonstationService.addDemonstration(
         newDemo as IDemonstration,
       );
+
       this.allDemonstrations.push(addedDemonstration);
       this.demonstrations = this.allDemonstrations;
       this.showModal = false;
+
       this.router.navigate(['/home/demonstration', addedDemonstration.id]);
     } catch (error) {
       console.error('Failed to add demonstration:', error);

@@ -145,18 +145,13 @@
     <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
   </div>
 
+  <div class="full-map-container" [class.with-timeline]="isTimelineModalOpen">
+    <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
+  </div>
+
   @if (isTimelineModalOpen) {
-    <div class="duo-display-container">
-      <div class="map-container">
-        <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
-      </div>
-      <div class="timeline-container">
-        <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
-      </div>
-    </div>
-  } @else {
-    <div class="full-map-container">
-      <app-local-map [poiList]="POIs" [searchQuery]="searchQuery"></app-local-map>
+    <div class="timeline-container">
+      <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
     </div>
   }
 </div>

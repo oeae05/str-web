@@ -8,6 +8,7 @@ import {
   Clock,
   SquarePen,
   Check,
+  Trash2,
 } from 'lucide-angular';
 import { IDemonstration } from '@interfaces/response-types';
 import { DatePipe } from '@angular/common';
@@ -17,6 +18,7 @@ import {
   EditableEventField,
 } from '@services/EventDetails/event-details.service';
 import { toast } from 'ngx-sonner';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-event-details-modal',
@@ -26,6 +28,7 @@ import { toast } from 'ngx-sonner';
   standalone: true,
 })
 export class EventDetailsModal {
+  // Icons
   protected readonly XIcon = X;
   protected readonly CalendarIcon = Calendar;
   protected readonly FileTextIcon = FileText;
@@ -33,8 +36,10 @@ export class EventDetailsModal {
   protected readonly ClockIcon = Clock;
   protected readonly EditIcon = SquarePen;
   protected readonly SaveIcon = Check;
+  protected readonly TrashIcon = Trash2;
 
   private eventDetailsService = inject(EventDetailsService);
+  router = inject(Router);
 
   @Input() demonstration: IDemonstration | null = null;
   @Output() closed = new EventEmitter<void>();
@@ -53,20 +58,23 @@ export class EventDetailsModal {
 
     this.editingField = field;
 
-    // Initialize edit value based on field
     switch (field) {
       case 'title':
         this.editValues[field] = this.demonstration.title;
         break;
+
       case 'description':
         this.editValues[field] = this.demonstration.description || '';
         break;
+
       case 'startDate':
         this.editValues[field] = this.formatDateForInput(this.demonstration.startDate);
         break;
+
       case 'endDate':
         this.editValues[field] = this.formatDateForInput(this.demonstration.endDate);
         break;
+
       case 'status':
         this.editValues[field] = this.demonstration.status;
         break;
@@ -90,7 +98,6 @@ export class EventDetailsModal {
     request$.subscribe({
       next: (res) => {
         if (res.success && res.data) {
-          // Update local demonstration object
           (this.demonstration as IDemonstration)[field] = value as never;
           toast.success('Modification enregistrée');
           this.editingField = null;
@@ -100,6 +107,29 @@ export class EventDetailsModal {
         }
       },
       error: () => toast.error('Erreur lors de la modification'),
+    });
+  }
+
+  deleteEvent() {
+    if (!this.demonstration) return;
+
+    const confirmed = confirm(
+      'Êtes-vous sûr de vouloir supprimer cet évènement ? Cette action est irréversible, les données ne peuvent pas être récupérées.',
+    );
+
+    if (!confirmed) return;
+
+    this.eventDetailsService.deleteEvent(this.demonstration.id).subscribe({
+      next: (res) => {
+        if (res.success) {
+          toast.success('Évènement supprimé');
+          this.closeModal();
+          this.router.navigate(['/home/demonstration']);
+        } else {
+          toast.error('Erreur lors de la suppression');
+        }
+      },
+      error: () => toast.error('Erreur lors de la suppression'),
     });
   }
 
