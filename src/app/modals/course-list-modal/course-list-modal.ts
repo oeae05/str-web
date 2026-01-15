@@ -51,7 +51,8 @@ export class CourseListModal {
         next: (res) => {
           if (res?.success !== false) {
             toast.success(`Parcours "${course.name}" supprimé avec succès`);
-            document.location.reload();
+            this.courses = this.courses.filter((c) => c.id !== course.id);
+            this.courseDeleted.emit(course.id);
           } else {
             toast.error(
               'Erreur lors de la suppression du parcours: ' +
