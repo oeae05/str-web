@@ -102,6 +102,7 @@ export class TeamsModal implements OnInit, OnChanges {
         if (res.success) {
           toast.success('Équipe créée');
           this.resetCreateForm();
+          this.fetchTeams();
           this.teamCreated.emit();
         }
       },
@@ -126,6 +127,7 @@ export class TeamsModal implements OnInit, OnChanges {
       next: (res) => {
         if (res.success) {
           toast.success('Équipe supprimée');
+          this.resetCreateForm();
           this.teamDeleted.emit();
         }
       },
