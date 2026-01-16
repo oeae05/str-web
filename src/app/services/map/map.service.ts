@@ -231,7 +231,11 @@ export class MapService {
 
           const marker = L.marker([midpoint.latitude, midpoint.longitude], { icon: customIcon });
 
-          const popupHtml = this.buildEquipmentPopupHtml(equipment, calculatedQuantity, equipmentPlacement.id);
+          const popupHtml = this.buildEquipmentPopupHtml(
+            equipment,
+            calculatedQuantity,
+            equipmentPlacement.id,
+          );
           marker.bindPopup(popupHtml);
 
           // Store marker for later reference
@@ -694,7 +698,11 @@ export class MapService {
     return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`;
   }
 
-  private buildEquipmentPopupHtml(equipment: IEquipment, quantity: number, placementId: number): string {
+  private buildEquipmentPopupHtml(
+    equipment: IEquipment,
+    quantity: number,
+    placementId: number,
+  ): string {
     const imageHtml = equipment.image
       ? `<img src="${this.baseUrl}/uploads/${equipment.image}" style="width:200px;height:auto;margin-bottom:8px;" alt="${equipment.name}"/>`
       : '';
