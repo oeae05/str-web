@@ -153,7 +153,12 @@
 
   @if (isTimelineModalOpen) {
     <div class="timeline-container">
-      <app-timeline [event]="demonstration" (closeModal)="closeTimelineModal()"> </app-timeline>
+      <app-timeline
+        [event]="demonstration"
+        (closeModal)="closeTimelineModal()"
+        (openEquipmentModal)="openEquipmentDetailsModal($event)"
+      >
+      </app-timeline>
     </div>
   }
 </div>
@@ -240,4 +245,13 @@
     (closed)="showDetailsModal = false"
     (updated)="loadDemonstration()"
   ></app-event-details-modal>
+}
+
+@if (showEquipmentDetailsModal && selectedEquipmentPlacement && demonstration) {
+  <app-equipment-details-modal
+    [placement]="selectedEquipmentPlacement"
+    [event]="demonstration"
+    [equipmentName]="selectedEquipmentName"
+    (closed)="closeEquipmentDetailsModal()"
+  ></app-equipment-details-modal>
 }

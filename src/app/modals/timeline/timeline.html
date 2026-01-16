@@ -1,6 +1,9 @@
 <div class="timeline-display">
   <app-timeline-slider [demonstration]="event"></app-timeline-slider>
-  <app-gantt-view [event]="event"></app-gantt-view>
+  <app-gantt-view
+    [event]="event"
+    (openEquipmentModal)="openEquipmentModal.emit($event)"
+  ></app-gantt-view>
   <button class="btn" (click)="closeTimelineModal()">
     <lucide-icon [img]="XIcon" class="XIcon"></lucide-icon>
     Fermer

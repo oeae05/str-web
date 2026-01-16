@@ -17,7 +17,6 @@ import { ApiService } from '../API/api';
 import { BehaviorSubject } from 'rxjs';
 import { DemonstrationService } from '../Demonstration/demonstration';
 import { IStreet, IStreetSelection } from '@interfaces/street-types';
-import { MapMarkersService } from './map-markers.service';
 import { MapGeometryService } from './map-geometry.service';
 import { StreetHighlightService } from './street-highlight.service';
 
@@ -32,6 +31,7 @@ export class MapService {
   private warningPointLayer: L.LayerGroup | null = null;
   private poiMarkers = new Map<number, L.Marker>();
   private warningPointMarkers = new Map<number, L.Marker>();
+  private equipmentMarkers = new Map<number, L.Marker>();
   private streetHighlightLayer: L.LayerGroup | null = null;
   private coursePolylines = new Map<number, L.Polyline[]>();
 
@@ -53,7 +53,6 @@ export class MapService {
 
   private readonly apiService = inject(ApiService);
   private readonly baseUrl = environment.apiUrl.replace(/\/$/, '');
-  private readonly mapMarkersService = inject(MapMarkersService);
   private readonly mapGeometryService = inject(MapGeometryService);
   private readonly streetHighlightService = inject(StreetHighlightService);
 
@@ -167,6 +166,7 @@ export class MapService {
     this.equipmentLayer?.clearLayers();
     this.warningPointLayer?.clearLayers();
     this.warningPointMarkers.clear();
+    this.equipmentMarkers.clear();
     this.exitEditMode();
   }
 
@@ -178,7 +178,7 @@ export class MapService {
     if (!this.map) return;
     this.equipmentLayer ??= L.layerGroup().addTo(this.map);
     this.equipmentLayer.clearLayers();
-    this.mapMarkersService.addEquipmentMarkers(equipments, this.equipmentLayer, this.map);
+    this.equipmentMarkers.clear();
 
     equipments.forEach((equipmentPlacement) => {
       if (equipmentPlacement.coordinates && equipmentPlacement.coordinates.length > 0) {
@@ -231,8 +231,22 @@ export class MapService {
 
           const marker = L.marker([midpoint.latitude, midpoint.longitude], { icon: customIcon });
 
-          const popupHtml = this.buildEquipmentPopupHtml(equipment, calculatedQuantity);
+          const popupHtml = this.buildEquipmentPopupHtml(
+            equipment,
+            calculatedQuantity,
+            equipmentPlacement.id,
+          );
           marker.bindPopup(popupHtml);
+
+          // Store marker for later reference
+          if (equipmentPlacement.id != null) {
+            this.equipmentMarkers.set(equipmentPlacement.id, marker);
+          }
+
+          // Initialize delete button on popup open
+          marker.on('popupopen', () => {
+            this.initEquipmentPopupButtons(equipmentPlacement.id, marker);
+          });
 
           marker.addTo(this.equipmentLayer!);
         }
@@ -593,6 +607,36 @@ export class MapService {
     }
   }
 
+  private initEquipmentPopupButtons(placementId: number, marker: L.Marker) {
+    const deleteBtn = document.getElementById(`delete-equipment-${placementId}`);
+
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (confirm('Êtes-vous sûr de vouloir supprimer cet équipement ?')) {
+          try {
+            await this.apiService.delete(`equipment-placements/${placementId}`).toPromise();
+
+            // Remove marker from map
+            if (this.equipmentMarkers.has(placementId)) {
+              const markerToRemove = this.equipmentMarkers.get(placementId);
+              markerToRemove?.remove();
+              this.equipmentMarkers.delete(placementId);
+            }
+
+            // Close popup
+            marker.closePopup();
+          } catch (error) {
+            console.error('Error deleting equipment:', error);
+            alert("Erreur lors de la suppression de l'équipement");
+          }
+        }
+      });
+    }
+  }
+
   private buildPopupHtml(poi: IPointOfInterest): string {
     const images = poi.images ?? [];
     const hasImages = images.length > 0;
@@ -654,10 +698,22 @@ export class MapService {
     return `<div class="poi-popup">${imagesHtml}${commentHtml}${deleteButtonHtml}</div>`;
   }
 
-  private buildEquipmentPopupHtml(equipment: IEquipment, quantity: number): string {
+  private buildEquipmentPopupHtml(
+    equipment: IEquipment,
+    quantity: number,
+    placementId: number,
+  ): string {
     const imageHtml = equipment.image
       ? `<img src="${this.baseUrl}/uploads/${equipment.image}" style="width:200px;height:auto;margin-bottom:8px;" alt="${equipment.name}"/>`
       : '';
+
+    const deleteButtonHtml = `
+      <div style="margin-top: 12px; text-align: center;">
+        <button id="delete-equipment-${placementId}" style="background-color: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500;">
+          Supprimer
+        </button>
+      </div>
+    `;
 
     return `
       <div class="equipment-popup">
@@ -666,6 +722,7 @@ export class MapService {
           <div class="equipment-name"><b>${equipment.name}</b></div>
           <div class="equipment-quantity">Quantité: <b>${quantity}</b></div>
         </div>
+        ${deleteButtonHtml}
       </div>
     `;
   }

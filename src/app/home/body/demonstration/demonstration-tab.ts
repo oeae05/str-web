@@ -56,6 +56,7 @@ import { SyncModal } from '@app/modals/sync-modal/sync-modal';
 import { CreateZoneModal } from '@app/modals/create-zone-modal/create-zone-modal';
 import { EditZoneCoordinatesModal } from '@app/modals/edit-zone-coordinates-modal/edit-zone-coordinates-modal';
 import { EditCourseCoordinatesModal } from '@app/modals/edit-course-coordinates-modal/edit-course-coordinates-modal';
+import { EquipmentDetailsModal } from '@app/modals/equipment-details-modal/equipment-details-modal';
 @Component({
   selector: 'app-demonstration-tab',
   imports: [
@@ -78,6 +79,7 @@ import { EditCourseCoordinatesModal } from '@app/modals/edit-course-coordinates-
     CreateZoneModal,
     EditZoneCoordinatesModal,
     EditCourseCoordinatesModal,
+    EquipmentDetailsModal,
   ],
   templateUrl: './demonstration-tab.html',
   styleUrl: './demonstration-tab.scss',
@@ -130,6 +132,11 @@ export class DemonstrationTab implements OnInit, OnDestroy {
 
   // Details State
   showDetailsModal = false;
+
+  // Equipment details modal state
+  showEquipmentDetailsModal = false;
+  selectedEquipmentPlacement: IEquipmentPlacement | null = null;
+  selectedEquipmentName = '';
 
   // Team state
   showTeamsModal = false;
@@ -725,6 +732,7 @@ export class DemonstrationTab implements OnInit, OnDestroy {
     this.showDetailsModal = false;
     this.showAddWarningPointModal = false;
     this.showCreateZoneModal = false;
+    this.showEquipmentDetailsModal = false;
     this.isPlacingWarningPoint = false;
     this.resetZoneActionState();
   }
@@ -906,5 +914,17 @@ export class DemonstrationTab implements OnInit, OnDestroy {
   openDetailsModal() {
     this.closeAllModals();
     this.showDetailsModal = true;
+  }
+
+  openEquipmentDetailsModal(data: { placement: IEquipmentPlacement; equipmentName: string }) {
+    this.selectedEquipmentPlacement = data.placement;
+    this.selectedEquipmentName = data.equipmentName;
+    this.showEquipmentDetailsModal = true;
+  }
+
+  closeEquipmentDetailsModal() {
+    this.showEquipmentDetailsModal = false;
+    this.selectedEquipmentPlacement = null;
+    this.selectedEquipmentName = '';
   }
 }

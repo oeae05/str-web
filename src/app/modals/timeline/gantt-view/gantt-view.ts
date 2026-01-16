@@ -1,4 +1,14 @@
-import { Component, Input, OnInit, computed, effect, inject, signal } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnInit,
+  Output,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { IDemonstration, IEquipment, IEquipmentPlacement, ITeam } from '@interfaces/response-types';
 import { DatePipe } from '@angular/common';
 import { ApiService } from '@services/API/api';
@@ -49,6 +59,11 @@ export class GanttView implements OnInit {
   get event(): IDemonstration | null {
     return this.eventSignal();
   }
+
+  @Output() openEquipmentModal = new EventEmitter<{
+    placement: IEquipmentPlacement;
+    equipmentName: string;
+  }>();
 
   ngOnInit() {
     this.apiService.get<IEquipment[]>('equipments').subscribe((res) => {
@@ -238,13 +253,20 @@ export class GanttView implements OnInit {
 
   selectPlacement(placementId: number) {
     const placement = this.eventSignal()?.equipmentPlacements.find((p) => p.id === placementId);
-    if (!placement?.coordinates?.length) return;
+    if (!placement) return;
 
-    const coords = placement.coordinates;
-    const lat = coords.reduce((sum, c) => sum + c.latitude, 0) / coords.length;
-    const lng = coords.reduce((sum, c) => sum + c.longitude, 0) / coords.length;
+    // Zoomer sur l'équipement si des coordonnées sont disponibles
+    if (placement.coordinates?.length) {
+      const coords = placement.coordinates;
+      const lat = coords.reduce((sum, c) => sum + c.latitude, 0) / coords.length;
+      const lng = coords.reduce((sum, c) => sum + c.longitude, 0) / coords.length;
+      this.mapService.panTo(lat, lng, 18);
+    }
 
-    this.mapService.panTo(lat, lng, 18);
-    this.openDropdown.set(null);
+    // Émettre l'événement pour ouvrir la modale
+    this.openEquipmentModal.emit({
+      placement,
+      equipmentName: this.getEquipmentName(placement.equipmentId),
+    });
   }
 }

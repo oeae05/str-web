@@ -6,7 +6,7 @@
     </button>
   </div>
 
-  <h3>Point d'intérêt associé :</h3>
+  <h3>Point à sécuriser associé :</h3>
   <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
     <option class="poi-item" [value]="-1">-- Aucun Point d'intérêt sélectionné --</option>
     @for (poi of EventPois; track poi.id) {
