@@ -8,7 +8,7 @@
 
   <h3>Point à sécuriser associé :</h3>
   <select class="poi-select" [(ngModel)]="selectedPOIId" (change)="onPOIChange()">
-    <option class="poi-item" [value]="-1">-- Aucun Point d'intérêt sélectionné --</option>
+    <option class="poi-item" [value]="-1">-- Aucun Point à sécuriser sélectionné --</option>
     @for (poi of EventPois; track poi.id) {
       <option class="poi-item" [value]="poi.id">{{ poi.comment }}</option>
     }
