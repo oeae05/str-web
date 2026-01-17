@@ -1552,6 +1552,7 @@ export class MapService {
     const tempMap = L.map(container, {
       zoomControl: false,
       attributionControl: false,
+      preferCanvas: true,
     });
 
     L.tileLayer(`${this.baseUrl}/tiles/{z}/{x}/{y}.png`, {
@@ -1689,6 +1690,24 @@ export class MapService {
       const tempMap = this.createTempMap(container);
       const bounds = L.latLngBounds([]);
       const placementLabels: { ll: L.LatLng; id: number; color: string }[] = [];
+      const coursePolylines: L.Polyline[] = [];
+
+      // Draw courses/routes on the temp map
+      if (eventData.courses && eventData.courses.length > 0) {
+        eventData.courses.forEach((course: ICourse) => {
+          if (course.route && course.route.length >= 2) {
+            const latLngs = course.route.map((c) => L.latLng(c.latitude, c.longitude));
+            const polyline = L.polyline(latLngs, {
+              color: course.color || 'blue',
+              weight: 4,
+              opacity: 0.7,
+            }).addTo(tempMap);
+            coursePolylines.push(polyline);
+            bounds.extend(polyline.getBounds());
+          }
+        });
+      }
+
       if (filteredEquipmentPlacements.length > 0) {
         filteredEquipmentPlacements.forEach((placement: IEquipmentPlacement) => {
           if (placement.coordinates && placement.coordinates.length > 0) {
