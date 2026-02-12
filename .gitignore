@@ -6,6 +6,7 @@
 /tmp
 /out-tsc
 /bazel-out
+.env
 
 
 # Node
@@ -44,3 +45,7 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 /src/environments/
+
+tmpclaude-*
+
+.claude/

@@ -3,23 +3,64 @@
 .export-buttons {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  margin-right: $medium-spacing;
-  margin-top: $small-spacing;
-  align-items: center;
+  gap: $small-spacing;
+  align-items: flex-start;
 }
 
-/*------------------ MEDIA QUERIES POUR ORDINATEURS ------------------*/
+.tool-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: visible;
+  transition: all 0.3s ease;
+  position: relative;
+  padding: 8px;
+  border-radius: 6px;
 
-@media screen and (max-width: 1440px) {
-  .export-buttons {
-    margin-right: $small-spacing;
-    margin-top: $small-spacing;
-    gap: 1rem;
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
 
-    .icon {
-      width: 24px;
-      height: 24px;
+    lucide-icon {
+      color: $accent-color;
     }
+
+    .tool-label {
+      color: $accent-color;
+    }
+  }
+
+  lucide-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: white;
+    transition: color 0.3s ease;
+  }
+
+  .tool-label {
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition:
+      opacity 0.3s ease,
+      max-width 0.4s ease,
+      margin-left 0.3s ease,
+      color 0.3s ease;
+    margin-left: 0;
+    font-size: 16px;
+    color: white;
+    white-space: nowrap;
+    line-height: 24px;
+  }
+}
+
+:host-context(.column:hover) {
+  .tool-item .tool-label {
+    opacity: 1;
+    max-width: 300px;
+    margin-left: 16px;
   }
 }

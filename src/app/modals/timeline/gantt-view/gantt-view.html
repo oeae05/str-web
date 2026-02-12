@@ -1,0 +1,55 @@
+<div class="gantt-container">
+  @if (ganttItems().length > 0) {
+    <div class="gantt-content">
+      @if (selectedTimePosition() !== null) {
+        <div class="time-indicator" [style.left.%]="selectedTimePosition()"></div>
+      }
+
+      <div class="timeline-header">
+        <div class="header-row">
+          <div class="timeline-scale">
+            @for (marker of timeMarkers(); track marker.position) {
+              <div class="time-marker" [style.left.%]="marker.position">
+                <span class="marker-label">{{ marker.label }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="equipment-list">
+        @for (item of ganttItems(); track item.placement.id) {
+          <div class="equipment-row">
+            <div class="timeline-area">
+              <!-- Lignes de grille -->
+              @for (marker of timeMarkers(); track marker.position) {
+                <div class="grid-line" [style.left.%]="marker.position"></div>
+              }
+
+              <div
+                class="timeline-line"
+                [class.complete]="getAssignmentStatus(item.placement.id) === 'complete'"
+                [class.incomplete]="getAssignmentStatus(item.placement.id) === 'incomplete'"
+                [style.left.%]="item.dropOffPosition"
+                [style.width.%]="item.lineWidth"
+                (click)="selectPlacement(item.placement.id)"
+                (keydown.enter)="selectPlacement(item.placement.id)"
+                tabindex="0"
+              ></div>
+
+              <div class="timeline-point drop-off" [style.left.%]="item.dropOffPosition">
+                <span class="point-label">{{ item.placement.dropOffDate | date: 'HH:mm' }}</span>
+              </div>
+
+              <div class="timeline-point removal" [style.left.%]="item.removalPosition">
+                <span class="point-label">{{ item.placement.removalDate | date: 'HH:mm' }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="empty-state">Aucun équipement à afficher</div>
+  }
+</div>

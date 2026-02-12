@@ -1,5 +1,18 @@
 <div class="export-buttons">
-  <lucide-icon [name]="FileTextIcon" (click)="exportAsPDF()" class="ExportPDFIcon"
-    title="Exporter en PDF"></lucide-icon>
-  <lucide-icon [name]="Table2Icon" (click)="exportAsCSV()" class="ExportCSVIcon" title="Exporter en CSV"></lucide-icon>
+  <div class="tool-item" (click)="exportAsPDF()" (keyup.enter)="exportAsPDF()" tabindex="0">
+    <lucide-icon
+      [name]="FileTextIcon"
+      class="ExportPDFIcon tool-item-onhover"
+      title="Exporter en PDF"
+    ></lucide-icon>
+    <span class="tool-label">Exporter en PDF</span>
+  </div>
+  <div class="tool-item" (click)="exportAsCSV()" (keyup.enter)="exportAsCSV()" tabindex="0">
+    <lucide-icon
+      [name]="Table2Icon"
+      class="ExportCSVIcon tool-item-onhover"
+      title="Exporter en CSV"
+    ></lucide-icon>
+    <span class="tool-label">Exporter en CSV</span>
+  </div>
 </div>

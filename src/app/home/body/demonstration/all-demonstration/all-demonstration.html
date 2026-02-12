@@ -1,83 +1,143 @@
-<div class="all-demo-layout">
-
-  <aside class="filters">
-    <app-demonstration-filter (filterChanged)="onFilterChanged($event)"></app-demonstration-filter>
-  </aside>
-
-  <section class="right-panel">
-    <div class="add-row">
-      <button class="add-btn" (click)="showModal = true">
-        <lucide-icon [name]="plusIcon"></lucide-icon>
-        Ajouter
-      </button>
+<div class="all-demo-container">
+  <div class="page-header">
+    <div class="header-content">
+      <h1>Quel évènement organisons-nous aujourd'hui ?</h1>
+      <p class="subtitle">
+        Gérez vos évènements et leurs parcours en toute simplicité avec StrasTaRoute !
+      </p>
     </div>
+    <button class="add-btn" (click)="showModal = true">
+      <lucide-icon [name]="plusIcon"></lucide-icon>
+      Nouvel évènement
+    </button>
+  </div>
 
-    <div class="content">
-      <table>
-        <thead>
-        <tr>
-          <th scope="col">Nom</th>
-          <th scope="col">Debut</th>
-          <th scope="col">Fin</th>
-          <th scope="col">Lieu départ</th>
-          <th scope="col">Statut</th>
-        </tr>
-        </thead>
-        <tbody>
-          @for (demonstration of demonstrations; track demonstration.id) {
-            <tr role="button" tabindex="0" (click)="goToDemonstration(demonstration.id); showDemonstrationRoute(demonstration.id)" (keydown.enter)="goToDemonstration(demonstration.id)">
-              <td>{{ demonstration.title }}</td>
-              <td>{{ demonstration.startDate | date: 'dd/MM/yyyy' }} - {{ demonstration.startDate | date: 'HH:mm' }} </td>
-              <td>{{ demonstration.endDate | date: 'dd/MM/yyyy' }} - {{ demonstration.endDate | date: 'HH:mm' }}</td>
-              <td>lieu de départ</td>
-              <td>{{demonstration.status}}
+  <div class="all-demo-layout">
+    <aside class="filters">
+      <app-demonstration-filter
+        (filterChanged)="onFilterChanged($event)"
+      ></app-demonstration-filter>
+    </aside>
 
-
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+    <section class="right-panel">
+      <div class="content">
+        @if (demonstrations.length === 0) {
+          <div class="empty-state">
+            <p>Aucun évènement trouvé</p>
+            <span>Créez votre premier évènement pour commencer</span>
+          </div>
+        } @else {
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col">Début</th>
+                <th scope="col">Fin</th>
+                <th scope="col">Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (demonstration of demonstrations; track demonstration.id) {
+                <tr
+                  role="button"
+                  tabindex="0"
+                  (click)="
+                    goToDemonstration(demonstration.id); showDemonstrationRoute(demonstration.id)
+                  "
+                  (keydown.enter)="goToDemonstration(demonstration.id)"
+                >
+                  <td>{{ demonstration.title }}</td>
+                  <td>
+                    {{ demonstration.startDate | date: 'dd/MM/yyyy' }} -
+                    {{ demonstration.startDate | date: 'HH:mm' }}
+                  </td>
+                  <td>
+                    {{ demonstration.endDate | date: 'dd/MM/yyyy' }} -
+                    {{ demonstration.endDate | date: 'HH:mm' }}
+                  </td>
+                  <td>
+                    <span class="status-badge" [attr.data-status]="demonstration.status">
+                      {{
+                        demonstration.status === 'EN_ATTENTE'
+                          ? 'En cours de planification'
+                          : 'Validé'
+                      }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+  </div>
 </div>
 
 @if (showModal) {
-  <div class="backdrop" role="button" tabindex="0" (click)="showModal = false" (keydown.escape)="showModal = false"></div>
+  <div
+    class="backdrop"
+    role="button"
+    tabindex="0"
+    (click)="showModal = false"
+    (keydown.escape)="showModal = false"
+  ></div>
 
   <div class="modal">
-    <h2>Création d'un évènement</h2>
+    <div class="modal-header">
+      <h2>Création d'un évènement</h2>
+    </div>
 
     <form (ngSubmit)="addDemonstration()">
       <div>
         <label for="nom">Nom :</label>
-        <input type="text" id="nom" name="nom" [(ngModel)]="newDemonstration.title">
+        <input type="text" id="nom" name="nom" [(ngModel)]="newDemonstration.title" />
       </div>
 
       <div class="form-row">
         <div>
           <label for="date-debut">Date de début :</label>
-          <input type="date" id="date-debut" name="date-debut" [(ngModel)]="newDemonstration.startDate">
+          <input
+            type="date"
+            id="date-debut"
+            name="date-debut"
+            [(ngModel)]="newDemonstration.startDate"
+          />
         </div>
         <div>
           <label for="date-fin">Date de fin :</label>
-          <input type="date" id="date-fin" name="date-fin" [(ngModel)]="newDemonstration.endDate">
+          <input type="date" id="date-fin" name="date-fin" [(ngModel)]="newDemonstration.endDate" />
         </div>
       </div>
 
       <div class="form-row">
         <div>
           <label for="horaire-debut">Heure de début :</label>
-          <input type="time" id="horaire-debut" name="horaire-debut" [(ngModel)]="newDemonstration.startTime">
+          <input
+            type="time"
+            id="horaire-debut"
+            name="horaire-debut"
+            [(ngModel)]="newDemonstration.startTime"
+          />
         </div>
         <div>
           <label for="horaire-fin">Heure de fin :</label>
-          <input type="time" id="horaire-fin" name="horaire-fin" [(ngModel)]="newDemonstration.endTime">
+          <input
+            type="time"
+            id="horaire-fin"
+            name="horaire-fin"
+            [(ngModel)]="newDemonstration.endTime"
+          />
         </div>
       </div>
 
       <div>
         <label for="commentaire">Commentaire :</label>
-        <textarea id="commentaire" name="commentaire" [(ngModel)]="newDemonstration.description"></textarea>
+        <textarea
+          id="commentaire"
+          name="commentaire"
+          [(ngModel)]="newDemonstration.description"
+        ></textarea>
       </div>
 
       <div class="button-group">

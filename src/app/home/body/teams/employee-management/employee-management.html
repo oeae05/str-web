@@ -1,12 +1,13 @@
+<div class="employee-page">
   <div class="tab-title">
-    <h1>Gestion des employés</h1>
+    <h1>Vos employés</h1>
   </div>
   <div class="tab-content">
     <div class="create-employee">
-      <h3>Créer un nouveau profil</h3>
+      <h3>Ajouter un nouvel employé</h3>
       <div class="input-field">
         <label for="firstname">Prénom</label>
-        <input type="text" [(ngModel)]="firstname"  name="firstname" placeholder="Prénom" />
+        <input type="text" [(ngModel)]="firstname" name="firstname" placeholder="Prénom" />
       </div>
       <div class="input-field">
         <label for="lastname">Nom de famille</label>
@@ -14,34 +15,27 @@
       </div>
       <div class="form-btn">
         <button class="btn-cancel" (click)="cancelCreateEmployee()">
-          <lucide-icon [name]="DeleteIcon" > </lucide-icon>
+          <lucide-icon [name]="DeleteIcon"> </lucide-icon>
           Effacer
         </button>
         <button class="btn-add" (click)="createEmployee()">
-          <lucide-icon [name]="PlusIcon" > </lucide-icon>
+          <lucide-icon [name]="PlusIcon"> </lucide-icon>
           Ajouter
         </button>
       </div>
     </div>
 
     <div class="list-employees">
-
       <div class="tool-bar">
-        <div class="btn-tool-bar">
-          <button>
-            <lucide-icon [name]="ListIcon" ></lucide-icon>
-            Vue Liste
-          </button>
-          <!-- Currently not functional
-          <button>
-            <lucide-icon [name]="GraphIcon" ></lucide-icon>
-            Vue Graphe
-          </button> -->
-        </div>
-
         <div class="search-tool">
-          <lucide-icon [name]="SearchIcon" ></lucide-icon>
-          <input class="employee-search" [(ngModel)]="doSearchEmp" type="text" placeholder="Rechercher un employé..." (input)="onSearch()" />
+          <lucide-icon [name]="SearchIcon"></lucide-icon>
+          <input
+            class="employee-search"
+            [(ngModel)]="doSearchEmp"
+            type="text"
+            placeholder="Rechercher un employé..."
+            (input)="onSearch()"
+          />
         </div>
       </div>
 
@@ -50,7 +44,7 @@
           <div class="employee-card">
             <div class="employee-info">
               <div class="employee-name">
-                <lucide-icon class="employee-avatar" [name]="UserIcon" ></lucide-icon>
+                <lucide-icon class="employee-avatar" [name]="UserIcon"></lucide-icon>
                 <p>{{ employee.firstName }} {{ employee.lastName }}</p>
               </div>
             </div>
@@ -72,13 +66,13 @@
           </div>
         }
       </div>
-
     </div>
   </div>
+</div>
 
-  @if (!editMemberModalClosed) {
-    <app-edit-member-modal
-      [member]="selectedEmployee"
-      (closed)="closeEditTeamModal($event)"
-    ></app-edit-member-modal>
-  }
+@if (!editMemberModalClosed) {
+  <app-edit-member-modal
+    [member]="selectedEmployee"
+    (closed)="closeEditTeamModal($event)"
+  ></app-edit-member-modal>
+}

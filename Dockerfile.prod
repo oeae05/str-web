@@ -7,7 +7,9 @@ ARG API_URL
 ARG JWT_SECRET
 
 RUN mkdir -p src/environments
-RUN echo "export const environment = { production: true, apiUrl: \"$API_URL\", JWT_SECRET: \"$JWT_SECRET\" };" > src/environments/environment.ts
+
+RUN API_URL_CLEAN=$(echo "$API_URL" | sed 's:/*$::')/ && \
+    echo "export const environment = { production: true, apiUrl: \"$API_URL_CLEAN\", JWT_SECRET: \"$JWT_SECRET\" };" > src/environments/environment.ts
 
 RUN npm install && \
     npm install -g @angular/cli && \

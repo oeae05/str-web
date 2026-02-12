@@ -1,31 +1,26 @@
 <div class="form">
-<div class="filter-header">
-  <h2>Ajouter un filtre</h2>
-  <button type="submit" form="filterForm" class="filter-button">
-    <lucide-icon [name]="plusIcon" size="24"></lucide-icon>
-  </button>
-  <button (click)="resetFilter()" type="button" class="filter-button">
-    <lucide-icon [name]="ReloadIcon" size="24"></lucide-icon>
-  </button>
-</div>
+  <div class="filter-header">
+    <h2>Filtres :</h2>
 
-<form [formGroup]="filterForm" (ngSubmit)="applyFilter()" id="filterForm">
-  <div class="first">
-    <label for="name">Nom :</label>
-    <input type="text" id="name" formControlName="name" placeholder="Nom de la manifestation">
+    <button (click)="resetFilter()" type="button" class="filter-button">
+      <lucide-icon [name]="ReloadIcon" size="24"></lucide-icon>
+    </button>
   </div>
 
-  <h3>Filtrer par période</h3>
+  <form [formGroup]="filterForm">
+    <div class="first">
+      <label for="name">Nom :</label>
+      <input type="text" id="name" formControlName="name" placeholder="Nom de l'évènement" />
+    </div>
 
-  <div>
-    <label for="startDate">Date de début</label>
-    <input type="date" id="startDate" formControlName="startDate" placeholder="Date de début">
-  </div>
+    <div>
+      <label for="startDate">Date de début</label>
+      <input type="date" id="startDate" formControlName="startDate" />
+    </div>
 
-  <div>
-    <label for="endDate">Date de fin</label>
-    <input type="date" id="endDate" formControlName="endDate" placeholder="Date de fin">
-  </div>
-
-</form>
+    <div>
+      <label for="endDate">Date de fin</label>
+      <input type="date" id="endDate" formControlName="endDate" />
+    </div>
+  </form>
 </div>
