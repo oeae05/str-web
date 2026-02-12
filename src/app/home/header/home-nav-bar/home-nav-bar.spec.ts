@@ -1,24 +1,24 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { RouterTestingModule } from '@angular/router/testing'
-import { HttpClientTestingModule } from '@angular/common/http/testing'
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { RouterTestingModule } from '@angular/router/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
-import { HomeNavBar } from './home-nav-bar'
+import { HomeNavBar } from './home-nav-bar';
 
 describe('HomeNavBar', () => {
-  let component: HomeNavBar
-  let fixture: ComponentFixture<HomeNavBar>
+  let component: HomeNavBar;
+  let fixture: ComponentFixture<HomeNavBar>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [HomeNavBar, RouterTestingModule, HttpClientTestingModule],
-    }).compileComponents()
+    }).compileComponents();
 
-    fixture = TestBed.createComponent(HomeNavBar)
-    component = fixture.componentInstance
-    fixture.detectChanges()
-  })
+    fixture = TestBed.createComponent(HomeNavBar);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
 
   it('should create', () => {
-    expect(component).toBeTruthy()
-  })
-})
+    expect(component).toBeTruthy();
+  });
+});

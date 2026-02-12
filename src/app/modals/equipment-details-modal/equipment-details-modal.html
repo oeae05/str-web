@@ -1,0 +1,109 @@
+<div
+  class="modal-overlay-equipment-details"
+  (click)="closeModal()"
+  tabindex="0"
+  (keydown.escape)="closeModal()"
+>
+  <div
+    class="equipment-modal"
+    (click)="$event.stopPropagation()"
+    tabindex="0"
+    (keydown.escape)="closeModal()"
+  >
+    <div class="modal-header">
+      <h3>{{ equipmentName }}</h3>
+      <button class="btn-close XIcon" (click)="closeModal()">
+        <lucide-icon [img]="XIcon"></lucide-icon>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      @if (placement) {
+        <div class="info-section">
+          <div class="info-row">
+            <span class="info-label">Quantit&eacute;</span>
+            <span class="info-value">{{ placement.quantity }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Pose</span>
+            <span class="info-value">{{ placement.dropOffDate | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+
+          <div class="info-row">
+            <span class="info-label">Retrait</span>
+            <span class="info-value">{{ placement.removalDate | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="team-section">
+          <h4>Assignation des &eacute;quipes</h4>
+
+          <div class="team-assignment">
+            <span class="team-label">&Eacute;quipe d&eacute;p&ocirc;t</span>
+            <div class="team-dropdown-container">
+              @if (getAssignedTeam('DROPOFF'); as team) {
+                <button class="team-btn assigned" (click)="toggleDropdown('DROPOFF')">
+                  {{ team.name }}
+                </button>
+              } @else {
+                <button class="team-btn" (click)="toggleDropdown('DROPOFF')">Assigner</button>
+              }
+              @if (isDropdownOpen('DROPOFF')) {
+                <div class="team-dropdown">
+                  @for (team of event?.teams; track team.id) {
+                    <button class="dropdown-item" (click)="assignTeam('DROPOFF', team.id)">
+                      {{ team.name }}
+                    </button>
+                  }
+                  @if (getAssignedTeam('DROPOFF')) {
+                    <button class="dropdown-item remove" (click)="removeTeamAssignment('DROPOFF')">
+                      Retirer
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="team-assignment">
+            <span class="team-label">&Eacute;quipe retrait</span>
+            <div class="team-dropdown-container">
+              @if (getAssignedTeam('REMOVE'); as team) {
+                <button class="team-btn assigned" (click)="toggleDropdown('REMOVE')">
+                  {{ team.name }}
+                </button>
+              } @else {
+                <button class="team-btn" (click)="toggleDropdown('REMOVE')">Assigner</button>
+              }
+              @if (isDropdownOpen('REMOVE')) {
+                <div class="team-dropdown">
+                  @for (team of event?.teams; track team.id) {
+                    <button class="dropdown-item" (click)="assignTeam('REMOVE', team.id)">
+                      {{ team.name }}
+                    </button>
+                  }
+                  @if (getAssignedTeam('REMOVE')) {
+                    <button class="dropdown-item remove" (click)="removeTeamAssignment('REMOVE')">
+                      Retirer
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+          <div class="status-indicator" [class.complete]="getAssignmentStatus() === 'complete'">
+            @if (getAssignmentStatus() === 'complete') {
+              <span>Assignation compl&egrave;te</span>
+            } @else {
+              <span>Assignation incompl&egrave;te</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

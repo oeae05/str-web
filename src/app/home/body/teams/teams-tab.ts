@@ -1,6 +1,6 @@
-import { Component } from '@angular/core'
-import { RouterOutlet, RouterModule } from '@angular/router'
-import { LucideAngularModule, Users, User } from 'lucide-angular'
+import { Component } from '@angular/core';
+import { RouterOutlet, RouterModule } from '@angular/router';
+import { LucideAngularModule, Users, User } from 'lucide-angular';
 
 @Component({
   selector: 'app-teams-tab',
@@ -9,6 +9,6 @@ import { LucideAngularModule, Users, User } from 'lucide-angular'
   styleUrl: './teams-tab.scss',
 })
 export class TeamsTab {
-  readonly TeamIcon = Users
-  readonly UserIcon = User
+  readonly TeamIcon = Users;
+  readonly UserIcon = User;
 }

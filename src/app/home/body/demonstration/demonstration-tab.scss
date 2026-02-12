@@ -8,20 +8,41 @@
 .box-container {
   display: flex;
   flex-direction: row;
-  height: 100%;
+  height: 93vh;
+  width: 157vh;
 }
 
 .column {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 4%;
+  min-width: 2%;
   background-color: rgb(23, 27, 33);
   height: 100%;
+  position: relative;
+  z-index: 1100;
+  transition: min-width 0.3s ease;
+
+  &:hover {
+    min-width: fit-content;
+  }
 }
 
-.tool-group-top,
+.tool-group-top {
+  display: flex;
+  flex-direction: column;
+  gap: $small-spacing;
+  background-color: rgba(23, 27, 33, 0.8);
+  padding: $small-spacing;
+  border-radius: $border-radius-small;
+  margin-left: $small-spacing;
+  margin-right: $small-spacing;
+  margin-top: $small-spacing;
+  position: relative;
+  z-index: 1000;
+  width: fit-content;
+  transition: width 0.3s ease;
+}
+
 .tool-group-bottom {
   display: flex;
   flex-direction: column;
@@ -30,6 +51,78 @@
   padding: $small-spacing;
   border-radius: $border-radius-small;
   margin-left: $small-spacing;
+  margin-right: $small-spacing;
+  margin-bottom: $small-spacing;
+  margin-top: auto;
+  position: relative;
+  z-index: 1000;
+  width: fit-content;
+  transition: width 0.3s ease;
+}
+
+.column:hover {
+  .tool-group-top,
+  .tool-group-bottom {
+    width: calc(100% - (2 * $small-spacing));
+  }
+}
+
+.tool-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: visible;
+  transition: all 0.3s ease;
+  position: relative;
+  padding: 8px;
+  border-radius: 6px;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+
+    .tool-item-onhover {
+      color: $accent-color;
+    }
+
+    span {
+      color: $accent-color;
+    }
+  }
+
+  lucide-icon {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: white;
+    transition: color 0.3s ease;
+  }
+
+  .tool-label {
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition:
+      opacity 0.3s ease,
+      max-width 0.4s ease,
+      margin-left 0.3s ease,
+      color 0.3s ease;
+    margin-left: 0;
+    font-size: 16px;
+    color: white;
+    white-space: nowrap;
+    line-height: 24px;
+  }
+}
+
+.column:hover {
+  .tool-item .tool-label {
+    opacity: 1;
+    max-width: 300px;
+    margin-left: 16px;
+  }
 }
 
 #loading {
@@ -54,24 +147,281 @@
   background-color: rgb(23, 27, 33);
 }
 
-.box-container {
-  display: flex;
-  flex-direction: row;
-  height: 93vh;
+.full-map-container {
+  flex-grow: 1;
+  height: 100%;
+  width: 100%;
+  transition: height 0.3s ease;
+
+  &.with-timeline {
+    height: calc(100% - 35vh);
+  }
 }
 
 .map-container {
-  flex-grow: 1;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.demonstration-tab {
-  .demonstration-drawer {
+.timeline-container {
+  position: fixed;
+  bottom: 0;
+  left: 60px;
+  right: 0;
+  z-index: 1000;
+  height: 35vh;
+  min-height: 200px;
+  border-top: 1px solid #444;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #1a1d23;
+
+  app-timeline {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex: 1;
+  }
+}
+
+.course-selection-panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 300px;
+  max-height: 80%;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  .course-selection-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px;
+    border-bottom: 1px solid #e0e0e0;
+    background-color: #f5f5f5;
+
+    h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+      }
+
+      lucide-icon {
+        width: 20px;
+        height: 20px;
+      }
+    }
   }
 
-  .equipment-modal {
+  .course-list {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px;
+
+    .course-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      background-color: #fff;
+      border: 1px solid #e0e0e0;
+      transition: all 0.2s;
+
+      &:hover {
+        background-color: #f8f8f8;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transform: translateX(4px);
+      }
+
+      .course-color-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        margin-right: 12px;
+        flex-shrink: 0;
+      }
+
+      .course-info {
+        flex: 1;
+        min-width: 0;
+
+        .course-name {
+          font-weight: 600;
+          font-size: 14px;
+          color: #333;
+          margin-bottom: 4px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .course-details {
+          display: flex;
+          gap: 12px;
+          font-size: 12px;
+          color: #666;
+
+          span {
+            white-space: nowrap;
+          }
+        }
+      }
+    }
+  }
+}
+
+.edit-mode-panel {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  padding: 20px 24px;
+  min-width: 400px;
+  animation: slideUp 0.3s ease-out;
+
+  .edit-mode-content {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    .edit-mode-header {
+      h3 {
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      p {
+        margin: 0;
+        font-size: 14px;
+        color: #666;
+      }
+    }
+
+    .edit-mode-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+
+      button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &.btn-save {
+          background-color: #28a745;
+          color: white;
+
+          &:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3);
+          }
+        }
+
+        &.btn-cancel {
+          background-color: #dc3545;
+          color: white;
+
+          &:hover {
+            background-color: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(220, 53, 69, 0.3);
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.warning-point-btn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #f59e0b;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  z-index: 1100;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: #d97706;
+    transform: scale(1.05);
   }
 
-  .map-display {
+  &.active {
+    background: #d97706;
+    animation: pulse 1.5s infinite;
+  }
+
+  lucide-icon {
+    color: white;
+    width: 24px;
+    height: 24px;
+  }
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(245, 158, 11, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
   }
 }

@@ -1,0 +1,46 @@
+<div class="course-list-modal-content" cdkDrag>
+  <h2 cdkDragHandle class="modal-header">
+    {{ modalTitle }}
+    <button class="btn-close" (click)="closeModal()">
+      <lucide-icon [img]="XIcon" size="20"></lucide-icon>
+    </button>
+  </h2>
+
+  <div class="modal-body">
+    @if (courses && courses.length > 0) {
+      <div class="courses-list">
+        @for (course of courses; track course.id) {
+          <div
+            class="course-item"
+            [style.border-left-color]="course.color"
+            (click)="onCourseClick(course)"
+            (keyup.enter)="onCourseClick(course)"
+            [attr.tabindex]="mode === 'select' ? 0 : null"
+            [class.clickable]="mode === 'select'"
+          >
+            <div class="course-color-indicator" [style.background-color]="course.color"></div>
+            <div class="course-info">
+              <div class="course-name">{{ course.name }}</div>
+              <div class="course-details">
+                <span>{{ course.distance }} km</span>
+                <span>{{ course.startDate | date: 'short' }}</span>
+              </div>
+            </div>
+            <button
+              class="delete-btn"
+              (click)="deleteCourse(course, $event)"
+              aria-label="Supprimer la course"
+              title="Supprimer"
+            >
+              <lucide-icon [img]="TrashIcon"></lucide-icon>
+            </button>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <p>Aucune course disponible</p>
+      </div>
+    }
+  </div>
+</div>

@@ -9,53 +9,178 @@
   width: 100%;
   height: 100%;
   background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
   display: flex;
   justify-content: center;
   align-items: center;
   font-family: $font-family;
 
   .modal-content {
-    padding: 0 2rem 2rem;
+    background-color: $secondary-color;
+    border-radius: $border-radius-large;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    width: 400px;
+    max-width: 90%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    background: $secondary-color;
+    padding: $large-spacing;
+    color: $text-color-light;
+    animation: modal-appear 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
 
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-    width: 300px;
-    text-align: center;
+    .QR-selector {
+      display: flex;
+      gap: $small-spacing;
+      padding: $small-spacing;
+      background: $primary-color;
+      border-radius: $border-radius-small;
+      margin-bottom: $large-spacing;
 
-    h2 {
-      margin-bottom: 1rem;
-      color: $text-color-light;
+      .btn-selector {
+        padding: 10px 20px;
+        border: none;
+        border-radius: $border-radius-small;
+        background-color: transparent;
+        color: rgba($text-color-light, 0.7);
+        font-family: $font-family;
+        font-size: $font-size-small;
+        font-weight: $font-weight-bold;
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          color: $text-color-light;
+          background-color: rgba($text-color-light, 0.1);
+        }
+
+        &.active {
+          background: linear-gradient(
+            135deg,
+            $accent-color 0%,
+            color.adjust($accent-color, $lightness: -10%) 100%
+          );
+          color: $text-color-dark;
+          box-shadow: 0 2px 8px rgba($accent-color, 0.3);
+        }
+      }
     }
 
-    img {
-      margin-bottom: 1rem;
+    .QR-display {
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+
+      .team-selector {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: $small-spacing;
+        margin-bottom: $large-spacing;
+        width: 100%;
+
+        label {
+          font-size: $font-size-small;
+          font-weight: $font-weight-bold;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          color: rgba($text-color-light, 0.7);
+        }
+
+        select {
+          width: 100%;
+          max-width: 280px;
+          padding: 12px $medium-spacing;
+          background-color: $primary-color;
+          border: 1px solid rgba($text-color-light, 0.1);
+          border-radius: $border-radius-small;
+          color: $text-color-light;
+          font-family: $font-family;
+          font-size: $font-size-small;
+          cursor: pointer;
+          transition: all 0.2s ease;
+
+          &:focus {
+            outline: none;
+            border-color: $accent-color;
+            box-shadow: 0 0 0 3px rgba($accent-color, 0.15);
+          }
+
+          option {
+            background-color: $secondary-color;
+            color: $text-color-light;
+          }
+        }
+      }
+
+      h2 {
+        font-size: $font-size-base;
+        font-weight: $font-weight-bold;
+        margin: 0 0 $large-spacing 0;
+        color: $text-color-light;
+        text-align: center;
+        line-height: 1.4;
+      }
+
+      img {
+        border-radius: $border-radius-small;
+        background: white;
+        padding: $medium-spacing;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      }
+
+      p {
+        color: rgba($text-color-light, 0.6);
+        font-size: $font-size-small;
+        text-align: center;
+        padding: $medium-spacing;
+        background: rgba($text-color-light, 0.05);
+        border-radius: $border-radius-small;
+        width: 100%;
+        max-width: 280px;
+      }
     }
 
     .btn {
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-top: 1rem;
-      padding: 0.5rem 1rem;
-      border: none;
+      gap: $small-spacing;
+      width: 100%;
+      margin-top: $large-spacing;
+      padding: 14px $medium-spacing;
+      background: transparent;
+      border: 1px solid rgba($text-color-light, 0.2);
       border-radius: $border-radius-small;
-      background-color: $accent-color;
-      color: $text-color-dark;
+      color: $text-color-light;
       font-family: $font-family;
+      font-size: $font-size-small;
       font-weight: $font-weight-bold;
       cursor: pointer;
-      transition: background-color 0.3s;
+      transition: all 0.2s ease;
+
+      lucide-icon {
+        width: 16px;
+        height: 16px;
+      }
 
       &:hover {
-        background-color: color.adjust($accent-color, $lightness: -10%);
+        background: rgba($text-color-light, 0.1);
+        border-color: rgba($text-color-light, 0.3);
       }
     }
   }
 }
 
-@media screen and (max-width: 1920px) {
+@keyframes modal-appear {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
 }
