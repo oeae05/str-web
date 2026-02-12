@@ -45,9 +45,11 @@ describe('AllDemonstration', () => {
   let fixture: ComponentFixture<AllDemonstration>;
 
   beforeEach(async () => {
-    // Reset les spies avant chaque test
+    // Reset les spies et return values avant chaque test
     demonstrationServiceMock.getAllDemonstration.calls.reset();
+    demonstrationServiceMock.getAllDemonstration.and.resolveTo([demonstrationMock]);
     demonstrationServiceMock.addDemonstration.calls.reset();
+    demonstrationServiceMock.addDemonstration.and.resolveTo(demonstrationMock);
     demonstrationServiceMock.getDemonstrationById.calls.reset();
     routerMock.navigate.calls.reset();
     mapServiceMock.drawCourses.calls.reset();
@@ -74,7 +76,7 @@ describe('AllDemonstration', () => {
   });
 
   it('should load demonstrations on init', async () => {
-    await component.ngOnInit();
+    await fixture.whenStable();
 
     expect(demonstrationServiceMock.getAllDemonstration).toHaveBeenCalled();
     expect(component.demonstrations.length).toBe(1);
